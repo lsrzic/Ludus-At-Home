@@ -1,0 +1,537 @@
+# LUDUS AT HOME — Complete Developer Specification
+
+## Overview
+
+**App Name:** Ludus At Home  
+**Tagline:** "Ludus In Your Pocket"  
+**Platform:** React Native (Expo) — iOS and Android  
+**Purpose:** The at-home training extension of Ludus Magnus gym, delivering AI-generated round-based workouts tailored to user goals, equipment, and fitness level.
+
+---
+
+## The Vision
+
+Ludus At Home brings the Ludus Magnus training methodology into living rooms, garages, and backyards. The app algorithmically generates unique functional fitness sessions that adapt to the user's level, goals, available equipment, and time. Every workout is fresh. No video library to browse. No pre-recorded content. The algorithm IS the coach.
+
+**Design North Star:**  
+*"Open the app. Know exactly what to do. Do it. Feel like a gladiator. Close the app."*
+
+If a screen or feature doesn't serve that flow, cut it.
+
+---
+
+## Brand Identity
+
+### Brand Metaphor
+Ancient Roman gladiatorial training school — Ludus Magnus (the Great Gladiatorial Training School). Arena-grade, battle-tested, no frills. This is a training ground, not a fitness lifestyle app.
+
+### Colour Palette
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `$arena-black` | `#0A0A0A` | Primary background — not pure black, slightly warm |
+| `$iron` | `#141414` | Cards, elevated surfaces |
+| `$arena-gold` | `#C8983C` | Primary accent — CTAs, active states, brand moments |
+| `$champion-gold` | `#E8C870` | Highlights, selected states, text on dark |
+| `$forge-red` | `#E85D4A` | Cardio tags, timer warning states (<30 sec) |
+| `$steel-blue` | `#4A9EE8` | Strength tags |
+| `$stone-grey` | `#6B6B6B` | Secondary text, inactive states |
+
+**Gold Rules:**
+- Gold gradients reserved for primary CTAs only
+- Gold elements must feel metallic, not flat yellow
+- Use subtle inner shadows or gradient shifts for dimension
+- Never use gradients on backgrounds or cards
+
+**Texture:**
+- Subtle noise/grain overlay on backgrounds at 2–5% opacity
+- Depth comes from elevation (shadows, border-top highlights), not colour shifts
+
+### Typography
+
+| Use Case | Font | Style |
+|----------|------|-------|
+| Display / Headers | Oswald or Cinzel | All caps, wide letter-spacing (2–4px) |
+| Body / UI | Barlow or DM Sans | Sentence case |
+| Timer / Numbers | Oswald 700–900 | The largest element on workout screen — readable from 2m away |
+
+### Iconography
+- Custom line icons, 2px stroke
+- Gold on dark or white on dark
+- No filled/solid icons — keep everything open against dark backgrounds
+- Equipment icons: simple recognisable silhouettes
+- No emoji in production
+
+---
+
+## Core Mechanic: The 8-Round Engine
+
+This is the heartbeat of the entire app. Every workout follows the same structure. This consistency is a feature — it makes the app instantly learnable and endlessly replayable.
+
+### The Format
+
+| Element | Detail |
+|---------|--------|
+| Rounds | 8 rounds per full session (4 for Express) |
+| Round Duration | 4 minutes work |
+| Rest Between Rounds | 60 seconds (configurable: 30s / 60s / 90s) |
+| Total Session Time | ~39 minutes (32 work + 7 rest) for standard |
+| Exercises Per Round | 3–5 exercises, cycled within the 4 minutes |
+
+### Algorithm Inputs
+
+1. **Fitness Level:** Beginner, Intermediate, Advanced
+   - Controls exercise complexity and rep ranges
+   
+2. **Goal:** Cardio (engine), Strength (power), Hybrid (balanced)
+   - Controls ratio of movement types
+   
+3. **Available Equipment:** Multi-select from:
+   - Bodyweight Only
+   - Dumbbells
+   - Kettlebell
+   - Resistance Bands
+   - Pull-up Bar
+   - Box/Step
+   - Jump Rope
+   
+4. **Session Length:**
+   - Express: 4 rounds / ~16 min
+   - Standard: 8 rounds / ~32 min
+   - Endurance: 8 rounds with extended work windows
+
+### Algorithm Rules
+
+- No exercise repeats within a single round
+- Adjacent rounds should not share >50% of exercises
+- Every round includes at least one compound movement
+- Cardio sessions: minimum 60% cardio movements
+- Strength sessions: minimum 60% resistance movements
+- Hybrid sessions: approximately 50/50
+- Beginner sessions exclude complex movements, include longer rest cues
+- Advanced sessions can include complex combinations (devil press, burpee pull-ups)
+- Users can shuffle/regenerate unlimited times
+
+### Exercise Database Requirements
+
+Minimum 80–100 exercises, each tagged with:
+- Category: cardio / strength / hybrid
+- Equipment required
+- Difficulty tier
+- Rep ranges by difficulty
+- Scaling options
+
+---
+
+## The AI Personalisation Layer
+
+### The Momentum Engine (New System)
+
+The app introduces an AI-driven personalisation system that goes beyond simple workout generation:
+
+**Readiness Score (0–100)**
+- Calculated from: workout completion rate, rest days taken, workout feedback, time since last session
+- Displayed as the hero element on Home screen
+- Contextual status: "Prime but not peaked", "Recover today", "Push hard"
+
+**Protocol Selection**
+- AI selects today's workout focus based on readiness + recent history
+- Categories: Foundations, Engine, Power, Recovery
+- Each protocol adjusts intensity and movement selection
+
+**Momentum Signals**
+- AI provides one-line contextual insight
+- Examples: "Recovery is your edge today", "Push output, keep transitions controlled"
+- Appears below protocol card
+
+**Performance Arc (Progress screen)**
+- Radar/pentagon chart showing 5 dimensions:
+  - Power (PWR)
+  - Engine (ENG)
+  - Recovery (REC)
+  - Consistency (CON)
+  - Mobility (MOB)
+- Score out of 100 in centre
+- Arc Shifts: 30-day trends for each dimension (+12%, -8%, etc.)
+- "Today's Edge" and "Best for Today" recommendations
+
+---
+
+## Screen-by-Screen Specification
+
+### Screen 1: Splash / Welcome (First Launch Only)
+
+**Layout:**
+- Full-screen dark background
+- Logo centred with subtle warm glow behind
+- "Ludus at Home" in large display type
+- "School of Training" subtitle
+- Tagline: "32 minutes. 8 rounds. No excuses."
+
+**CTA:**
+- Single gold button: "Enter the Arena"
+
+**Behaviour:**
+- No sign-up gate on first launch
+- Let users experience one workout before account creation
+- Reduce friction to zero
+
+---
+
+### Screen 2: Profile Setup (Onboarding)
+
+**Design Approach:**
+- Conversational, chat-style interface — NOT a form
+- Coach L avatar types questions
+- User selections float up as reply bubbles
+- Typing indicator (three gold dots) before each new question
+- Progress shown as thin gold line growing across top (not segmented)
+
+**Information Collected:**
+
+1. **Level** (single select)
+   - Beginner
+   - Intermediate
+   - Advanced
+   
+2. **Goal** (single select)
+   - Cardio — "Engine"
+   - Strength — "Power"
+   - Hybrid — "All-Round"
+   
+3. **Equipment** (multi-select, grid of 6 cards)
+   - Bodyweight Only (default)
+   - Dumbbells
+   - Kettlebell
+   - Resistance Bands
+   - Pull-up Bar
+   - Box/Step
+
+**Summary Screen:**
+- "Your Plan Is Ready"
+- Profile tags drop in one by one
+- CTA rises from bottom with gold glow pulse
+- Feel: something was *forged*, not filled out
+
+---
+
+### Screen 3: Home Screen (Core Hub)
+
+This is the daily landing screen. It must answer one question instantly: **"What am I doing today?"**
+
+**Visual Hierarchy (top to bottom):**
+
+1. **Header**
+   - Time (left)
+   - LM logo mark (right)
+
+2. **Readiness Ring (Hero Element)**
+   - Large circular arc showing readiness score (e.g., 84)
+   - Layered ring: dark track behind, gold fill animated on load, outer glow
+   - Score number: scale up from 0.9 on load, subtle pulse when >80
+   - Delta indicator: "↑ +3" vs yesterday
+   - Status text: "PRIME BUT NOT PEAKED"
+   - Grouped visually — ring, score, delta, status feel like ONE component
+
+3. **Protocol Card**
+   - "TODAY'S PROTOCOL" label (small caps, gold)
+   - Duration: "46 MIN" (right aligned)
+   - Workout name dominant: "FOUNDATIONS / ENGINE + RECOVERY"
+   - One-line insight: "Recovery is your edge today" (warm, not grey)
+   - Card has: subtle gradient background, soft inner shadow, tappable feel
+
+4. **Primary CTA**
+   - "ENTER THE ARENA"
+   - Full-width, gold gradient button
+   - OUTSIDE the protocol card — let it breathe
+   - Subtle glow beneath
+   - Micro-gradient within (gold → lighter gold)
+
+5. **Streak Indicator**
+   - "CONSISTENCY" label
+   - 7 dots: completed days = gold, today = glowing, future = dim
+   - "7-DAY STREAK" with subtle flame icon
+
+**What's NOT on this screen:**
+- No paragraph explanations
+- No "why today" rationale (save for tap detail)
+- No multiple insight cards competing
+- No bottom tab bar in v1 — home is the hub
+
+---
+
+### Screen 4: Workout Generation
+
+**Phase 1: Loading (2–3 seconds)**
+- Full-screen dark background
+- Centred animated element: spinning ring with gold accent or forge-themed animation
+- Text: "Forging Your Workout" (gold, pulsing)
+- Subtext: "Calibrating for [Level] • [Goal]"
+- This is a brand moment — feel like a ritual
+
+**Phase 2: Workout Reveal**
+- Auto-generated evocative name: "Arena Breaker", "Iron Tide", "Forge & Fire"
+- Session info: "8 Rounds • 4 Min Each • 32 Min Total"
+- Exercise list (numbered 1–5):
+  - Number: large, gold, low opacity
+  - Exercise name: white, bold, uppercase
+  - Rep count
+  - Type tag: Forge Red (cardio), Steel Blue (strength), Arena Gold (hybrid)
+
+**CTAs:**
+- Primary: "Let's Go" (gold)
+- Secondary: "Shuffle Exercises" (ghost/outlined, triggers new forging animation)
+
+---
+
+### Screen 5: Active Workout (Most Critical Screen)
+
+Must be readable at a glance while user is mid-workout, sweating, breathing hard, 2+ metres from phone.
+
+**Layout:**
+
+1. **Progress Bar (top)**
+   - Full-width, 8 segments
+   - Completed rounds: gold-filled
+   - Current round: pulsing
+   - Future rounds: dark
+   - "Round 3 of 8" in small gold caps below
+
+2. **Timer (Hero)**
+   - MASSIVE: 80–100pt display type
+   - Centred
+   - Countdown from 4:00
+   - White by default
+   - Transitions to Forge Red under 30 seconds with subtle glow
+
+3. **Exercise List**
+   - Each exercise in its own card
+   - Exercise name: left, bold, uppercase
+   - Rep count: right, gold, bold
+   - Cards large enough to read at distance
+
+4. **Controls (bottom)**
+   - Start/Pause/Resume: gold, 2/3 width
+   - Next Round: outlined, 1/3 width
+   - On Round 8: "Next Round" becomes "Finish" (red)
+
+**Between Rounds (Rest):**
+- Timer switches to rest countdown (60s default)
+- Display calms: gold dims slightly
+- "REST" label replaces workout context
+- Preview next round's exercises (optional)
+- Auto-transition when rest expires with pulse/flash
+
+**Critical Requirements:**
+- Screen NEVER sleeps during active workout
+- Audio cues: round start, 30-second warning, round end, rest end
+- Haptic feedback on round transitions
+- Hide all unnecessary UI
+- Consider landscape mode support
+
+---
+
+### Screen 6: Post-Workout — Victory Recap
+
+**Concept:** The arena roars. You are victorious.
+
+**Hero Section (top 40%):**
+- Champion badge/emblem (3D-rendered or deep-embossed feel)
+- "CHAMPION MOMENT" label
+- Achievement title: "UNSTOPPABLE" (animated gold shimmer on load)
+- Supporting text: "You just delivered your cleanest closeout this cycle"
+- Subtle particle/ember effect behind badge
+
+**Record Banner (if applicable):**
+- "NEW FINISHER RECORD"
+- "Final round completed 1:12 faster"
+- Slides in from left with gold accent line
+
+**Stats Grid:**
+- 2x2 grid of stat cards
+- Total Time: "42:18"
+- Total Reps: "386"
+- Est. Calories: "519"
+- Momentum vs Last Week: "+15%" (pulsing gold glow)
+- Cards: frosted glass with 1px gold border
+- Numbers: tabular-lining numerals, staggered count-up animation
+
+**CTAs:**
+- "SHARE HIGHLIGHT" (gold)
+- "DONE" (text link)
+
+**Feedback Collection (subtle):**
+- "How did you feel?" — emoji buttons (Too Hard / Just Right / Too Easy)
+- "Did you complete all exercises?" — Yes / Mostly / Struggled
+- Optional notes field
+
+---
+
+### Screen 7: Progress Journey — Performance Arc
+
+**Concept:** Your legacy, rendered in gold light.
+
+**Header:**
+- "PERFORMANCE ARC"
+- "A live model of output, recovery, and discipline."
+
+**Momentum Engine (Radar Chart):**
+- Pentagon/radar visualisation showing 5 dimensions:
+  - Power (PWR)
+  - Engine (ENG)
+  - Recovery (REC)
+  - Consistency (CON)
+  - Mobility (MOB)
+- Score in centre: "78 / 100"
+- Glowing vertices, pulsing edges
+- Animated draw-on-load (vertex to vertex)
+- Filled polygon with gradient, not just wireframe
+- On tap: vertex expands with detail card
+
+**Insight Text:**
+- "Momentum is up because attendance and recovery improved. Engine dipped from missed zone-2 volume."
+
+**Edge Cards:**
+- "TODAY'S EDGE: Recovery"
+- "BEST FOR TODAY: Foundations"
+- Toggle-style selection with gold underline on active
+
+**Arc Shifts (30 Days):**
+- Progress bars with animated fill and trailing glow
+- POWER: ↑ +12% (green)
+- ENGINE: ↓ -8% (red)
+- CONSISTENCY: → ON TRACK (gold)
+- Percentages: count-up animation
+
+---
+
+### Navigation
+
+**v1: Minimal Navigation**
+- No bottom tab bar
+- Home is the hub
+- Menu icon (top-right) reveals:
+  - Workouts (history)
+  - Progress
+  - Profile (settings, subscription, equipment)
+  - Help
+
+**Future versions may add bottom tabs:**
+- Home / Workouts / Progress / Profile
+
+---
+
+## AI Coach Chat
+
+**Access:**
+- Floating gold speech bubble icon (top-right on most screens)
+- Opens chat interface (modal or slide-in)
+
+**Functionality:**
+- AI-first: Claude-powered assistant answers common questions instantly
+- Escalation: Complex questions forwarded to real trainers (async response)
+- User receives push notification when trainer replies
+
+**AI Knowledge Base:**
+- User's profile, goals, equipment, fitness level
+- Workout history and completion data
+- Exercise library with form cues
+- Ludus Magnus training philosophy
+
+**Quick Prompts:**
+- "Modify today's workout"
+- "Explain this exercise"
+- "I'm injured — alternatives?"
+- "Nutrition question"
+
+---
+
+## Exercise Library
+
+**Access:**
+- Library icon in navigation
+- Tap any exercise name during workout
+- AI chat can link to exercises
+
+**Library Home:**
+- Search bar
+- Filter chips: Legs, Upper Body, Core, Cardio, Bodyweight, KB, DB, etc.
+- 2-column grid of exercise cards
+
+**Exercise Card:**
+- Name
+- Category tag
+- Equipment icon
+- Difficulty indicator (1–3 dots)
+
+**Exercise Detail:**
+- Name, category, equipment, muscles targeted
+- AI-generated form instructions (4–6 steps)
+- Common mistakes to avoid
+- Scaling options
+- Future: video/GIF demonstration
+
+---
+
+## Animation & Motion Principles
+
+**Easing:**
+- `cubic-bezier(0.16, 1, 0.3, 1)` — smooth, confident
+
+**Timing:**
+- Element duration: 300–500ms
+- Sequence duration: 800–1200ms
+- Stagger delays: 80–120ms between elements
+
+**Entrance Pattern:**
+- Fade + translateY(20px)
+
+**Key Moments:**
+- Readiness ring fills on Home load
+- Stats count up on Victory Recap
+- Radar chart draws vertex-to-vertex on Progress
+- Gold shimmer on achievement titles
+- Pulse/glow on high readiness scores
+
+**Restraint:**
+- Nothing bouncy or playful
+- This is a training ground, not a game
+
+---
+
+## Technical Requirements
+
+**Stack:**
+- React Native (Expo)
+- TypeScript
+- Supabase (auth, database, storage)
+- Claude API (workout generation, AI coach)
+- Stripe (subscriptions)
+
+**Performance:**
+- Screen must never sleep during active workout
+- Audio cues playable during workout
+- Haptic feedback support
+- Offline: cache current workout locally
+
+**Accessibility:**
+- Gold text on dark: minimum 4.5:1 contrast (use `$champion-gold` for text)
+- Touch targets: 48px minimum
+- Respect `prefers-reduced-motion`
+
+**Spacing System:**
+- Base unit: 8px
+- Scale: 8, 16, 24, 32, 48
+- No arbitrary values
+
+---
+
+## Success Criteria
+
+A user completing a workout should feel like a champion. The app should feel:
+- **Alive** — motion, responsiveness, warmth
+- **Rewarding** — achievements celebrated, progress visible
+- **Premium** — not a template, not generic, unmistakably Ludus Magnus
+- **Fast** — zero decision fatigue, workout starts in <30 seconds from open
+
+This is the kind of experience users screenshot and share.
