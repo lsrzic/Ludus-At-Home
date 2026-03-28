@@ -64,19 +64,22 @@ export default function SplashScreen() {
         ]).start();
       }, delay);
 
-    setTimeout(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    timers.push(setTimeout(() => {
       Animated.parallel([
-        Animated.timing(logoOpacity, { toValue: 1, duration: 650, useNativeDriver: false }),
-        Animated.timing(logoScale, { toValue: 1, duration: 650, easing: Easing.out(Easing.back(1.2)), useNativeDriver: false }),
+        Animated.timing(logoOpacity, { toValue: 1, duration: 600, useNativeDriver: false }),
+        Animated.timing(logoScale, { toValue: 1, duration: 600, easing: Easing.out(Easing.back(1.2)), useNativeDriver: false }),
       ]).start();
-    }, 80);
-    fadeIn(titleOpacity, titleY, 820, 520);
-    fadeIn(subtitleOpacity, subtitleY, 1120, 440);
-    fadeIn(taglineOpacity, taglineY, 1420, 420);
-    fadeIn(buttonOpacity, buttonY, 2000, 600);
+    }, 80));
+    timers.push(fadeIn(titleOpacity, titleY, 700, 450));
+    timers.push(fadeIn(subtitleOpacity, subtitleY, 950, 360));
+    timers.push(fadeIn(taglineOpacity, taglineY, 1160, 340));
+    timers.push(fadeIn(buttonOpacity, buttonY, 1420, 520));
 
     return () => {
       glowAnim.stopAnimation();
+      timers.forEach(clearTimeout);
     };
   }, []);
 
@@ -121,7 +124,7 @@ export default function SplashScreen() {
             end={{ x: 1, y: 1 }}
             style={styles.logoBadge}
           >
-            <Text style={styles.logoLetter}>L</Text>
+            <Text style={styles.logoLetter}>LM</Text>
           </LinearGradient>
           <View style={styles.ringOuter} />
         </Animated.View>
@@ -236,9 +239,9 @@ const styles = StyleSheet.create({
   },
   logoLetter: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 54,
+    fontSize: 30,
+    letterSpacing: 2,
     color: Colors.arenaBlack,
-    lineHeight: 62,
   },
   ringOuter: {
     width: 110,
