@@ -42,7 +42,9 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={styles.logoText}>LM</Text>
+          <Pressable onPress={() => router.replace('/')} style={styles.logoBtn}>
+            <Text style={styles.logoText}>LM</Text>
+          </Pressable>
           <Pressable onPress={() => router.push('/progress')} style={styles.menuBtn}>
             <Feather name="bar-chart-2" size={22} color={Colors.arenaGold} />
           </Pressable>
@@ -111,6 +113,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  logoBtn: {
+    padding: 4,
   },
   logoText: {
     fontFamily: 'Oswald_700Bold',
