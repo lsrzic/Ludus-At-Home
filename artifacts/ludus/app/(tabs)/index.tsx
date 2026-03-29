@@ -624,9 +624,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginLabel: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: GOLD_MUTED,
-    letterSpacing: 4,
+    letterSpacing: 0.5,
   },
 });
