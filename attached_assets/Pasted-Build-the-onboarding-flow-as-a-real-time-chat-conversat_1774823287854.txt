@@ -1,0 +1,248 @@
+Build the onboarding flow as a real-time chat conversation between Coach L (the AI coach) and the user. This is NOT a form wizard — it should feel like texting a personal trainer.
+
+Core UX Concept
+Two-column chat layout:
+
+Coach L messages appear LEFT-aligned (like receiving a message)
+User responses appear RIGHT-aligned (like sending a message)
+When user taps a response option, it animates into a "sent" message bubble on the right
+Coach L then "types" and responds
+
+This creates the mental model of a real conversation, not a survey.
+
+Visual Design
+Colors
+Background:           #1C1C1E (charcoal)
+Coach message bubble: #2C2C2E (dark gray)
+User message bubble:  #3A3A3C (medium gray) + 1px gold border
+Primary accent:       #D4A84B (gold)
+Text primary:         #FFFFFF
+Text secondary:       #8E8E93 (light gray)
+Progress bar active:  #D4A84B
+Progress bar inactive:#3A3A3C
+Typography
+
+Coach name label: SF Pro Display, 14pt, Bold, Gold
+Message text: SF Pro Text, 16pt, Regular, White
+Response buttons: SF Pro Text, 15pt, Medium, White
+Progress indicator: SF Pro Text, 12pt, Regular, Light Gray
+
+Layout
+
+Screen padding: 20px horizontal
+Coach avatar: 40px circle, left-aligned
+Coach bubble: Left-aligned, max-width 75%, 16px padding, 16px border-radius
+User bubble: Right-aligned, max-width 70%, same padding/radius, 1px gold border
+Response buttons: Full container width, 12px vertical / 16px horizontal padding, 20px border-radius, 1px gold border
+Spacing between messages: 16px
+Spacing between response options: 12px
+
+Coach L Avatar
+
+Current: Gold circle with "L" monogram
+Future/ideal: Illustrated gladiator coach face (warm, approachable, authoritative)
+Add subtle gold glow: box-shadow: 0 0 8px rgba(212,168,75,0.3)
+
+
+Interaction Flow
+Animation Sequence (for each question)
+
+Coach typing indicator appears (400-600ms)
+
+Three gold dots animating in sequence (scale pulse)
+Same bubble styling as coach message
+
+
+Typing indicator fades out, coach message fades/slides in (300ms, ease-out)
+Response options slide in from right (250ms each, staggered 100ms apart)
+User taps a response:
+
+Button scales down briefly (0.95, 100ms)
+Gold fill animates in
+Button transforms into right-aligned "sent" user bubble (slides up into message area)
+Other options fade out (200ms)
+
+
+Progress bar segment fills (300ms, ease-out)
+Delay 300ms, then next coach typing indicator appears
+Repeat until completion
+
+Typing Indicator Detail
+
+Three dots, gold (#D4A84B)
+Each dot: scale 1.0 → 1.3 → 1.0, 150ms duration, 100ms stagger between dots
+Continuous loop until message appears
+
+Progress Bar
+
+Position: Top of screen, full width minus 40px padding
+Height: 4px, 2px border-radius
+4 equal segments (one per question)
+Step indicator in top right: "1 of 4" (updates with progress)
+SKIP button below step indicator, light gray text
+
+
+Conversation Script
+Question 1: Training Consistency
+COACH L (opening):
+
+Hey — I'm Coach L, your guide inside the arena.
+To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds.
+Where are you at right now with training consistency?
+
+Response options:
+
+Starting from scratch
+I train some weeks
+I'm consistent
+
+COACH L replies (conditional):
+If user selectsCoach L saysStarting from scratch"No worries — everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together."I train some weeks"Got it — life gets busy. Let's find a rhythm that sticks, even on the crazy weeks."I'm consistent"Love that. Let's make sure we keep that momentum and take it up a level."
+
+Question 2: Available Time
+COACH L:
+
+How much time can you realistically give me per session?
+
+Response options:
+
+10-15 mins
+20-30 mins
+30+ mins
+
+COACH L replies (conditional):
+If user selectsCoach L says10-15 mins"Short and sharp — I can work with that. You'll be surprised what we can do in 15 minutes."20-30 mins"Perfect. That's the sweet spot for a solid session without burning out your schedule."30+ mins"Nice — we've got room to work. I'll make sure every minute counts."
+
+Question 3: Equipment
+COACH L:
+
+What equipment do you have access to?
+
+Response options:
+
+Just my body
+Basic gear (bands, DBs)
+Full home gym
+
+COACH L replies (conditional):
+If user selectsCoach L saysJust my body"Your body is all the equipment you need. Ancient gladiators trained with less — you've got this."Basic gear (bands, DBs)"Bands and dumbbells? That opens up a lot. We'll put them to good use."Full home gym"Now we're talking. Let's make that investment work for you."
+
+Question 4: Primary Goal
+COACH L:
+
+Last one — what's your main focus right now?
+
+Response options:
+
+Get stronger
+Burn fat / lean out
+Build endurance
+Feel better overall
+
+COACH L replies (conditional):
+If user selectsCoach L saysGet stronger"Strength it is. We're going to build you into a force."Burn fat / lean out"Let's torch it. High intensity, smart recovery — you'll see results fast."Build endurance"Endurance separates good from great. We'll build your engine."Feel better overall"That's what it's all about. Move better, feel better, live better."
+
+Completion
+COACH L (final):
+
+We're locked in, [Name]. Your arena is ready.
+
+
+If user's name is available (from account/device), use it
+If not, say: "We're locked in. Your arena is ready."
+Pause 1.5 seconds, then transition to Home screen (400ms fade/slide)
+
+
+Data Model
+Store the following profile from responses:
+typescriptinterface OnboardingProfile {
+  trainingConsistency: 'starting' | 'some_weeks' | 'consistent';
+  sessionDuration: '10-15' | '20-30' | '30+';
+  equipment: 'bodyweight' | 'basic' | 'full_gym';
+  primaryGoal: 'strength' | 'fat_loss' | 'endurance' | 'wellness';
+  completedAt: timestamp;
+  skipped: boolean;
+}
+Default values (if user taps SKIP):
+typescript{
+  trainingConsistency: 'some_weeks',
+  sessionDuration: '20-30',
+  equipment: 'bodyweight',
+  primaryGoal: 'wellness',
+  skipped: true
+}
+
+Component Structure
+jsx<OnboardingScreen>
+  <SafeAreaView>
+    <ProgressHeader>
+      <ProgressBar segments={4} current={currentStep} />
+      <StepIndicator text={`${currentStep} of 4`} />
+      <SkipButton onPress={handleSkip} />
+    </ProgressHeader>
+    
+    <MessageContainer>
+      {/* Scrollable area for conversation */}
+      
+      <CoachMessage
+        avatar={coachAvatar}
+        name="Coach L"
+        message={currentCoachMessage}
+        isTyping={isTyping}
+      />
+      
+      {sentResponses.map(response => (
+        <UserMessage key={response.id} text={response.text} />
+      ))}
+    </MessageContainer>
+    
+    <ResponseContainer>
+      {/* Fixed to bottom, above safe area */}
+      {currentOptions.map((option, index) => (
+        <ResponseButton
+          key={option.id}
+          label={option.label}
+          onPress={() => handleResponse(option)}
+          animationDelay={index * 100}
+        />
+      ))}
+    </ResponseContainer>
+  </SafeAreaView>
+</OnboardingScreen>
+
+Technical Requirements
+Animation
+
+Use React Native Reanimated 3
+Run all animations on UI thread (60fps)
+Default easing: Easing.out(Easing.cubic)
+
+Accessibility
+
+All buttons need accessible labels
+Announce new coach messages for VoiceOver/TalkBack
+Minimum touch targets: 44x44px
+Respect "Reduce Motion" setting — skip animations, show content immediately
+
+Performance
+
+Preload next coach message while current is displayed
+Cache avatar locally
+Screen interactive within 100ms of mount
+
+State Persistence
+
+Save current step if app backgrounded, resume on return
+If user force-quits, restart from beginning on next launch (cleaner than mid-conversation resume)
+Sync completed profile to Supabase on finish
+If offline, store locally and sync when connection restored
+
+
+Edge Cases
+ScenarioHandlingApp backgrounded mid-flowSave step locally, resume on foregroundNo network on completionStore profile locally, sync later, proceed to HomeUser rapid-taps responsesDisable buttons immediately on tapReturning user (already onboarded)Skip onboarding, go straight to HomeReduced motion enabledNo animations, instant display
+
+Animation Timing Reference
+AnimationDurationEasingTyping indicator display400-600ms—Coach message fade in300msease-outResponse options slide in250msease-outResponse stagger delay100ms—Button press scale100msease-in-outUser bubble send animation300msease-outOther options fade out200msease-inProgress bar fill300msease-outTransition to Home400msease-in-out
+
+Summary
+The goal is a 30-second onboarding that feels like the first chat with a personal coach. Left/right message alignment, typing indicators, and conditional responses create genuine conversational feel. Keep it snappy, keep it personal, and make it unmistakably Ludus.
