@@ -4,11 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  Keyboard,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +34,7 @@ const TEXT_PRIMARY = '#FFFFFF';
 const TEXT_SECONDARY = '#8E8E93';
 const PROGRESS_INACTIVE = '#3A3A3C';
 
-type QuestionStep = 'intro' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
+type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
 interface Message {
   id: string;
@@ -91,6 +94,7 @@ const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
 
 const STEP_PROGRESS: Record<QuestionStep, number> = {
   intro: 0,
+  name: 0,
   q1: 1,
   q2: 2,
   q3: 3,
@@ -108,7 +112,7 @@ const STEP_LABEL: Partial<Record<QuestionStep, string>> = {
 let msgCounter = 0;
 function mkId() { return `msg_${++msgCounter}`; }
 
-// ─── Segmented Progress Bar ─────────────────────────────────────────────────
+// ─── Segmented Progress Bar ───────────────────────────────────────────────────
 function SegmentedProgressBar({ step, onSkip, showSkip }: {
   step: QuestionStep;
   onSkip: () => void;
@@ -173,7 +177,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
   );
 }
 
-// ─── Typing Dots ─────────────────────────────────────────────────────────────
+// ─── Typing Dots ──────────────────────────────────────────────────────────────
 function TypingDot({ delay }: { delay: number }) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -188,12 +192,10 @@ function TypingDot({ delay }: { delay: number }) {
     ).start();
   }, []);
 
-  return (
-    <Animated.View style={[styles.typingDot, { transform: [{ scale }] }]} />
-  );
+  return <Animated.View style={[styles.typingDot, { transform: [{ scale }] }]} />;
 }
 
-// ─── Coach Message Bubble ────────────────────────────────────────────────────
+// ─── Coach Message Bubble ─────────────────────────────────────────────────────
 function CoachMessage({ text, showAvatar }: { text: string; showAvatar: boolean }) {
   const fade = useRef(new Animated.Value(0)).current;
   const slideX = useRef(new Animated.Value(-10)).current;
@@ -227,7 +229,7 @@ function CoachMessage({ text, showAvatar }: { text: string; showAvatar: boolean 
   );
 }
 
-// ─── User Message Bubble ─────────────────────────────────────────────────────
+// ─── User Message Bubble ──────────────────────────────────────────────────────
 function UserMessage({ text }: { text: string }) {
   const fade = useRef(new Animated.Value(0)).current;
   const slideX = useRef(new Animated.Value(10)).current;
@@ -240,9 +242,7 @@ function UserMessage({ text }: { text: string }) {
   }, []);
 
   return (
-    <Animated.View
-      style={[styles.userRow, { opacity: fade, transform: [{ translateX: slideX }] }]}
-    >
+    <Animated.View style={[styles.userRow, { opacity: fade, transform: [{ translateX: slideX }] }]}>
       <View style={styles.userBubble}>
         <Text style={styles.userBubbleText}>{text}</Text>
       </View>
@@ -250,7 +250,7 @@ function UserMessage({ text }: { text: string }) {
   );
 }
 
-// ─── Typing Indicator ────────────────────────────────────────────────────────
+// ─── Typing Indicator ─────────────────────────────────────────────────────────
 function TypingIndicator() {
   const fade = useRef(new Animated.Value(0)).current;
 
@@ -276,6 +276,64 @@ function TypingIndicator() {
   );
 }
 
+// ─── Name Input ───────────────────────────────────────────────────────────────
+function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
+  const [value, setValue] = useState('');
+  const fade = useRef(new Animated.Value(0)).current;
+  const slideY = useRef(new Animated.Value(12)).current;
+  const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(fade, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.timing(slideY, { toValue: 0, duration: 250, useNativeDriver: true }),
+      ]).start(() => {
+        inputRef.current?.focus();
+      });
+    }, 300);
+  }, []);
+
+  const handleSend = () => {
+    const trimmed = value.trim();
+    if (!trimmed) return;
+    Keyboard.dismiss();
+    onSubmit(trimmed);
+  };
+
+  const canSend = value.trim().length > 0;
+
+  return (
+    <Animated.View
+      style={[styles.nameInputContainer, { opacity: fade, transform: [{ translateY: slideY }] }]}
+    >
+      <TextInput
+        ref={inputRef}
+        style={styles.nameInput}
+        placeholder="Your name..."
+        placeholderTextColor={TEXT_SECONDARY}
+        value={value}
+        onChangeText={setValue}
+        onSubmitEditing={handleSend}
+        returnKeyType="send"
+        autoCapitalize="words"
+        autoCorrect={false}
+        maxLength={30}
+        accessibilityLabel="Enter your name"
+      />
+      <Pressable
+        onPress={handleSend}
+        disabled={!canSend}
+        style={[styles.nameSendBtn, canSend && styles.nameSendBtnActive]}
+        accessibilityRole="button"
+        accessibilityLabel="Send name"
+      >
+        <Text style={[styles.nameSendIcon, canSend && styles.nameSendIconActive]}>→</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 // ─── Response Button ──────────────────────────────────────────────────────────
 function ResponseButton({
   label,
@@ -292,7 +350,7 @@ function ResponseButton({
   const enterSlide = useRef(new Animated.Value(14)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const bgAnim = useRef(new Animated.Value(0)).current;
-  const [pressed, setPressed] = useState(false);
+  const [tapped, setTapped] = useState(false);
 
   useEffect(() => {
     setTimeout(() => {
@@ -304,8 +362,8 @@ function ResponseButton({
   }, []);
 
   const handlePress = () => {
-    if (disabled || pressed) return;
-    setPressed(true);
+    if (disabled || tapped) return;
+    setTapped(true);
 
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -318,9 +376,7 @@ function ResponseButton({
 
     Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
 
-    setTimeout(() => {
-      onPress();
-    }, 300);
+    setTimeout(onPress, 300);
   };
 
   const bgColor = bgAnim.interpolate({
@@ -333,12 +389,7 @@ function ResponseButton({
   });
 
   return (
-    <Animated.View
-      style={{
-        opacity: enterFade,
-        transform: [{ translateX: enterSlide }, { scale }],
-      }}
-    >
+    <Animated.View style={{ opacity: enterFade, transform: [{ translateX: enterSlide }, { scale }] }}>
       <Pressable
         onPress={handlePress}
         disabled={disabled}
@@ -410,9 +461,11 @@ export default function OnboardingScreen() {
   const [questionStep, setQuestionStep] = useState<QuestionStep>('intro');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
+  const [showNameInput, setShowNameInput] = useState(false);
   const [activeOptions, setActiveOptions] = useState<QuestionStep | null>(null);
   const [optionsDisabled, setOptionsDisabled] = useState(false);
 
+  const [userName, setUserName] = useState<string>('');
   const [consistency, setConsistency] = useState<TrainingConsistencyType | null>(null);
   const [duration, setDuration] = useState<SessionDurationType | null>(null);
   const [equipment, setEquipment] = useState<EquipmentLevelType | null>(null);
@@ -429,7 +482,7 @@ export default function OnboardingScreen() {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
     Animated.timing(screenFade, {
       toValue: 1,
-      duration: reduceMotion ? 0 : 400,
+      duration: 400,
       useNativeDriver: true,
     }).start();
     runIntro();
@@ -439,21 +492,14 @@ export default function OnboardingScreen() {
     return new Promise(resolve => {
       if (reduceMotion) {
         setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-        setTimeout(() => {
-          scrollRef.current?.scrollToEnd({ animated: false });
-          resolve();
-        }, 50);
+        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: false }); resolve(); }, 50);
         return;
       }
-
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
         setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-        setTimeout(() => {
-          scrollRef.current?.scrollToEnd({ animated: true });
-          resolve();
-        }, 80);
+        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: true }); resolve(); }, 80);
       }, typingDuration);
     });
   }, [reduceMotion]);
@@ -464,8 +510,21 @@ export default function OnboardingScreen() {
   }, []);
 
   async function runIntro() {
-    await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.");
-    await addCoachMessage("To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds.");
+    await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.", 700);
+    await addCoachMessage("Before we get into it — what should I call you?", 600);
+    setQuestionStep('name');
+    setShowNameInput(true);
+  }
+
+  async function handleNameSubmit(name: string) {
+    setShowNameInput(false);
+    setUserName(name);
+    addUserMessage(name);
+
+    await addCoachMessage(
+      `Good to meet you, ${name}. To build a plan that actually fits your life, I just need to ask a few quick questions. Takes about 30 seconds.`,
+      800
+    );
     await addCoachMessage("Where are you at right now with training consistency?", 500);
     setQuestionStep('q1');
     setActiveOptions('q1');
@@ -525,13 +584,23 @@ export default function OnboardingScreen() {
     const resolvedDuration = duration ?? '20-30';
     const resolvedEquipment = equipment ?? 'bodyweight';
     const resolvedGoal = value as PrimaryGoalType;
+    const name = userName;
 
     setTimeout(async () => {
       setActiveOptions(null);
       await addCoachMessage(GOAL_REPLIES[resolvedGoal], 700);
-      setQuestionStep('done');
 
-      await addCoachMessage("We're locked in. Your arena is ready.", 600);
+      const writingMsg = name
+        ? `I'm just writing up your plan now, ${name}...`
+        : "I'm just writing up your plan now...";
+      await addCoachMessage(writingMsg, 1200);
+
+      const finalMsg = name
+        ? `We're locked in, ${name}. Your arena is ready.`
+        : "We're locked in. Your arena is ready.";
+      await addCoachMessage(finalMsg, 1000);
+
+      setQuestionStep('done');
 
       const level = mapTrainingConsistencyToLevel(resolvedConsistency);
       const mappedGoal = mapPrimaryGoalToGoal(resolvedGoal);
@@ -542,6 +611,7 @@ export default function OnboardingScreen() {
         goal: mappedGoal,
         equipment: mappedEquipment,
         onboardingComplete: true,
+        name: name || undefined,
         trainingConsistency: resolvedConsistency,
         sessionDuration: resolvedDuration,
         equipmentLevel: resolvedEquipment,
@@ -557,11 +627,7 @@ export default function OnboardingScreen() {
   }
 
   function handleSkip() {
-    const defaultConsistency: TrainingConsistencyType = 'some_weeks';
-    const defaultDuration: SessionDurationType = '20-30';
-    const defaultEquipment: EquipmentLevelType = 'bodyweight';
-    const defaultGoal: PrimaryGoalType = 'wellness';
-
+    setShowNameInput(false);
     setActiveOptions(null);
     setOptionsDisabled(true);
     setQuestionStep('done');
@@ -571,10 +637,10 @@ export default function OnboardingScreen() {
       goal: 'hybrid',
       equipment: ['bodyweight'],
       onboardingComplete: true,
-      trainingConsistency: defaultConsistency,
-      sessionDuration: defaultDuration,
-      equipmentLevel: defaultEquipment,
-      primaryGoal: defaultGoal,
+      trainingConsistency: 'some_weeks',
+      sessionDuration: '20-30',
+      equipmentLevel: 'bodyweight',
+      primaryGoal: 'wellness',
       onboardingCompletedAt: Date.now(),
       onboardingSkipped: true,
     }).then(() => {
@@ -602,42 +668,52 @@ export default function OnboardingScreen() {
     activeOptions === 'q4' ? handleGoalSelect : null;
 
   return (
-    <Animated.View style={[styles.container, { paddingTop: topPad, opacity: screenFade }]}>
-      <SegmentedProgressBar
-        step={questionStep}
-        onSkip={handleSkip}
-        showSkip={questionStep !== 'done'}
-      />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={0}
+    >
+      <Animated.View style={[styles.container, { paddingTop: topPad, opacity: screenFade }]}>
+        <SegmentedProgressBar
+          step={questionStep}
+          onSkip={handleSkip}
+          showSkip={questionStep !== 'done'}
+        />
 
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 120 }]}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
-        {messagesWithMeta.map(({ msg, showAvatar }) =>
-          msg.role === 'coach' ? (
-            <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
-          ) : (
-            <UserMessage key={msg.id} text={msg.text} />
-          )
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scrollView}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 140 }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {messagesWithMeta.map(({ msg, showAvatar }) =>
+            msg.role === 'coach' ? (
+              <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
+            ) : (
+              <UserMessage key={msg.id} text={msg.text} />
+            )
+          )}
+
+          {isTyping && <TypingIndicator />}
+        </ScrollView>
+
+        {showNameInput && !isTyping && (
+          <NameInput onSubmit={handleNameSubmit} />
         )}
 
-        {isTyping && <TypingIndicator />}
-      </ScrollView>
+        {currentOptions && handleSelect && !isTyping && !showNameInput && (
+          <ResponsePanel
+            key={activeOptions}
+            options={currentOptions}
+            onSelect={handleSelect}
+            disabled={optionsDisabled}
+          />
+        )}
 
-      {currentOptions && handleSelect && !isTyping && (
-        <ResponsePanel
-          key={activeOptions}
-          options={currentOptions}
-          onSelect={handleSelect}
-          disabled={optionsDisabled}
-        />
-      )}
-
-      <View style={{ height: botPad }} />
-    </Animated.View>
+        <View style={{ height: botPad }} />
+      </Animated.View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -647,7 +723,7 @@ const styles = StyleSheet.create({
     backgroundColor: BG,
   },
 
-  // ── Progress ──────────────────────────────────────────────────────────────
+  // ── Progress ───────────────────────────────────────────────────────────────
   progressOuter: {
     paddingHorizontal: 20,
     paddingTop: 10,
@@ -681,7 +757,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
 
-  // ── Chat ──────────────────────────────────────────────────────────────────
+  // ── Chat ───────────────────────────────────────────────────────────────────
   scrollView: {
     flex: 1,
   },
@@ -770,7 +846,49 @@ const styles = StyleSheet.create({
     backgroundColor: GOLD,
   },
 
-  // ── Response Options ──────────────────────────────────────────────────────
+  // ── Name Input ─────────────────────────────────────────────────────────────
+  nameInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginBottom: 12,
+    backgroundColor: COACH_BUBBLE_BG,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#3A3A3C',
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    gap: 8,
+  },
+  nameInput: {
+    flex: 1,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 16,
+    color: TEXT_PRIMARY,
+    paddingVertical: 10,
+    minHeight: 44,
+  },
+  nameSendBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#3A3A3C',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nameSendBtnActive: {
+    backgroundColor: GOLD,
+  },
+  nameSendIcon: {
+    fontSize: 18,
+    color: TEXT_SECONDARY,
+    fontFamily: 'Inter_500Medium',
+  },
+  nameSendIconActive: {
+    color: '#0D0D0D',
+  },
+
+  // ── Response Options ───────────────────────────────────────────────────────
   responsePanel: {
     paddingHorizontal: 20,
     paddingTop: 12,

@@ -18,6 +18,7 @@ export interface UserProfile {
   goal: GoalType;
   equipment: EquipmentType[];
   onboardingComplete: boolean;
+  name?: string;
   consistency?: ConsistencyType;
   newGoal?: NewGoalType;
   newEquipment?: NewEquipmentType[];
