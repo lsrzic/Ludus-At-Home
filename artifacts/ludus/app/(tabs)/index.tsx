@@ -404,16 +404,13 @@ export default function SplashScreen() {
                 onPressOut={handlePressOut}
                 style={styles.ctaButton}
               >
-                {/* Liquid metallic gradient */}
+                {/* Dark base with subtle warm depth */}
                 <LinearGradient
-                  colors={['#F8E898', '#D4A84B', '#96621A', '#BE8830', '#ECC860']}
-                  locations={[0, 0.18, 0.50, 0.80, 1]}
+                  colors={['rgba(28,14,2,0.97)', 'rgba(10,5,0,0.99)']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 0, y: 1 }}
                   style={styles.ctaGradient}
                 >
-                  {/* Bright horizontal highlight band across top third */}
-                  <View style={styles.ctaTopHighlight} pointerEvents="none" />
                   <Text style={styles.ctaLabel}>GET STARTED</Text>
                 </LinearGradient>
 
@@ -423,16 +420,16 @@ export default function SplashScreen() {
                   style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
                 />
 
-                {/* Shimmer sweep: animated via translateX for GPU acceleration */}
+                {/* Shimmer sweep: gold tint */}
                 <Animated.View
                   style={[styles.shimmerWrap, { transform: [{ translateX: shimmerX }] }]}
                   pointerEvents="none"
                 >
                   <LinearGradient
                     colors={[
-                      'rgba(255,255,255,0)',
-                      'rgba(255,255,255,0.38)',
-                      'rgba(255,255,255,0)',
+                      'rgba(212,168,75,0)',
+                      'rgba(212,168,75,0.22)',
+                      'rgba(212,168,75,0)',
                     ]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -555,20 +552,14 @@ const styles = StyleSheet.create({
   ctaButtonBorder: {
     width: '100%',
     borderRadius: 6,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderBottomWidth: 2,
-    borderTopColor: '#F5D878',
-    borderLeftColor: 'rgba(220,175,65,0.75)',
-    borderRightColor: 'rgba(130,85,15,0.8)',
-    borderBottomColor: '#4A2E06',
+    borderWidth: 1.5,
+    borderColor: '#D4A84B',
     marginBottom: 12,
-    shadowColor: '#A07020',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.55,
-    shadowRadius: 22,
-    elevation: 14,
+    shadowColor: '#D4A84B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.30,
+    shadowRadius: 14,
+    elevation: 10,
   },
 
   ctaButton: {
@@ -584,27 +575,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  ctaTopHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: BTN_H * 0.28,
-    backgroundColor: 'rgba(255,245,200,0.18)',
-    borderBottomWidth: 0.5,
-    borderBottomColor: 'rgba(255,230,140,0.25)',
-  },
-
   ctaLabel: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 17,
     letterSpacing: 5,
-    color: '#FFFFFF',
+    color: '#D4A84B',
   },
 
   pressOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,1)',
+    backgroundColor: 'rgba(212,168,75,0.18)',
   },
 
   shimmerWrap: {
