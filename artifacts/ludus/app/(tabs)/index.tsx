@@ -599,7 +599,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Oswald_700Bold',
     fontSize: 17,
     letterSpacing: 5,
-    color: '#1A0A00',
+    color: '#FFFFFF',
   },
 
   pressOverlay: {
