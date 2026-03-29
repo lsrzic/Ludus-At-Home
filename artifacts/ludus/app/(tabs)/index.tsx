@@ -243,11 +243,7 @@ export default function SplashScreen() {
 
   function handleStart() {
     if (isLoading) return;
-    if (profile?.onboardingComplete) {
-      router.replace('/home');
-    } else {
-      router.replace('/onboarding');
-    }
+    router.replace('/onboarding');
   }
 
   function handleLogin() {
