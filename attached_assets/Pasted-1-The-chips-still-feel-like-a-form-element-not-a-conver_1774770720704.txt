@@ -1,0 +1,47 @@
+1. The chips still feel like a form element, not a conversation
+They're inline now, but they're sitting in a rigid grid below the AI message. It feels like the conversation paused and a form appeared.
+Fix:
+
+Stagger chip entrance animation (fade up, 80ms delay per chip) so they feel like they're being "offered" by the AI, not rendered all at once
+Consider a subtle lead-in — a small "Pick all that apply" label in muted text (#6A6A6A, 13px) directly above the chips, left-aligned with the AI message column
+
+2. Visual weight imbalance
+The CONFIRM button is visually heavier than anything else on screen. It's pulling the eye down and away from the conversation, making the interaction feel bottom-anchored rather than flow-anchored.
+Fix:
+
+Reduce button height slightly (current looks ~56px, try 50px)
+Add 24px more breathing room above the button
+Consider: button only appears after at least one chip is selected (animate in with fade + translateY). This rewards interaction and reduces visual clutter during the "reading" phase.
+
+3. Chip grid alignment feels mechanical
+They're in a perfect grid, which reads as "system-generated UI" rather than "conversational response." It's subtle, but it matters for premium feel.
+Fix:
+
+Left-align the chip container with the AI message bubbles (currently looks centred or full-width)
+Allow chips to flow naturally in rows with flex-wrap, not a rigid 3-column grid
+Chips should feel like they're emerging from the conversation, not dropped into a slot
+
+4. No micro-interaction on chip tap
+When I tap a chip, does it just... change state? That's functional, not delightful.
+Fix:
+
+On tap: subtle scale pulse (1.0 → 1.05 → 1.0, 150ms ease-out)
+Haptic feedback (light impact) on iOS
+Checkmark animates in (scale from 0 → 1, 120ms)
+
+5. The conversation above is getting long — but no scroll affordance
+If this screen has more content above (which it does, based on earlier screens), users need to know they can scroll. Right now there's no fade, no indicator, nothing.
+Fix:
+
+Subtle gradient fade at the top of the chat area when scrolled (8px, fades from background colour #0D0D0D to transparent)
+OR: a thin shadow/line at the top when content is above viewport
+
+
+Final Polish for Award Submission
+6. The avatar could have more presence
+It's doing its job, but it's just a gold circle with an "L". For a gladiator-themed app, this is a missed opportunity.
+Enhancement (optional but differentiating):
+
+Add a subtle outer glow on the avatar (box-shadow: 0 0 12px rgba(212, 168, 83, 0.3))
+Or: a 1px gold ring with 2px gap from the circle (creates a "badge" feel)
+This is the AI's face — give it some presence without being flashy
