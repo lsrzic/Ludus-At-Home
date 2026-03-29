@@ -54,8 +54,6 @@ export default function SplashScreen() {
 
   // Button shimmer: animated via translateX (not left)
   const shimmerX = useRef(new Animated.Value(-200)).current;
-  const glowScale = useRef(new Animated.Value(1.0)).current;
-  const glowAlpha = useRef(new Animated.Value(0.4)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
   // Press brightness: white overlay opacity tied to press state
   const pressOverlayAlpha = useRef(new Animated.Value(0)).current;
@@ -64,7 +62,6 @@ export default function SplashScreen() {
   const particleAlpha = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
 
   const shimmerLoopRef = useRef<Animated.CompositeAnimation | null>(null);
-  const glowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const logoGlowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const particleLoopRefs = useRef<(Animated.CompositeAnimation | null)[]>([null, null, null]);
   const particleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,7 +111,6 @@ export default function SplashScreen() {
       }),
     ]).start(() => {
       startShimmer();
-      startGlowPulse();
     });
 
     // Particles: begin ambient drift at 1200ms
@@ -124,7 +120,6 @@ export default function SplashScreen() {
 
     return () => {
       shimmerLoopRef.current?.stop();
-      glowLoopRef.current?.stop();
       logoGlowLoopRef.current?.stop();
       particleLoopRefs.current.forEach(r => r?.stop());
       if (particleTimerRef.current) clearTimeout(particleTimerRef.current);
@@ -155,35 +150,6 @@ export default function SplashScreen() {
       ])
     );
     shimmerLoopRef.current = loop;
-    loop.start();
-  }
-
-  function startGlowPulse() {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.parallel([
-          Animated.timing(glowScale, {
-            toValue: 1.08, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-          }),
-          Animated.timing(glowAlpha, {
-            toValue: 0.75, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-          }),
-        ]),
-        Animated.parallel([
-          Animated.timing(glowScale, {
-            toValue: 1.0, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-          }),
-          Animated.timing(glowAlpha, {
-            toValue: 0.4, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-          }),
-        ]),
-      ])
-    );
-    glowLoopRef.current = loop;
     loop.start();
   }
 
@@ -430,18 +396,6 @@ export default function SplashScreen() {
           }}
         >
           <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-            {/* Ambient pulsing glow behind button */}
-            <Animated.View
-              style={[
-                styles.ctaGlowLayer,
-                {
-                  opacity: glowAlpha,
-                  transform: [{ scaleX: glowScale }, { scaleY: glowScale }],
-                },
-              ]}
-              pointerEvents="none"
-            />
-
             {/* Beveled metallic border wrapper */}
             <View style={styles.ctaButtonBorder}>
               <Pressable
@@ -596,17 +550,6 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: GOLD,
     opacity: 0.5,
-  },
-
-  ctaGlowLayer: {
-    position: 'absolute',
-    top: -14,
-    left: -14,
-    right: -14,
-    bottom: -14,
-    borderRadius: 8,
-    backgroundColor: GOLD,
-    opacity: 0.35,
   },
 
   ctaButtonBorder: {
