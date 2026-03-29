@@ -36,6 +36,7 @@ export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
 
+  // All animated values use transform/opacity only → useNativeDriver: true
   const bgScale = useRef(new Animated.Value(1.06)).current;
   const bgOpacity = useRef(new Animated.Value(0)).current;
 
@@ -45,15 +46,19 @@ export default function SplashScreen() {
 
   const headlineOpacity = useRef(new Animated.Value(0)).current;
   const headlineX = useRef(new Animated.Value(-22)).current;
-  const headlineShimmerX = useRef(new Animated.Value(-width)).current;
+  // Headline sheen: starts off-screen left, sweeps right once via translateX
+  const headlineShimmerX = useRef(new Animated.Value(-width * 0.6)).current;
 
   const ctaOpacity = useRef(new Animated.Value(0)).current;
   const ctaY = useRef(new Animated.Value(18)).current;
 
+  // Button shimmer: animated via translateX (not left)
   const shimmerX = useRef(new Animated.Value(-200)).current;
   const glowScale = useRef(new Animated.Value(1.0)).current;
   const glowAlpha = useRef(new Animated.Value(0.4)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
+  // Press brightness: white overlay opacity tied to press state
+  const pressOverlayAlpha = useRef(new Animated.Value(0)).current;
 
   const particleY = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
   const particleAlpha = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
@@ -67,21 +72,21 @@ export default function SplashScreen() {
   useEffect(() => {
     // Background: 0–400ms
     Animated.timing(bgOpacity, {
-      toValue: 1, duration: 400, delay: 0, easing: easeOut, useNativeDriver: false,
+      toValue: 1, duration: 400, delay: 0, easing: easeOut, useNativeDriver: true,
     }).start();
     Animated.timing(bgScale, {
       toValue: 1.0, duration: 1800, delay: 0,
-      easing: Easing.out(Easing.ease), useNativeDriver: false,
+      easing: Easing.out(Easing.ease), useNativeDriver: true,
     }).start();
 
     // Logo: 200–800ms
     Animated.parallel([
       Animated.timing(logoOpacity, {
-        toValue: 1, duration: 600, delay: 200, easing: easeOut, useNativeDriver: false,
+        toValue: 1, duration: 600, delay: 200, easing: easeOut, useNativeDriver: true,
       }),
       Animated.timing(logoScale, {
         toValue: 1, duration: 600, delay: 200,
-        easing: Easing.out(Easing.back(1.04)), useNativeDriver: false,
+        easing: Easing.out(Easing.back(1.04)), useNativeDriver: true,
       }),
     ]).start(() => {
       startLogoGlowPulse();
@@ -90,10 +95,10 @@ export default function SplashScreen() {
     // Headline: 600–1200ms
     Animated.parallel([
       Animated.timing(headlineOpacity, {
-        toValue: 1, duration: 600, delay: 600, easing: easeOut, useNativeDriver: false,
+        toValue: 1, duration: 600, delay: 600, easing: easeOut, useNativeDriver: true,
       }),
       Animated.timing(headlineX, {
-        toValue: 0, duration: 600, delay: 600, easing: easeOut, useNativeDriver: false,
+        toValue: 0, duration: 600, delay: 600, easing: easeOut, useNativeDriver: true,
       }),
     ]).start(() => {
       startHeadlineShimmer();
@@ -102,10 +107,10 @@ export default function SplashScreen() {
     // Button: 1000–1400ms
     Animated.parallel([
       Animated.timing(ctaOpacity, {
-        toValue: 1, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: false,
+        toValue: 1, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: true,
       }),
       Animated.timing(ctaY, {
-        toValue: 0, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: false,
+        toValue: 0, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: true,
       }),
     ]).start(() => {
       startShimmer();
@@ -132,7 +137,7 @@ export default function SplashScreen() {
       toValue: width * 1.1,
       duration: 950,
       easing: Easing.out(Easing.quad),
-      useNativeDriver: false,
+      useNativeDriver: true,
     }).start();
   }
 
@@ -144,7 +149,7 @@ export default function SplashScreen() {
           toValue: width + 100,
           duration: 1600,
           easing: Easing.linear,
-          useNativeDriver: false,
+          useNativeDriver: true,
         }),
         Animated.delay(2400),
       ])
@@ -159,21 +164,21 @@ export default function SplashScreen() {
         Animated.parallel([
           Animated.timing(glowScale, {
             toValue: 1.08, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
           }),
           Animated.timing(glowAlpha, {
             toValue: 0.75, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
           }),
         ]),
         Animated.parallel([
           Animated.timing(glowScale, {
             toValue: 1.0, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
           }),
           Animated.timing(glowAlpha, {
             toValue: 0.4, duration: 1250,
-            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: true,
           }),
         ]),
       ])
@@ -183,15 +188,16 @@ export default function SplashScreen() {
   }
 
   function startLogoGlowPulse() {
+    // Faint amber oscillation: 2–4% opacity range as specified in brief
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(logoGlowAlpha, {
-          toValue: 0.14, duration: 1800,
-          easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+          toValue: 0.04, duration: 1800,
+          easing: Easing.inOut(Easing.sin), useNativeDriver: true,
         }),
         Animated.timing(logoGlowAlpha, {
           toValue: 0.02, duration: 1800,
-          easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+          easing: Easing.inOut(Easing.sin), useNativeDriver: true,
         }),
       ])
     );
@@ -212,21 +218,21 @@ export default function SplashScreen() {
           Animated.parallel([
             Animated.timing(particleY[i], {
               toValue: -100, duration: 4500,
-              easing: Easing.linear, useNativeDriver: false,
+              easing: Easing.linear, useNativeDriver: true,
             }),
             Animated.sequence([
               Animated.timing(particleAlpha[i], {
                 toValue: 0.55, duration: 700,
-                easing: easeOut, useNativeDriver: false,
+                easing: easeOut, useNativeDriver: true,
               }),
               Animated.timing(particleAlpha[i], {
                 toValue: 0, duration: 3800,
-                easing: Easing.linear, useNativeDriver: false,
+                easing: Easing.linear, useNativeDriver: true,
               }),
             ]),
           ]),
           Animated.timing(particleY[i], {
-            toValue: 0, duration: 0, useNativeDriver: false,
+            toValue: 0, duration: 0, useNativeDriver: true,
           }),
         ])
       );
@@ -236,21 +242,37 @@ export default function SplashScreen() {
   }
 
   function handlePressIn() {
-    Animated.spring(pressScale, {
-      toValue: 1.02,
-      useNativeDriver: false,
-      speed: 30,
-      bounciness: 4,
-    }).start();
+    Animated.parallel([
+      Animated.spring(pressScale, {
+        toValue: 1.02,
+        useNativeDriver: true,
+        speed: 30,
+        bounciness: 4,
+      }),
+      Animated.timing(pressOverlayAlpha, {
+        toValue: 0.14,
+        duration: 100,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start();
   }
 
   function handlePressOut() {
-    Animated.spring(pressScale, {
-      toValue: 1.0,
-      useNativeDriver: false,
-      speed: 20,
-      bounciness: 6,
-    }).start();
+    Animated.parallel([
+      Animated.spring(pressScale, {
+        toValue: 1.0,
+        useNativeDriver: true,
+        speed: 20,
+        bounciness: 6,
+      }),
+      Animated.timing(pressOverlayAlpha, {
+        toValue: 0,
+        duration: 180,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start();
   }
 
   function handleStart() {
@@ -350,7 +372,7 @@ export default function SplashScreen() {
           },
         ]}
       >
-        {/* Faint golden glow pulse behind logo */}
+        {/* Faint golden glow pulse behind logo — 2–4% opacity oscillation */}
         <Animated.View
           style={[styles.logoGlow, { opacity: logoGlowAlpha }]}
           pointerEvents="none"
@@ -376,10 +398,13 @@ export default function SplashScreen() {
             <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
           </Animated.View>
 
-          {/* One-shot metallic sheen sweep */}
+          {/* One-shot metallic sheen sweep via translateX */}
           <Animated.View
             pointerEvents="none"
-            style={[styles.headlineShimmerWrap, { left: headlineShimmerX }]}
+            style={[
+              styles.headlineShimmerWrap,
+              { transform: [{ translateX: headlineShimmerX }] },
+            ]}
           >
             <LinearGradient
               colors={[
@@ -405,7 +430,7 @@ export default function SplashScreen() {
           }}
         >
           <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-            {/* Pulsing glow behind button */}
+            {/* Ambient pulsing glow behind button */}
             <Animated.View
               style={[
                 styles.ctaGlowLayer,
@@ -438,9 +463,15 @@ export default function SplashScreen() {
                   <Text style={styles.ctaLabel}>GET STARTED</Text>
                 </LinearGradient>
 
-                {/* Shimmer sweep */}
+                {/* Brightness overlay: appears on press */}
                 <Animated.View
-                  style={[styles.shimmerWrap, { left: shimmerX }]}
+                  pointerEvents="none"
+                  style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
+                />
+
+                {/* Shimmer sweep: animated via translateX for GPU acceleration */}
+                <Animated.View
+                  style={[styles.shimmerWrap, { transform: [{ translateX: shimmerX }] }]}
                   pointerEvents="none"
                 >
                   <LinearGradient
@@ -554,6 +585,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     width: 120,
   },
   headlineShimmer: {
@@ -627,10 +659,16 @@ const styles = StyleSheet.create({
     color: '#1A0A00',
   },
 
+  pressOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,1)',
+  },
+
   shimmerWrap: {
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     width: 80,
   },
   shimmer: {
