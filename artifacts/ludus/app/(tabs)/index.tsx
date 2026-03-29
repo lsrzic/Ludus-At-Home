@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const GOLD = '#D4A84B';
 const GOLD_LIGHT = '#E8C870';
@@ -27,7 +27,7 @@ export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
 
-  const bgScale = useRef(new Animated.Value(1.07)).current;
+  const bgScale = useRef(new Animated.Value(1.06)).current;
   const bgOpacity = useRef(new Animated.Value(0)).current;
 
   const logoOpacity = useRef(new Animated.Value(0)).current;
@@ -43,39 +43,39 @@ export default function SplashScreen() {
     const ease = Easing.out(Easing.quad);
 
     Animated.timing(bgOpacity, {
-      toValue: 1, duration: 380, delay: 0, easing: ease, useNativeDriver: false,
+      toValue: 1, duration: 400, delay: 0, easing: ease, useNativeDriver: false,
     }).start();
 
     Animated.timing(bgScale, {
-      toValue: 1.0, duration: 2000, delay: 0,
+      toValue: 1.0, duration: 1800, delay: 0,
       easing: Easing.out(Easing.ease), useNativeDriver: false,
     }).start();
 
     Animated.parallel([
       Animated.timing(logoOpacity, {
-        toValue: 1, duration: 480, delay: 80, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 450, delay: 100, easing: ease, useNativeDriver: false,
       }),
       Animated.timing(logoScale, {
-        toValue: 1, duration: 520, delay: 80,
+        toValue: 1, duration: 450, delay: 100,
         easing: Easing.out(Easing.back(1.04)), useNativeDriver: false,
       }),
     ]).start();
 
     Animated.parallel([
       Animated.timing(headlineOpacity, {
-        toValue: 1, duration: 420, delay: 340, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 400, delay: 350, easing: ease, useNativeDriver: false,
       }),
       Animated.timing(headlineX, {
-        toValue: 0, duration: 440, delay: 340, easing: ease, useNativeDriver: false,
+        toValue: 0, duration: 400, delay: 350, easing: ease, useNativeDriver: false,
       }),
     ]).start();
 
     Animated.parallel([
       Animated.timing(ctaOpacity, {
-        toValue: 1, duration: 380, delay: 560, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 350, delay: 550, easing: ease, useNativeDriver: false,
       }),
       Animated.timing(ctaY, {
-        toValue: 0, duration: 400, delay: 560, easing: ease, useNativeDriver: false,
+        toValue: 0, duration: 350, delay: 550, easing: ease, useNativeDriver: false,
       }),
     ]).start();
   }, []);
@@ -100,7 +100,7 @@ export default function SplashScreen() {
   return (
     <View style={styles.root}>
 
-      {/* ── Hero photo with Ken Burns zoom-out ── */}
+      {/* Hero photo with Ken Burns zoom-out */}
       <Animated.View
         style={[
           StyleSheet.absoluteFillObject,
@@ -115,7 +115,7 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
-      {/* ── Top vignette: black → transparent ── */}
+      {/* Top vignette: black → transparent */}
       <LinearGradient
         colors={[BLACK, 'rgba(10,10,10,0.88)', 'rgba(10,10,10,0.28)', 'transparent']}
         locations={[0, 0.16, 0.32, 0.52]}
@@ -123,7 +123,12 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-      {/* ── Bottom forge-fire gradient ── */}
+      {/* Forge-fire radial ambient glow centered at ~65% height */}
+      <View style={styles.forgeGlowOuter} pointerEvents="none" />
+      <View style={styles.forgeGlowMid} pointerEvents="none" />
+      <View style={styles.forgeGlowCore} pointerEvents="none" />
+
+      {/* Bottom forge-fire gradient */}
       <LinearGradient
         colors={['transparent', 'rgba(38,17,2,0.52)', 'rgba(14,5,0,0.91)', BLACK]}
         locations={[0.38, 0.58, 0.76, 1.0]}
@@ -131,7 +136,7 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-      {/* ── Logo — centered, upper third ── */}
+      {/* Logo centered in upper third */}
       <Animated.View
         style={[
           styles.logoBlock,
@@ -149,7 +154,7 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
-      {/* ── Lower section: headline + rule + CTA ── */}
+      {/* Lower section: headline + separator + CTA */}
       <View style={[styles.lowerSection, { paddingBottom: paddingBottom + 20 }]}>
 
         <Animated.View
@@ -196,10 +201,40 @@ export default function SplashScreen() {
   );
 }
 
+const GLOW_Y = height * 0.65;
+
 const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: BLACK,
+  },
+
+  forgeGlowOuter: {
+    position: 'absolute',
+    width: width * 1.4,
+    height: width * 1.4,
+    borderRadius: width * 0.7,
+    backgroundColor: 'rgba(155, 65, 5, 0.10)',
+    top: GLOW_Y - width * 0.7,
+    left: -width * 0.2,
+  },
+  forgeGlowMid: {
+    position: 'absolute',
+    width: width * 0.85,
+    height: width * 0.85,
+    borderRadius: width * 0.425,
+    backgroundColor: 'rgba(175, 78, 8, 0.12)',
+    top: GLOW_Y - width * 0.425,
+    left: width * 0.075,
+  },
+  forgeGlowCore: {
+    position: 'absolute',
+    width: width * 0.44,
+    height: width * 0.44,
+    borderRadius: width * 0.22,
+    backgroundColor: 'rgba(200, 105, 10, 0.10)',
+    top: GLOW_Y - width * 0.22,
+    left: width * 0.28,
   },
 
   logoBlock: {
