@@ -2,11 +2,25 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { EquipmentType, GoalType, LevelType } from '@/constants/exercises';
 
+export type ConsistencyType = 'scratch' | 'some_weeks' | 'consistent';
+export type NewGoalType = 'build_muscle' | 'get_leaner' | 'improve_fitness' | 'stay_active';
+export type NewEquipmentType = 'dumbbells' | 'kettlebell' | 'barbell' | 'pullupbar' | 'bench' | 'bodyweight';
+export type TrainingDaysType = '2' | '3' | '4plus';
+export type TierType = 'RECRUIT' | 'WARRIOR' | 'GLADIATOR' | 'CHAMPION';
+
 export interface UserProfile {
   level: LevelType;
   goal: GoalType;
   equipment: EquipmentType[];
   onboardingComplete: boolean;
+  consistency?: ConsistencyType;
+  newGoal?: NewGoalType;
+  newEquipment?: NewEquipmentType[];
+  trainingDays?: TrainingDaysType;
+  tier?: TierType;
+  planSummary?: string;
+  planFocus?: string;
+  coachSignOff?: string;
 }
 
 export interface WorkoutHistoryEntry {
@@ -100,4 +114,110 @@ export function useUser() {
   const ctx = useContext(UserContext);
   if (!ctx) throw new Error('useUser must be inside UserProvider');
   return ctx;
+}
+
+export function mapConsistencyToLevel(c: ConsistencyType): LevelType {
+  if (c === 'scratch') return 'beginner';
+  if (c === 'consistent') return 'advanced';
+  return 'intermediate';
+}
+
+export function mapNewGoalToGoal(g: NewGoalType): GoalType {
+  if (g === 'build_muscle' || g === 'get_leaner') return 'strength';
+  if (g === 'improve_fitness') return 'hybrid';
+  return 'cardio';
+}
+
+export function mapNewEquipmentToEquipment(eq: NewEquipmentType[]): EquipmentType[] {
+  const map: Record<NewEquipmentType, EquipmentType | null> = {
+    dumbbells: 'dumbbells',
+    kettlebell: 'kettlebell',
+    barbell: null,
+    pullupbar: 'pullupbar',
+    bench: null,
+    bodyweight: 'bodyweight',
+  };
+  const result: EquipmentType[] = ['bodyweight'];
+  eq.forEach(e => {
+    const mapped = map[e];
+    if (mapped && !result.includes(mapped)) result.push(mapped);
+  });
+  return result;
+}
+
+export function assignTier(
+  consistency: ConsistencyType,
+  days: TrainingDaysType,
+  goal: NewGoalType,
+  equipment: NewEquipmentType[]
+): TierType {
+  const hasBarbell = equipment.includes('barbell');
+  const isConsistent = consistency === 'consistent';
+  const is4plus = days === '4plus';
+  const is3 = days === '3';
+  const strengthGoal = goal === 'build_muscle' || goal === 'improve_fitness';
+
+  if (isConsistent && is4plus && (hasBarbell || equipment.length >= 3)) return 'CHAMPION';
+  if (isConsistent && (is3 || is4plus) && strengthGoal) return 'GLADIATOR';
+  if (consistency === 'some_weeks' || days === '2') return 'WARRIOR';
+  return 'RECRUIT';
+}
+
+export function buildPlanSummary(
+  days: TrainingDaysType,
+  equipment: NewEquipmentType[],
+  goal: NewGoalType
+): { summary: string; focus: string; duration: string } {
+  const daysLabel = days === '2' ? '2x' : days === '3' ? '3x' : '4x';
+  const durMap: Record<NewGoalType, Record<TrainingDaysType, string>> = {
+    build_muscle: { '2': '35 min', '3': '40 min', '4plus': '45 min' },
+    get_leaner: { '2': '25 min', '3': '30 min', '4plus': '30 min' },
+    improve_fitness: { '2': '30 min', '3': '35 min', '4plus': '35 min' },
+    stay_active: { '2': '25 min', '3': '30 min', '4plus': '30 min' },
+  };
+  const duration = durMap[goal][days];
+
+  const hasBarbell = equipment.includes('barbell');
+  const hasDumbbells = equipment.includes('dumbbells');
+  const hasKettlebell = equipment.includes('kettlebell');
+  const hasBench = equipment.includes('bench');
+  const hasPullupBar = equipment.includes('pullupbar');
+  const bodyweightOnly = equipment.length === 1 && equipment[0] === 'bodyweight';
+
+  let equipLabel = 'Bodyweight';
+  if (hasBarbell && hasBench) equipLabel = 'Barbell + Bench';
+  else if (hasBarbell) equipLabel = 'Barbell';
+  else if (hasDumbbells && hasBench) equipLabel = 'Dumbbells + Bench';
+  else if (hasDumbbells && hasKettlebell) equipLabel = 'Dumbbells + Kettlebell';
+  else if (hasDumbbells) equipLabel = 'Dumbbells';
+  else if (hasKettlebell && hasPullupBar) equipLabel = 'Kettlebell + Pull-up Bar';
+  else if (hasKettlebell) equipLabel = 'Kettlebell';
+
+  const focusMap: Record<NewGoalType, Record<TrainingDaysType, string>> = {
+    build_muscle: {
+      '2': 'Full-Body Strength — heavy compounds, progressive overload',
+      '3': 'Strength & Hypertrophy — upper/lower split, barbell-focused',
+      '4plus': 'Hypertrophy — body part split, high volume',
+    },
+    get_leaner: {
+      '2': 'HIIT + Strength — supersets, max calorie burn',
+      '3': 'Metabolic Conditioning — circuits, minimal rest',
+      '4plus': 'Metabolic Conditioning — circuits, minimal rest, maximum burn',
+    },
+    improve_fitness: {
+      '2': 'All-Round Fitness — varied movements, aerobic base',
+      '3': 'Functional Fitness — varied, full-body conditioning',
+      '4plus': 'Performance — conditioning, strength, mobility blend',
+    },
+    stay_active: {
+      '2': 'Maintenance — steady movement, sustainable effort',
+      '3': 'Active Lifestyle — low-intensity, consistent output',
+      '4plus': 'Active Lifestyle — low-intensity, consistent output',
+    },
+  };
+
+  const summary = `${daysLabel} per week · ${duration} · ${equipLabel}`;
+  const focus = focusMap[goal][days];
+
+  return { summary, focus, duration };
 }

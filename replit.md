@@ -91,6 +91,28 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/ludus` (`@workspace/ludus`)
+
+Expo React Native mobile fitness app — "Ludus At Home". Cinematic "God of War meets fitness" aesthetic.
+
+- **Framework**: Expo + Expo Router (file-based routing)
+- **Navigation**: Stack navigator in `app/(tabs)/` with screens: index (splash), onboarding, home, generate, workout, victory, progress
+- **Fonts**: Oswald (400Regular, 700Bold) + Inter (400Regular, 500Medium) via Google Fonts
+- **State**: `context/UserContext.tsx` — UserProfile, WorkoutHistory, streak via AsyncStorage
+- **Constants**: `constants/colors.ts` (arenaBlack, arenaGold, etc.), `constants/exercises.ts` (exercise library)
+
+#### Onboarding Flow (conversational, post-splash)
+- **Chat Phase**: Coach L sends 3 intro messages, then asks 4 questions sequentially:
+  1. Training Consistency (scratch / some_weeks / consistent)
+  2. Primary Goal (build_muscle / get_leaner / improve_fitness / stay_active)
+  3. Equipment (multi-select: dumbbells, kettlebell, barbell, pullupbar, bench, bodyweight)
+  4. Training Days (2 / 3 / 4plus)
+- **Forge Phase**: 4 icons illuminate sequentially with ember particles
+- **Reveal Phase**: Tier name (RECRUIT/WARRIOR/GLADIATOR/CHAMPION) + plan summary + coach sign-off
+- **Skip**: Applies defaults (some_weeks / improve_fitness / bodyweight / 3 days → WARRIOR tier)
+- UserProfile extended with: `consistency`, `newGoal`, `newEquipment`, `trainingDays`, `tier`, `planSummary`, `planFocus`, `coachSignOff`
+- Helper functions in UserContext: `assignTier()`, `buildPlanSummary()`, `mapConsistencyToLevel()`, `mapNewGoalToGoal()`, `mapNewEquipmentToEquipment()`
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
