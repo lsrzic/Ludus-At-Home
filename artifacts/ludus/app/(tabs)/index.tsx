@@ -14,52 +14,69 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const GOLD = '#D4A84B';
 const GOLD_LIGHT = '#E8C870';
 const GOLD_MUTED = '#9A7A3A';
 const BLACK = '#0A0A0A';
 
+const LOGO_W = width * 0.64;
+
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
 
+  const bgScale = useRef(new Animated.Value(1.07)).current;
   const bgOpacity = useRef(new Animated.Value(0)).current;
+
   const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoY = useRef(new Animated.Value(-10)).current;
+  const logoScale = useRef(new Animated.Value(0.92)).current;
+
   const headlineOpacity = useRef(new Animated.Value(0)).current;
-  const headlineY = useRef(new Animated.Value(24)).current;
+  const headlineX = useRef(new Animated.Value(-22)).current;
+
   const ctaOpacity = useRef(new Animated.Value(0)).current;
-  const ctaY = useRef(new Animated.Value(30)).current;
+  const ctaY = useRef(new Animated.Value(18)).current;
 
   useEffect(() => {
-    const fadeVal = (val: Animated.Value, toValue: number, delay: number, duration = 500) =>
-      Animated.timing(val, {
-        toValue,
-        duration,
-        delay,
-        easing: Easing.out(Easing.quad),
-        useNativeDriver: false,
-      });
+    const ease = Easing.out(Easing.quad);
 
-    Animated.sequence([
-      fadeVal(bgOpacity, 1, 0, 700),
+    Animated.timing(bgOpacity, {
+      toValue: 1, duration: 380, delay: 0, easing: ease, useNativeDriver: false,
+    }).start();
+
+    Animated.timing(bgScale, {
+      toValue: 1.0, duration: 2000, delay: 0,
+      easing: Easing.out(Easing.ease), useNativeDriver: false,
+    }).start();
+
+    Animated.parallel([
+      Animated.timing(logoOpacity, {
+        toValue: 1, duration: 480, delay: 80, easing: ease, useNativeDriver: false,
+      }),
+      Animated.timing(logoScale, {
+        toValue: 1, duration: 520, delay: 80,
+        easing: Easing.out(Easing.back(1.04)), useNativeDriver: false,
+      }),
     ]).start();
 
     Animated.parallel([
-      fadeVal(logoOpacity, 1, 400, 550),
-      fadeVal(logoY, 0, 400, 550),
+      Animated.timing(headlineOpacity, {
+        toValue: 1, duration: 420, delay: 340, easing: ease, useNativeDriver: false,
+      }),
+      Animated.timing(headlineX, {
+        toValue: 0, duration: 440, delay: 340, easing: ease, useNativeDriver: false,
+      }),
     ]).start();
 
     Animated.parallel([
-      fadeVal(headlineOpacity, 1, 900, 500),
-      fadeVal(headlineY, 0, 900, 500),
-    ]).start();
-
-    Animated.parallel([
-      fadeVal(ctaOpacity, 1, 1350, 600),
-      fadeVal(ctaY, 0, 1350, 600),
+      Animated.timing(ctaOpacity, {
+        toValue: 1, duration: 380, delay: 560, easing: ease, useNativeDriver: false,
+      }),
+      Animated.timing(ctaY, {
+        toValue: 0, duration: 400, delay: 560, easing: ease, useNativeDriver: false,
+      }),
     ]).start();
   }, []);
 
@@ -77,12 +94,19 @@ export default function SplashScreen() {
     router.replace('/home');
   }
 
-  const paddingTop = Math.max(insets.top, 20);
+  const paddingTop = Math.max(insets.top, 24);
   const paddingBottom = Math.max(insets.bottom, 16);
 
   return (
     <View style={styles.root}>
-      <Animated.View style={[StyleSheet.absoluteFillObject, { opacity: bgOpacity }]}>
+
+      {/* ── Hero photo with Ken Burns zoom-out ── */}
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFillObject,
+          { opacity: bgOpacity, transform: [{ scale: bgScale }] },
+        ]}
+      >
         <Image
           source={require('@/assets/images/hero-weights.png')}
           style={StyleSheet.absoluteFillObject}
@@ -91,20 +115,30 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
+      {/* ── Top vignette: black → transparent ── */}
       <LinearGradient
-        colors={['transparent', 'rgba(10,10,10,0.6)', 'rgba(10,10,10,0.92)', BLACK]}
-        locations={[0.3, 0.55, 0.72, 1]}
+        colors={[BLACK, 'rgba(10,10,10,0.88)', 'rgba(10,10,10,0.28)', 'transparent']}
+        locations={[0, 0.16, 0.32, 0.52]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
       />
 
+      {/* ── Bottom forge-fire gradient ── */}
+      <LinearGradient
+        colors={['transparent', 'rgba(38,17,2,0.52)', 'rgba(14,5,0,0.91)', BLACK]}
+        locations={[0.38, 0.58, 0.76, 1.0]}
+        style={StyleSheet.absoluteFillObject}
+        pointerEvents="none"
+      />
+
+      {/* ── Logo — centered, upper third ── */}
       <Animated.View
         style={[
           styles.logoBlock,
           {
-            paddingTop: paddingTop + 8,
+            top: paddingTop + 16,
             opacity: logoOpacity,
-            transform: [{ translateY: logoY }],
+            transform: [{ scale: logoScale }],
           },
         ]}
       >
@@ -115,49 +149,49 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
-      <Animated.View
-        style={[
-          styles.headlineBlock,
-          {
-            opacity: headlineOpacity,
-            transform: [{ translateY: headlineY }],
-          },
-        ]}
-      >
-        <Text style={styles.headline}>FORGED{'\n'}IN IRON.</Text>
-      </Animated.View>
+      {/* ── Lower section: headline + rule + CTA ── */}
+      <View style={[styles.lowerSection, { paddingBottom: paddingBottom + 20 }]}>
 
-      <Animated.View
-        style={[
-          styles.ctaBlock,
-          {
-            paddingBottom: paddingBottom + 28,
+        <Animated.View
+          style={{
+            opacity: headlineOpacity,
+            transform: [{ translateX: headlineX }],
+          }}
+        >
+          <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
+        </Animated.View>
+
+        <Animated.View style={[styles.goldRule, { opacity: headlineOpacity }]} />
+
+        <Animated.View
+          style={{
             opacity: ctaOpacity,
             transform: [{ translateY: ctaY }],
-          },
-        ]}
-      >
-        <Pressable
-          onPress={handleStart}
-          style={({ pressed }) => [styles.ctaButton, { opacity: pressed ? 0.84 : 1 }]}
+          }}
         >
-          <LinearGradient
-            colors={[GOLD_LIGHT, GOLD]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.ctaGradient}
+          <Pressable
+            onPress={handleStart}
+            style={({ pressed }) => [styles.ctaButton, { opacity: pressed ? 0.85 : 1 }]}
           >
-            <Text style={styles.ctaLabel}>GET STARTED</Text>
-          </LinearGradient>
-        </Pressable>
+            <LinearGradient
+              colors={[GOLD_LIGHT, GOLD]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.ctaGradient}
+            >
+              <Text style={styles.ctaLabel}>GET STARTED</Text>
+            </LinearGradient>
+          </Pressable>
 
-        <Pressable
-          onPress={handleLogin}
-          style={({ pressed }) => [styles.loginWrap, { opacity: pressed ? 0.65 : 1 }]}
-        >
-          <Text style={styles.loginLabel}>Log In</Text>
-        </Pressable>
-      </Animated.View>
+          <Pressable
+            onPress={handleLogin}
+            style={({ pressed }) => [styles.loginWrap, { opacity: pressed ? 0.65 : 1 }]}
+          >
+            <Text style={styles.loginLabel}>Log In</Text>
+          </Pressable>
+        </Animated.View>
+
+      </View>
     </View>
   );
 }
@@ -167,69 +201,75 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BLACK,
   },
+
   logoBlock: {
     position: 'absolute',
-    top: 0,
-    left: 20,
-    right: 20,
-    alignItems: 'flex-start',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
   },
   logoImage: {
-    width: width * 0.52,
-    height: width * 0.52 * 0.72,
+    width: LOGO_W,
+    height: LOGO_W,
   },
-  headlineBlock: {
-    position: 'absolute',
-    bottom: height * 0.28,
-    left: 28,
-    right: 28,
-  },
-  headline: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 62,
-    color: '#FFFFFF',
-    letterSpacing: 2,
-    lineHeight: 66,
-    fontStyle: 'italic',
-  },
-  ctaBlock: {
+
+  lowerSection: {
     position: 'absolute',
     bottom: 0,
-    left: 28,
-    right: 28,
-    alignItems: 'center',
-    gap: 16,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 28,
+    gap: 18,
   },
+
+  headline: {
+    fontFamily: 'Oswald_700Bold',
+    fontSize: 74,
+    color: '#FFFFFF',
+    letterSpacing: 1.5,
+    lineHeight: 76,
+    fontStyle: 'italic',
+  },
+
+  goldRule: {
+    height: 1,
+    backgroundColor: GOLD,
+    opacity: 0.5,
+  },
+
   ctaButton: {
     width: '100%',
     borderRadius: 50,
     overflow: 'hidden',
     shadowColor: GOLD,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    elevation: 12,
+    marginBottom: 12,
   },
   ctaGradient: {
-    paddingVertical: 18,
+    paddingVertical: 20,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 50,
   },
   ctaLabel: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
-    letterSpacing: 4,
-    color: '#1A1000',
+    fontSize: 17,
+    letterSpacing: 5,
+    color: '#1A0E00',
   },
+
   loginWrap: {
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingHorizontal: 16,
+    alignSelf: 'center',
   },
   loginLabel: {
     fontFamily: 'Oswald_400Regular',
     fontSize: 14,
     color: GOLD_MUTED,
-    letterSpacing: 3,
+    letterSpacing: 4,
   },
 });
