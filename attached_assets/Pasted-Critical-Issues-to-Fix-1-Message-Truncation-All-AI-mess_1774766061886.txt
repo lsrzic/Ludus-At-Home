@@ -1,0 +1,110 @@
+Critical Issues to Fix
+1. Message Truncation
+All AI messages are being cut off mid-sentence. This is a fundamental readability failure.
+
+Messages must wrap fully within the viewport
+Max-width for message bubbles: 85% of container width
+Never truncate — if content is long, the bubble expands vertically
+
+2. Visual Hierarchy Confusion
+The "L" avatar appears on every single message, creating visual noise. The user response ("I train some weeks") floats awkwardly without clear ownership.
+
+Group consecutive AI messages under a single avatar
+User responses should be visually distinct: right-aligned, different background colour (use the gold accent #D4A853 with dark text, or a dark charcoal #2A2A2A with light text)
+Add subtle spacing between conversation "turns" (AI speaks → user responds = one turn)
+
+3. Selection Cards Disconnected from Conversation
+The goal options at the bottom feel like a separate UI element bolted on, not part of the conversation flow.
+
+These cards should animate in as a response to the AI's question
+Add a subtle entrance animation (fade up + scale, 150ms stagger per card)
+When selected, the card should collapse/transition into a user message bubble showing their choice, then the conversation continues
+
+4. Progress Indicator Weak
+The three dots top-left are barely visible and don't communicate what stage the user is at or how much remains.
+
+Replace with a horizontal progress bar spanning the top (below safe area)
+Use gold fill on dark track
+Optionally: subtle step labels or "1 of 4" indicator
+
+
+Interaction Specifications
+Selection Cards Behaviour:
+
+On tap: card gets a gold border highlight (100ms)
+After 200ms: card scales down slightly (0.97) and fades
+Card content transforms into a right-aligned user message bubble
+Remaining cards fade out (150ms)
+AI response animates in after 400ms delay (simulating "thinking")
+
+Message Animation:
+
+AI messages: fade in from left + slight translateX(-8px → 0), 250ms ease-out
+User messages: fade in from right + slight translateX(8px → 0), 200ms ease-out
+Stagger multiple AI messages by 600ms to simulate natural typing pace
+
+Scroll Behaviour:
+
+Auto-scroll to latest message with smooth animation
+If user has manually scrolled up, pause auto-scroll until they tap near bottom or send a response
+
+
+Visual Design Specs
+Colour Palette:
+
+Background: #0D0D0D (near-black)
+AI message bubbles: #1A1A1A (dark grey)
+AI message text: #F5F5F5 (off-white)
+User message bubbles: #1F1F1F with 1px solid #D4A853 (gold border)
+User message text: #F5F5F5
+Accent/highlights: #D4A853 (Ludus gold)
+Secondary text: #8A8A8A
+
+Typography:
+
+AI messages: 16px, line-height 1.5, font-weight 400
+User messages: 16px, font-weight 500
+Card titles: 17px, font-weight 600
+Card subtitles: 14px, font-weight 400, colour #8A8A8A
+
+Avatar:
+
+Display once per AI "turn" (group of consecutive AI messages)
+Size: 32px circle
+Background: #D4A853
+Letter "L": 16px, font-weight 700, colour #0D0D0D
+
+Selection Cards:
+
+Background: #1A1A1A
+Border: 1px solid #2A2A2A
+Border-radius: 12px
+Padding: 16px
+Margin between cards: 8px
+On hover/focus: border colour transitions to #D4A853
+
+
+Accessibility Requirements
+
+All interactive elements must have minimum 44px tap targets
+Selection cards need role="button" and keyboard navigation support
+Progress indicator needs aria-label describing current step
+Maintain 4.5:1 contrast ratio minimum for all text
+
+
+Files/Components Affected
+
+OnboardingChat.tsx (or equivalent main component)
+MessageBubble.tsx — needs AI vs User variant prop
+SelectionCard.tsx — needs onSelect callback and animation states
+ProgressBar.tsx — new component or significant refactor of existing dots
+
+
+Acceptance Criteria
+
+No message text truncation under any viewport width ≥ 320px
+Consecutive AI messages grouped under single avatar
+User selections transform into message bubbles before conversation continues
+Progress bar visible and accurately reflects onboarding stage
+All animations smooth at 60fps on mid-range devices
+Keyboard/screen-reader navigable
