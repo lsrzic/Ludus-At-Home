@@ -1,0 +1,139 @@
+Yes. The cards are still too heavy, and stacking three full-width cards makes this feel like a settings menu, not a conversation.
+
+Let me give you a prompt that transforms this into something that actually feels like a chat — light, quick, almost playful despite the dark theme.
+
+---
+
+## Developer Prompt: Selection Redesign — "Pop-up Choices"
+
+### Concept Shift
+
+Stop thinking of these as "cards." Think of them as **quick-reply buttons** — the kind you'd see in iMessage or WhatsApp when a bot offers response options. Light, tappable, conversational.
+
+The user should feel like they're *replying*, not *filling out a form*.
+
+---
+
+### Selection Button Specs
+
+**Layout:**
+- Horizontal flow with wrap (not full-width stacked cards)
+- Buttons sit inline below the AI question, left-aligned with message text
+- If content is short enough, multiple options on one row
+- If longer (like these), stack but keep them compact
+
+**Sizing:**
+- Auto-width based on content (not full-width)
+- Padding: 12px 20px
+- Border-radius: 24px (pill shape)
+- Min-height: 44px (accessibility)
+- Max-width: 85% of container
+
+**Visual Treatment — Default State:**
+- Background: transparent
+- Border: 1px solid `#3A3A3A`
+- Text: `#E0E0E0`, 15px, weight 500
+- No subtitle — just the primary label
+
+**Visual Treatment — Hover/Focus:**
+- Border: 1px solid `#D4A853`
+- Background: `rgba(212, 168, 83, 0.08)`
+- Text: `#F5F5F5`
+
+**Visual Treatment — Selected:**
+- Background: `#D4A853`
+- Border: none
+- Text: `#0D0D0D`, weight 600
+- Subtle scale animation on tap (1.0 → 0.96 → 1.0, 120ms)
+- Haptic: light impact
+
+---
+
+### What Happens to the Subtitles?
+
+Kill them — for this screen.
+
+The options are self-explanatory:
+- "Starting from scratch"
+- "I train some weeks"  
+- "I'm consistent"
+
+Users don't need "I need a steady ramp-up to build the habit" explained to them. That's over-explaining. It slows down the interaction and adds visual weight.
+
+**If context is truly needed**, show it *after* selection — the AI can acknowledge and reflect back: "Starting fresh — love it. We'll build you up step by step."
+
+---
+
+### Animation & Interaction
+
+**Entrance:**
+- Buttons fade in together (not staggered) with subtle translateY (8px → 0), 200ms ease-out
+- Appear 400ms after the question message lands
+
+**On Tap:**
+- Selected button scales down briefly (0.96), then fills gold
+- Other buttons fade out (150ms, opacity 1 → 0)
+- Selected button transforms position — moves up and right-aligns as a user message bubble
+- Transition: 300ms ease-in-out
+
+**After Selection:**
+- Brief pause (400ms)
+- AI response animates in
+
+---
+
+### Softening the Overall Aesthetic
+
+The problem isn't just the cards — it's the cumulative heaviness. Here's how to lighten the whole screen:
+
+**Background:**
+- Keep `#0D0D0D` but add an extremely subtle noise texture (opacity 0.02-0.03)
+- This breaks the "flat void" feeling without being visible as texture
+
+**AI Text:**
+- Lighten slightly: `#E8E8E8` instead of pure white
+- Increase line-height to 1.65 — more air between lines
+- Letter-spacing: 0.01em — barely perceptible but softens the type
+
+**Avatar Glow:**
+- Currently implemented ✓ — but increase radius slightly
+- `box-shadow: 0 0 20px rgba(212, 168, 83, 0.2)`
+
+**Progress Bar:**
+- Make the track nearly invisible: `#1A1A1A` instead of visible grey
+- Gold fill stays as-is
+- This reduces visual weight at the top
+
+**"SKIP" Button:**
+- Currently too prominent
+- Change to `#5A5A5A`, 13px, weight 400
+- It's an escape hatch, not a feature
+
+---
+
+### Visual Comparison
+
+| Before | After |
+|--------|-------|
+| 3 stacked full-width cards | 3 pill buttons, auto-width |
+| Title + subtitle per card | Single-line labels only |
+| Grey boxes on grey | Transparent with subtle border |
+| Feels like a form | Feels like quick replies |
+| Heavy, dense, effortful | Light, fast, tappable |
+
+---
+
+### Acceptance Criteria
+
+1. Selection options render as pill-shaped buttons, not cards
+2. Buttons are auto-width, not full-width
+3. No subtitles — single-line labels only
+4. Tapping animates selection and fades others
+5. Selected option transforms into user message bubble
+6. Overall screen feels lighter — text more airy, progress track subtle, SKIP muted
+7. Maintains 44px minimum tap target
+8. Works with 2-5 options without layout breaking
+
+---
+
+This will feel like a conversation, not an intake form. Ship it.
