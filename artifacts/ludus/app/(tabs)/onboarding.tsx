@@ -102,9 +102,272 @@ const FORGE_ICONS = [
   { label: 'DAYS', icon: '📅' },
 ];
 
+const STEP_TO_PROGRESS: Record<QuestionStep, number> = {
+  intro: 0,
+  q1: 0.08,
+  q2: 0.33,
+  q3: 0.58,
+  q4: 0.83,
+  done: 1,
+};
+
 let msgCounter = 0;
 function mkId() { return `msg_${++msgCounter}`; }
 
+// ─── Animated Message Bubble ───────────────────────────────────────────────
+function AnimatedMessage({ msg, showAvatar }: { msg: Message; showAvatar: boolean }) {
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const slideAnim = useRef(new Animated.Value(msg.role === 'coach' ? -8 : 8)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: msg.role === 'coach' ? 250 : 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(slideAnim, {
+        toValue: 0,
+        duration: msg.role === 'coach' ? 250 : 200,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
+  if (msg.role === 'user') {
+    return (
+      <Animated.View
+        style={[
+          styles.userRow,
+          { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
+        ]}
+      >
+        <View style={[styles.bubble, styles.userBubble]}>
+          <Text style={[styles.bubbleText, styles.userBubbleText]}>{msg.text}</Text>
+        </View>
+      </Animated.View>
+    );
+  }
+
+  return (
+    <Animated.View
+      style={[
+        styles.coachRow,
+        { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
+      ]}
+    >
+      {showAvatar ? (
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>L</Text>
+        </View>
+      ) : (
+        <View style={styles.avatarSpacer} />
+      )}
+      <View style={[styles.bubble, styles.coachBubble]}>
+        <Text style={styles.bubbleText}>{msg.text}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+// ─── Progress Bar ──────────────────────────────────────────────────────────
+function ProgressBar({ step }: { step: QuestionStep }) {
+  const progress = useRef(new Animated.Value(STEP_TO_PROGRESS[step])).current;
+  const stepLabel = step === 'intro' || step === 'done' ? null
+    : ({ q1: '1 of 4', q2: '2 of 4', q3: '3 of 4', q4: '4 of 4' } as Record<string, string>)[step];
+
+  useEffect(() => {
+    Animated.timing(progress, {
+      toValue: STEP_TO_PROGRESS[step],
+      duration: 350,
+      useNativeDriver: false,
+    }).start();
+  }, [step]);
+
+  return (
+    <View style={styles.progressBarContainer}>
+      <View style={styles.progressBarTrack}>
+        <Animated.View
+          style={[
+            styles.progressBarFill,
+            {
+              width: progress.interpolate({
+                inputRange: [0, 1],
+                outputRange: ['0%', '100%'],
+              }),
+            },
+          ]}
+          accessibilityLabel={stepLabel ? `Step ${stepLabel}` : 'Onboarding progress'}
+          accessibilityRole="progressbar"
+        />
+      </View>
+      {stepLabel && <Text style={styles.progressLabel}>{stepLabel}</Text>}
+    </View>
+  );
+}
+
+// ─── Selection Card ────────────────────────────────────────────────────────
+function OptionCard({
+  label,
+  sub,
+  onPress,
+  enterDelay = 0,
+}: {
+  label: string;
+  sub: string;
+  onPress: () => void;
+  enterDelay?: number;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const borderAnim = useRef(new Animated.Value(0)).current;
+  const enterAnim = useRef(new Animated.Value(0)).current;
+  const enterSlide = useRef(new Animated.Value(12)).current;
+
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(enterAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(enterSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+      ]).start();
+    }, enterDelay);
+  }, []);
+
+  const handlePressIn = () => {
+    Animated.parallel([
+      Animated.timing(scale, { toValue: 0.97, duration: 80, useNativeDriver: true }),
+      Animated.timing(borderAnim, { toValue: 1, duration: 100, useNativeDriver: false }),
+    ]).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.parallel([
+      Animated.timing(scale, { toValue: 1, duration: 120, useNativeDriver: true }),
+      Animated.timing(borderAnim, { toValue: 0, duration: 150, useNativeDriver: false }),
+    ]).start();
+  };
+
+  const borderColor = borderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [Colors.border, Colors.arenaGold],
+  });
+
+  return (
+    <Animated.View
+      style={[
+        { opacity: enterAnim, transform: [{ translateY: enterSlide }, { scale }] },
+      ]}
+    >
+      <Pressable
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={{ minHeight: 44 }}
+      >
+        <Animated.View style={[styles.optionCard, { borderColor }]}>
+          <Text style={styles.optionLabel}>{label}</Text>
+          {sub ? <Text style={styles.optionSub}>{sub}</Text> : null}
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// ─── Options Panel ─────────────────────────────────────────────────────────
+function OptionsPanel({ children }: { children: React.ReactNode }) {
+  const anim = useRef(new Animated.Value(0)).current;
+  const slide = useRef(new Animated.Value(16)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(slide, { toValue: 0, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  return (
+    <Animated.View
+      style={[
+        styles.optionsPanel,
+        { opacity: anim, transform: [{ translateY: slide }] },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+// ─── Typing Indicator ──────────────────────────────────────────────────────
+function TypingDot({ delay }: { delay: number }) {
+  const anim = useRef(new Animated.Value(0.3)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: false }),
+        Animated.timing(anim, { toValue: 0.3, duration: 300, useNativeDriver: false }),
+        Animated.delay(Math.max(0, 300 - delay)),
+      ])
+    ).start();
+  }, []);
+  return <Animated.View style={[styles.typingDot, { opacity: anim }]} />;
+}
+
+// ─── Ember Particles ───────────────────────────────────────────────────────
+function EmberParticle({ x, startY, size }: { x: number; startY: number; size: number }) {
+  const y = useRef(new Animated.Value(0)).current;
+  const opacity = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = () => {
+      y.setValue(0);
+      opacity.setValue(0);
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0.7, duration: 400, useNativeDriver: true }),
+        Animated.parallel([
+          Animated.timing(y, { toValue: -120, duration: 2800, useNativeDriver: true }),
+          Animated.timing(opacity, { toValue: 0, duration: 2800, useNativeDriver: true }),
+        ]),
+      ]).start(() => setTimeout(loop, Math.random() * 1200));
+    };
+    setTimeout(loop, Math.random() * 2000);
+  }, []);
+  return (
+    <Animated.View
+      style={{
+        position: 'absolute',
+        left: x,
+        bottom: startY,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: Colors.arenaGold,
+        opacity,
+        transform: [{ translateY: y }],
+      }}
+    />
+  );
+}
+
+const EMBER_POSITIONS = [
+  { x: 60, startY: 40, size: 3 },
+  { x: 140, startY: 20, size: 2 },
+  { x: 220, startY: 50, size: 2.5 },
+  { x: 310, startY: 30, size: 2 },
+  { x: 380, startY: 45, size: 3.5 },
+];
+
+function EmberParticles() {
+  return (
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
+      {EMBER_POSITIONS.map((p, i) => (
+        <EmberParticle key={i} {...p} />
+      ))}
+    </View>
+  );
+}
+
+// ─── Main Screen ───────────────────────────────────────────────────────────
 export default function OnboardingScreen() {
   const insets = useSafeAreaInsets();
   const { saveProfile } = useUser();
@@ -133,7 +396,6 @@ export default function OnboardingScreen() {
   const revealFade = useRef(new Animated.Value(0)).current;
   const revealScale = useRef(new Animated.Value(0.92)).current;
   const ringGlow = useRef(new Animated.Value(0)).current;
-  const progressDots = useRef([0, 1, 2, 3].map(() => new Animated.Value(0))).current;
 
   const topPad = Platform.OS === 'web' ? 60 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
@@ -157,14 +419,6 @@ export default function OnboardingScreen() {
     setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
   }, []);
 
-  const lightDot = useCallback((dotIndex: number) => {
-    Animated.timing(progressDots[dotIndex], {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: false,
-    }).start();
-  }, [progressDots]);
-
   useEffect(() => {
     Animated.timing(screenFade, { toValue: 1, duration: 400, useNativeDriver: true }).start();
     runIntro();
@@ -174,9 +428,8 @@ export default function OnboardingScreen() {
     await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.", 400);
     await addCoachMessage("To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds.", 300);
     await addCoachMessage("Let's start.", 200);
-    lightDot(0);
-    setActiveOptions('q1');
     setQuestionStep('q1');
+    setActiveOptions('q1');
     await addCoachMessage("Where are you at right now with training consistency?", 300);
   }
 
@@ -185,10 +438,9 @@ export default function OnboardingScreen() {
     setConsistency(value);
     const label = CONSISTENCY_OPTIONS.find(o => o.value === value)!.label;
     addUserMessage(label);
-    await addCoachMessage(CONSISTENCY_RESPONSES[value], 200);
-    lightDot(1);
-    setActiveOptions('q2');
+    await addCoachMessage(CONSISTENCY_RESPONSES[value], 400);
     setQuestionStep('q2');
+    setActiveOptions('q2');
     await addCoachMessage("What's driving you right now — what do you want from this?", 200);
   }
 
@@ -197,10 +449,9 @@ export default function OnboardingScreen() {
     setNewGoal(value);
     const label = GOAL_OPTIONS.find(o => o.value === value)!.label;
     addUserMessage(label);
-    await addCoachMessage(GOAL_RESPONSES[value], 200);
-    lightDot(2);
-    setActiveOptions('q3');
+    await addCoachMessage(GOAL_RESPONSES[value], 400);
     setQuestionStep('q3');
+    setActiveOptions('q3');
     await addCoachMessage("What gear have you got to work with?", 200);
   }
 
@@ -226,10 +477,9 @@ export default function OnboardingScreen() {
       ? 'Bodyweight only'
       : eq.map(e => EQUIPMENT_OPTIONS.find(o => o.value === e)!.label).join(', ');
     addUserMessage(label);
-    await addCoachMessage(getEquipmentResponse(eq), 200);
-    lightDot(3);
-    setActiveOptions('q4');
+    await addCoachMessage(getEquipmentResponse(eq), 400);
     setQuestionStep('q4');
+    setActiveOptions('q4');
     await addCoachMessage("Last one. How many days a week can you realistically commit?", 200);
   }
 
@@ -238,7 +488,7 @@ export default function OnboardingScreen() {
     setTrainingDays(value);
     const label = DAYS_OPTIONS.find(o => o.value === value)!.label;
     addUserMessage(label);
-    await addCoachMessage("Locked in. Give me a second — I'm building your plan.", 200);
+    await addCoachMessage("Locked in. Give me a second — I'm building your plan.", 400);
     setQuestionStep('done');
     setTimeout(() => startForge(value), 600);
   }
@@ -392,32 +642,29 @@ export default function OnboardingScreen() {
     );
   }
 
+  // Build message list with avatar grouping: show avatar only on first
+  // message of consecutive coach messages
+  const messagesWithAvatar = messages.map((msg, i) => {
+    const showAvatar =
+      msg.role === 'coach' &&
+      (i === 0 || messages[i - 1].role !== 'coach');
+    return { msg, showAvatar };
+  });
+
   return (
     <Animated.View style={[styles.container, { paddingTop: topPad, opacity: screenFade }]}>
-      <View style={[styles.header]}>
-        <View style={styles.progressDots}>
-          {progressDots.map((anim, i) => (
-            <Animated.View
-              key={i}
-              style={[
-                styles.dot,
-                {
-                  backgroundColor: anim.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [Colors.border, Colors.arenaGold],
-                  }),
-                  transform: [{
-                    scale: anim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }),
-                  }],
-                },
-              ]}
-            />
-          ))}
-        </View>
+      {/* Progress bar */}
+      <ProgressBar step={questionStep} />
+
+      {/* Header row */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft} />
         {questionStep !== 'done' && (
           <Pressable
             onPress={applySkipDefaults}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityRole="button"
+            accessibilityLabel="Skip onboarding"
           >
             <Text style={styles.skipText}>SKIP</Text>
           </Pressable>
@@ -430,25 +677,8 @@ export default function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {messages.map(msg => (
-          <View
-            key={msg.id}
-            style={msg.role === 'coach' ? styles.coachRow : styles.userRow}
-          >
-            {msg.role === 'coach' && (
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>L</Text>
-              </View>
-            )}
-            <View style={[
-              styles.bubble,
-              msg.role === 'user' ? styles.userBubble : styles.coachBubble,
-            ]}>
-              <Text style={[styles.bubbleText, msg.role === 'user' && styles.userBubbleText]}>
-                {msg.text}
-              </Text>
-            </View>
-          </View>
+        {messagesWithAvatar.map(({ msg, showAvatar }) => (
+          <AnimatedMessage key={msg.id} msg={msg} showAvatar={showAvatar} />
         ))}
 
         {isTyping && (
@@ -456,7 +686,7 @@ export default function OnboardingScreen() {
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>L</Text>
             </View>
-            <View style={styles.coachBubble}>
+            <View style={[styles.bubble, styles.coachBubble]}>
               <View style={styles.typingRow}>
                 {[0, 1, 2].map(i => <TypingDot key={i} delay={i * 200} />)}
               </View>
@@ -467,11 +697,12 @@ export default function OnboardingScreen() {
 
       {activeOptions === 'q1' && !isTyping && (
         <OptionsPanel>
-          {CONSISTENCY_OPTIONS.map(opt => (
+          {CONSISTENCY_OPTIONS.map((opt, i) => (
             <OptionCard
               key={opt.value}
               label={opt.label}
               sub={opt.sub}
+              enterDelay={i * 150}
               onPress={() => handleConsistencySelect(opt.value)}
             />
           ))}
@@ -480,11 +711,12 @@ export default function OnboardingScreen() {
 
       {activeOptions === 'q2' && !isTyping && (
         <OptionsPanel>
-          {GOAL_OPTIONS.map(opt => (
+          {GOAL_OPTIONS.map((opt, i) => (
             <OptionCard
               key={opt.value}
               label={opt.label}
               sub={opt.sub}
+              enterDelay={i * 150}
               onPress={() => handleGoalSelect(opt.value)}
             />
           ))}
@@ -500,6 +732,9 @@ export default function OnboardingScreen() {
                 <Pressable
                   key={opt.value}
                   onPress={() => toggleEquipment(opt.value)}
+                  accessibilityRole="button"
+                  accessibilityLabel={opt.label}
+                  accessibilityState={{ selected }}
                   style={({ pressed }) => [
                     styles.equipCard,
                     selected && styles.equipCardSelected,
@@ -517,6 +752,8 @@ export default function OnboardingScreen() {
           <Pressable
             onPress={handleEquipmentConfirm}
             disabled={equipment.length === 0}
+            accessibilityRole="button"
+            accessibilityLabel="Confirm equipment selection"
             style={({ pressed }) => [
               styles.continueBtn,
               equipment.length === 0 && styles.continueBtnDisabled,
@@ -530,11 +767,12 @@ export default function OnboardingScreen() {
 
       {activeOptions === 'q4' && !isTyping && (
         <OptionsPanel>
-          {DAYS_OPTIONS.map(opt => (
+          {DAYS_OPTIONS.map((opt, i) => (
             <OptionCard
               key={opt.value}
               label={opt.label}
               sub={opt.sub}
+              enterDelay={i * 150}
               onPress={() => handleDaysSelect(opt.value)}
             />
           ))}
@@ -544,192 +782,128 @@ export default function OnboardingScreen() {
   );
 }
 
-function OptionsPanel({ children }: { children: React.ReactNode }) {
-  const anim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: true }).start();
-  }, []);
-  return (
-    <Animated.View style={[styles.optionsPanel, { opacity: anim, transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
-      {children}
-    </Animated.View>
-  );
-}
-
-function OptionCard({ label, sub, onPress }: { label: string; sub: string; onPress: () => void }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const handlePressIn = () => Animated.timing(scale, { toValue: 0.97, duration: 80, useNativeDriver: true }).start();
-  const handlePressOut = () => Animated.timing(scale, { toValue: 1, duration: 120, useNativeDriver: true }).start();
-
-  return (
-    <Pressable
-      onPress={onPress}
-      onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
-      style={({ pressed }) => [styles.optionCard, pressed && styles.optionCardPressed]}
-    >
-      <Animated.View style={{ transform: [{ scale }] }}>
-        <Text style={styles.optionLabel}>{label}</Text>
-        {sub ? <Text style={styles.optionSub}>{sub}</Text> : null}
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-function TypingDot({ delay }: { delay: number }) {
-  const anim = useRef(new Animated.Value(0.3)).current;
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.delay(delay),
-        Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: false }),
-        Animated.timing(anim, { toValue: 0.3, duration: 300, useNativeDriver: false }),
-        Animated.delay(Math.max(0, 300 - delay)),
-      ])
-    ).start();
-  }, []);
-  return <Animated.View style={[styles.typingDot, { opacity: anim }]} />;
-}
-
-function EmberParticle({ x, startY, size }: { x: number; startY: number; size: number }) {
-  const y = useRef(new Animated.Value(0)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = () => {
-      y.setValue(0);
-      opacity.setValue(0);
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.7, duration: 400, useNativeDriver: true }),
-        Animated.parallel([
-          Animated.timing(y, { toValue: -120, duration: 2800, useNativeDriver: true }),
-          Animated.timing(opacity, { toValue: 0, duration: 2800, useNativeDriver: true }),
-        ]),
-      ]).start(() => setTimeout(loop, Math.random() * 1200));
-    };
-    setTimeout(loop, Math.random() * 2000);
-  }, []);
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: x,
-        bottom: startY,
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: Colors.arenaGold,
-        opacity,
-        transform: [{ translateY: y }],
-      }}
-    />
-  );
-}
-
-const EMBER_POSITIONS = [
-  { x: 60, startY: 40, size: 3 },
-  { x: 140, startY: 20, size: 2 },
-  { x: 220, startY: 50, size: 2.5 },
-  { x: 310, startY: 30, size: 2 },
-  { x: 380, startY: 45, size: 3.5 },
-];
-
-function EmberParticles() {
-  return (
-    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
-      {EMBER_POSITIONS.map((p, i) => (
-        <EmberParticle key={i} {...p} />
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.arenaBlack,
+    backgroundColor: '#0D0D0D',
   },
+
+  // ── Progress Bar ─────────────────────────────────────────────────────────
+  progressBarContainer: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  progressBarTrack: {
+    flex: 1,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: '#2A2A2A',
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: Colors.arenaGold,
+  },
+  progressLabel: {
+    fontFamily: 'Oswald_400Regular',
+    fontSize: 11,
+    letterSpacing: 1.5,
+    color: '#8A8A8A',
+    minWidth: 36,
+    textAlign: 'right',
+  },
+
+  // ── Header ────────────────────────────────────────────────────────────────
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 24,
-    paddingVertical: 14,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: '#2A2A2A',
   },
-  progressDots: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+  headerLeft: {
+    flex: 1,
   },
   skipText: {
     fontFamily: 'Oswald_400Regular',
     fontSize: 12,
-    color: Colors.stoneGrey,
+    color: '#8A8A8A',
     letterSpacing: 2,
   },
+
+  // ── Chat ──────────────────────────────────────────────────────────────────
   scroll: {
     padding: 20,
-    gap: 12,
+    gap: 8,
   },
   coachRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
-    maxWidth: '90%',
     alignSelf: 'flex-start',
+    maxWidth: '85%',
   },
   userRow: {
     alignSelf: 'flex-end',
-    maxWidth: '78%',
+    maxWidth: '85%',
   },
   avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: Colors.arenaGold,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
     marginBottom: 2,
   },
+  avatarSpacer: {
+    width: 32,
+    flexShrink: 0,
+  },
   avatarText: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 16,
-    color: Colors.arenaBlack,
+    color: '#0D0D0D',
   },
   bubble: {
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    minHeight: 40,
-    justifyContent: 'center',
+    flexShrink: 1,
   },
   coachBubble: {
     backgroundColor: '#1A1A1A',
     borderTopLeftRadius: 4,
+    flexShrink: 1,
   },
   userBubble: {
-    backgroundColor: 'transparent',
-    borderWidth: 1.5,
+    backgroundColor: '#1F1F1F',
+    borderWidth: 1,
     borderColor: Colors.arenaGold,
     borderTopRightRadius: 4,
   },
   bubbleText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 15,
-    color: Colors.white,
-    lineHeight: 22,
+    fontSize: 16,
+    color: '#F5F5F5',
+    lineHeight: 24,
+    flexWrap: 'wrap',
   },
   userBubbleText: {
-    color: Colors.championGold,
+    color: '#F5F5F5',
     fontFamily: 'Inter_500Medium',
+    fontWeight: '500',
   },
+
+  // ── Typing ────────────────────────────────────────────────────────────────
   typingRow: {
     flexDirection: 'row',
     gap: 5,
@@ -743,40 +917,41 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: Colors.arenaGold,
   },
+
+  // ── Options Panel ─────────────────────────────────────────────────────────
   optionsPanel: {
     paddingHorizontal: 20,
     paddingBottom: 20,
-    paddingTop: 8,
+    paddingTop: 12,
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.arenaBlack,
+    borderTopColor: '#2A2A2A',
+    backgroundColor: '#0D0D0D',
   },
   optionCard: {
     backgroundColor: '#1A1A1A',
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#2A2A2A',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     minHeight: 44,
-  },
-  optionCardPressed: {
-    borderColor: Colors.arenaGold,
-    backgroundColor: Colors.arenaGold + '12',
   },
   optionLabel: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 15,
-    color: Colors.white,
-    letterSpacing: 0.5,
+    fontSize: 17,
+    color: '#F5F5F5',
+    letterSpacing: 0.3,
   },
   optionSub: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: Colors.stoneGrey,
-    marginTop: 2,
+    fontSize: 14,
+    color: '#8A8A8A',
+    marginTop: 3,
+    lineHeight: 20,
   },
+
+  // ── Equipment Grid ────────────────────────────────────────────────────────
   equipGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -788,11 +963,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#2A2A2A',
     backgroundColor: '#1A1A1A',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: 44,
   },
   equipCardSelected: {
     borderColor: Colors.arenaGold,
@@ -808,13 +984,13 @@ const styles = StyleSheet.create({
   },
   equipCheckMark: {
     fontSize: 10,
-    color: Colors.arenaBlack,
+    color: '#0D0D0D',
     fontFamily: 'Oswald_700Bold',
   },
   equipLabel: {
     fontFamily: 'Inter_500Medium',
     fontSize: 13,
-    color: Colors.stoneGrey,
+    color: '#8A8A8A',
   },
   equipLabelSelected: {
     color: Colors.championGold,
@@ -824,17 +1000,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 14,
     alignItems: 'center',
+    minHeight: 44,
   },
   continueBtnDisabled: {
-    backgroundColor: Colors.border,
+    backgroundColor: '#2A2A2A',
   },
   continueBtnText: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 14,
     letterSpacing: 3,
-    color: Colors.arenaBlack,
+    color: '#0D0D0D',
   },
 
+  // ── Forge ─────────────────────────────────────────────────────────────────
   forgeContainer: {
     flex: 1,
     backgroundColor: '#050505',
@@ -878,6 +1056,7 @@ const styles = StyleSheet.create({
     color: Colors.arenaGold,
   },
 
+  // ── Reveal ────────────────────────────────────────────────────────────────
   revealContainer: {
     flex: 1,
     backgroundColor: '#050505',
@@ -913,21 +1092,21 @@ const styles = StyleSheet.create({
   revealSummary: {
     fontFamily: 'Inter_500Medium',
     fontSize: 14,
-    color: Colors.white,
+    color: '#F5F5F5',
     textAlign: 'center',
     marginTop: 4,
   },
   revealFocus: {
     fontFamily: 'Inter_400Regular',
     fontSize: 13,
-    color: Colors.stoneGrey,
+    color: '#8A8A8A',
     textAlign: 'center',
     lineHeight: 20,
   },
   revealDivider: {
     width: '100%',
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: '#2A2A2A',
     marginVertical: 4,
   },
   revealCoachRow: {
@@ -949,7 +1128,7 @@ const styles = StyleSheet.create({
   revealAvatarText: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 15,
-    color: Colors.arenaBlack,
+    color: '#0D0D0D',
   },
   revealBubble: {
     flex: 1,
@@ -962,7 +1141,7 @@ const styles = StyleSheet.create({
   revealCoachText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
-    color: Colors.white,
+    color: '#F5F5F5',
     lineHeight: 21,
     fontStyle: 'italic',
   },
@@ -974,11 +1153,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 40,
     width: '100%',
     alignItems: 'center',
+    minHeight: 44,
   },
   beginBtnText: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 16,
     letterSpacing: 3,
-    color: Colors.arenaBlack,
+    color: '#0D0D0D',
   },
 });
