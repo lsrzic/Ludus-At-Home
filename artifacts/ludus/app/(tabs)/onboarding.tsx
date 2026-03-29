@@ -259,9 +259,14 @@ function OptionCard({
     ]).start();
   };
 
-  const borderColor = borderAnim.interpolate({
+  const leftBorderWidth = borderAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Colors.border, Colors.arenaGold],
+    outputRange: [0, 2],
+  });
+
+  const cardBg = borderAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#141414', 'rgba(212,168,83,0.08)'],
   });
 
   return (
@@ -278,7 +283,7 @@ function OptionCard({
         accessibilityLabel={label}
         style={{ minHeight: 44 }}
       >
-        <Animated.View style={[styles.optionCard, { borderColor }]}>
+        <Animated.View style={[styles.optionCard, { borderLeftWidth: leftBorderWidth, borderLeftColor: Colors.arenaGold, backgroundColor: cardBg }]}>
           <Text style={styles.optionLabel}>{label}</Text>
           {sub ? <Text style={styles.optionSub}>{sub}</Text> : null}
         </Animated.View>
@@ -1039,6 +1044,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
     marginBottom: 2,
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 8,
   },
   avatar: {
     width: 30,
@@ -1069,8 +1079,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   coachBubble: {
-    backgroundColor: '#1A1A1A',
-    borderTopLeftRadius: 4,
+    backgroundColor: 'transparent',
     flexShrink: 1,
   },
   userBubble: {
@@ -1082,8 +1091,8 @@ const styles = StyleSheet.create({
   bubbleText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 16,
-    color: '#F5F5F5',
-    lineHeight: 24,
+    color: '#E5E5E5',
+    lineHeight: 26,
     flexWrap: 'wrap',
   },
   userBubbleText: {
@@ -1111,32 +1120,27 @@ const styles = StyleSheet.create({
   optionsPanel: {
     paddingHorizontal: 20,
     paddingBottom: 20,
-    paddingTop: 12,
-    gap: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    paddingTop: 32,
+    gap: 12,
     backgroundColor: '#0D0D0D',
   },
   optionCard: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#141414',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
     paddingHorizontal: 16,
-    paddingVertical: 16,
+    paddingVertical: 20,
     minHeight: 44,
   },
   optionLabel: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 17,
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 18,
     color: '#F5F5F5',
-    letterSpacing: 0.3,
   },
   optionSub: {
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
-    color: '#8A8A8A',
-    marginTop: 3,
+    color: '#6A6A6A',
+    marginTop: 6,
     lineHeight: 20,
   },
 
