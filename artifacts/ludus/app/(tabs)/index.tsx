@@ -17,11 +17,20 @@ import { useUser } from '@/context/UserContext';
 const { width, height } = Dimensions.get('window');
 
 const GOLD = '#D4A84B';
-const GOLD_LIGHT = '#E8C870';
 const GOLD_MUTED = '#9A7A3A';
 const BLACK = '#0A0A0A';
 
 const LOGO_W = width * 0.64;
+const GLOW_Y = height * 0.65;
+const BTN_H = 60;
+
+const PARTICLES = [
+  { x: width * 0.22, startY: height * 0.72, size: 3.5 },
+  { x: width * 0.55, startY: height * 0.68, size: 2.5 },
+  { x: width * 0.78, startY: height * 0.75, size: 2 },
+];
+
+const easeOut = Easing.out(Easing.quad);
 
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
@@ -31,10 +40,12 @@ export default function SplashScreen() {
   const bgOpacity = useRef(new Animated.Value(0)).current;
 
   const logoOpacity = useRef(new Animated.Value(0)).current;
-  const logoScale = useRef(new Animated.Value(0.92)).current;
+  const logoScale = useRef(new Animated.Value(0.95)).current;
+  const logoGlowAlpha = useRef(new Animated.Value(0)).current;
 
   const headlineOpacity = useRef(new Animated.Value(0)).current;
   const headlineX = useRef(new Animated.Value(-22)).current;
+  const headlineShimmerX = useRef(new Animated.Value(-width)).current;
 
   const ctaOpacity = useRef(new Animated.Value(0)).current;
   const ctaY = useRef(new Animated.Value(18)).current;
@@ -44,57 +55,86 @@ export default function SplashScreen() {
   const glowAlpha = useRef(new Animated.Value(0.4)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
+  const particleY = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
+  const particleAlpha = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
+
   const shimmerLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const glowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
+  const logoGlowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
+  const particleLoopRefs = useRef<(Animated.CompositeAnimation | null)[]>([null, null, null]);
+  const particleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const ease = Easing.out(Easing.quad);
-
+    // Background: 0–400ms
     Animated.timing(bgOpacity, {
-      toValue: 1, duration: 400, delay: 0, easing: ease, useNativeDriver: false,
+      toValue: 1, duration: 400, delay: 0, easing: easeOut, useNativeDriver: false,
     }).start();
-
     Animated.timing(bgScale, {
       toValue: 1.0, duration: 1800, delay: 0,
       easing: Easing.out(Easing.ease), useNativeDriver: false,
     }).start();
 
+    // Logo: 200–800ms
     Animated.parallel([
       Animated.timing(logoOpacity, {
-        toValue: 1, duration: 450, delay: 100, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 600, delay: 200, easing: easeOut, useNativeDriver: false,
       }),
       Animated.timing(logoScale, {
-        toValue: 1, duration: 450, delay: 100,
+        toValue: 1, duration: 600, delay: 200,
         easing: Easing.out(Easing.back(1.04)), useNativeDriver: false,
       }),
-    ]).start();
+    ]).start(() => {
+      startLogoGlowPulse();
+    });
 
+    // Headline: 600–1200ms
     Animated.parallel([
       Animated.timing(headlineOpacity, {
-        toValue: 1, duration: 400, delay: 350, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 600, delay: 600, easing: easeOut, useNativeDriver: false,
       }),
       Animated.timing(headlineX, {
-        toValue: 0, duration: 400, delay: 350, easing: ease, useNativeDriver: false,
+        toValue: 0, duration: 600, delay: 600, easing: easeOut, useNativeDriver: false,
       }),
-    ]).start();
+    ]).start(() => {
+      startHeadlineShimmer();
+    });
 
+    // Button: 1000–1400ms
     Animated.parallel([
       Animated.timing(ctaOpacity, {
-        toValue: 1, duration: 350, delay: 550, easing: ease, useNativeDriver: false,
+        toValue: 1, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: false,
       }),
       Animated.timing(ctaY, {
-        toValue: 0, duration: 350, delay: 550, easing: ease, useNativeDriver: false,
+        toValue: 0, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: false,
       }),
     ]).start(() => {
       startShimmer();
       startGlowPulse();
     });
 
+    // Particles: begin ambient drift at 1200ms
+    particleTimerRef.current = setTimeout(() => {
+      startParticles();
+    }, 1200);
+
     return () => {
       shimmerLoopRef.current?.stop();
       glowLoopRef.current?.stop();
+      logoGlowLoopRef.current?.stop();
+      particleLoopRefs.current.forEach(r => r?.stop());
+      if (particleTimerRef.current) clearTimeout(particleTimerRef.current);
     };
   }, []);
+
+  function startHeadlineShimmer() {
+    headlineShimmerX.setValue(-width * 0.6);
+    Animated.timing(headlineShimmerX, {
+      toValue: width * 1.1,
+      duration: 950,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: false,
+    }).start();
+  }
 
   function startShimmer() {
     shimmerX.setValue(-200);
@@ -118,30 +158,22 @@ export default function SplashScreen() {
       Animated.sequence([
         Animated.parallel([
           Animated.timing(glowScale, {
-            toValue: 1.08,
-            duration: 1250,
-            easing: Easing.inOut(Easing.sine),
-            useNativeDriver: false,
+            toValue: 1.08, duration: 1250,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
           }),
           Animated.timing(glowAlpha, {
-            toValue: 0.75,
-            duration: 1250,
-            easing: Easing.inOut(Easing.sine),
-            useNativeDriver: false,
+            toValue: 0.75, duration: 1250,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
           }),
         ]),
         Animated.parallel([
           Animated.timing(glowScale, {
-            toValue: 1.0,
-            duration: 1250,
-            easing: Easing.inOut(Easing.sine),
-            useNativeDriver: false,
+            toValue: 1.0, duration: 1250,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
           }),
           Animated.timing(glowAlpha, {
-            toValue: 0.4,
-            duration: 1250,
-            easing: Easing.inOut(Easing.sine),
-            useNativeDriver: false,
+            toValue: 0.4, duration: 1250,
+            easing: Easing.inOut(Easing.sin), useNativeDriver: false,
           }),
         ]),
       ])
@@ -150,12 +182,65 @@ export default function SplashScreen() {
     loop.start();
   }
 
+  function startLogoGlowPulse() {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(logoGlowAlpha, {
+          toValue: 0.14, duration: 1800,
+          easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+        }),
+        Animated.timing(logoGlowAlpha, {
+          toValue: 0.02, duration: 1800,
+          easing: Easing.inOut(Easing.sin), useNativeDriver: false,
+        }),
+      ])
+    );
+    logoGlowLoopRef.current = loop;
+    loop.start();
+  }
+
+  function startParticles() {
+    const staggerDelays = [0, 900, 1800];
+
+    PARTICLES.forEach((_, i) => {
+      particleY[i].setValue(0);
+      particleAlpha[i].setValue(0);
+
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.delay(staggerDelays[i]),
+          Animated.parallel([
+            Animated.timing(particleY[i], {
+              toValue: -100, duration: 4500,
+              easing: Easing.linear, useNativeDriver: false,
+            }),
+            Animated.sequence([
+              Animated.timing(particleAlpha[i], {
+                toValue: 0.55, duration: 700,
+                easing: easeOut, useNativeDriver: false,
+              }),
+              Animated.timing(particleAlpha[i], {
+                toValue: 0, duration: 3800,
+                easing: Easing.linear, useNativeDriver: false,
+              }),
+            ]),
+          ]),
+          Animated.timing(particleY[i], {
+            toValue: 0, duration: 0, useNativeDriver: false,
+          }),
+        ])
+      );
+      particleLoopRefs.current[i] = loop;
+      loop.start();
+    });
+  }
+
   function handlePressIn() {
     Animated.spring(pressScale, {
-      toValue: 0.95,
+      toValue: 1.02,
       useNativeDriver: false,
       speed: 30,
-      bounciness: 6,
+      bounciness: 4,
     }).start();
   }
 
@@ -164,7 +249,7 @@ export default function SplashScreen() {
       toValue: 1.0,
       useNativeDriver: false,
       speed: 20,
-      bounciness: 8,
+      bounciness: 6,
     }).start();
   }
 
@@ -211,6 +296,16 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
+      {/* Side vignette: cinematic edge darkening */}
+      <LinearGradient
+        colors={['rgba(10,10,10,0.60)', 'transparent', 'transparent', 'rgba(10,10,10,0.60)']}
+        locations={[0, 0.22, 0.78, 1.0]}
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+        style={StyleSheet.absoluteFillObject}
+        pointerEvents="none"
+      />
+
       {/* Forge-fire radial ambient glow centered at ~65% height */}
       <View style={styles.forgeGlowOuter} pointerEvents="none" />
       <View style={styles.forgeGlowMid} pointerEvents="none" />
@@ -224,6 +319,26 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
+      {/* Ember particles: slow upward drift */}
+      {PARTICLES.map((cfg, i) => (
+        <Animated.View
+          key={i}
+          pointerEvents="none"
+          style={[
+            styles.particle,
+            {
+              width: cfg.size,
+              height: cfg.size,
+              borderRadius: cfg.size / 2,
+              left: cfg.x,
+              top: cfg.startY,
+              opacity: particleAlpha[i],
+              transform: [{ translateY: particleY[i] }],
+            },
+          ]}
+        />
+      ))}
+
       {/* Logo centered in upper third */}
       <Animated.View
         style={[
@@ -235,6 +350,11 @@ export default function SplashScreen() {
           },
         ]}
       >
+        {/* Faint golden glow pulse behind logo */}
+        <Animated.View
+          style={[styles.logoGlow, { opacity: logoGlowAlpha }]}
+          pointerEvents="none"
+        />
         <Image
           source={require('@/assets/images/ludus-logo.png')}
           style={styles.logoImage}
@@ -245,14 +365,36 @@ export default function SplashScreen() {
       {/* Lower section: headline + separator + CTA */}
       <View style={[styles.lowerSection, { paddingBottom: paddingBottom + 20 }]}>
 
-        <Animated.View
-          style={{
-            opacity: headlineOpacity,
-            transform: [{ translateX: headlineX }],
-          }}
-        >
-          <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
-        </Animated.View>
+        {/* Headline with metallic sheen overlay */}
+        <View style={styles.headlineContainer}>
+          <Animated.View
+            style={{
+              opacity: headlineOpacity,
+              transform: [{ translateX: headlineX }],
+            }}
+          >
+            <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
+          </Animated.View>
+
+          {/* One-shot metallic sheen sweep */}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.headlineShimmerWrap, { left: headlineShimmerX }]}
+          >
+            <LinearGradient
+              colors={[
+                'rgba(255,230,140,0)',
+                'rgba(255,230,140,0.18)',
+                'rgba(255,255,255,0.28)',
+                'rgba(255,230,140,0.18)',
+                'rgba(255,230,140,0)',
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.headlineShimmer}
+            />
+          </Animated.View>
+        </View>
 
         <Animated.View style={[styles.goldRule, { opacity: headlineOpacity }]} />
 
@@ -263,7 +405,7 @@ export default function SplashScreen() {
           }}
         >
           <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-            {/* Pulsing glow: a tinted View that scales and fades — works on iOS and Android */}
+            {/* Pulsing glow behind button */}
             <Animated.View
               style={[
                 styles.ctaGlowLayer,
@@ -283,7 +425,7 @@ export default function SplashScreen() {
                 onPressOut={handlePressOut}
                 style={styles.ctaButton}
               >
-                {/* Liquid metallic gradient — convex surface catching overhead light */}
+                {/* Liquid metallic gradient */}
                 <LinearGradient
                   colors={['#F8E898', '#D4A84B', '#96621A', '#BE8830', '#ECC860']}
                   locations={[0, 0.18, 0.50, 0.80, 1]}
@@ -329,13 +471,15 @@ export default function SplashScreen() {
   );
 }
 
-const GLOW_Y = height * 0.65;
-const BTN_H = 60;
-
 const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: BLACK,
+  },
+
+  particle: {
+    position: 'absolute',
+    backgroundColor: '#D4A84B',
   },
 
   forgeGlowOuter: {
@@ -372,6 +516,15 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
   },
+  logoGlow: {
+    position: 'absolute',
+    width: LOGO_W * 0.85,
+    height: LOGO_W * 0.85,
+    borderRadius: LOGO_W * 0.425,
+    backgroundColor: '#C8841A',
+    alignSelf: 'center',
+    top: LOGO_W * 0.075,
+  },
   logoImage: {
     width: LOGO_W,
     height: LOGO_W,
@@ -386,13 +539,25 @@ const styles = StyleSheet.create({
     gap: 18,
   },
 
+  headlineContainer: {
+    overflow: 'hidden',
+  },
   headline: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 74,
     color: '#FFFFFF',
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
     lineHeight: 76,
     fontStyle: 'italic',
+  },
+  headlineShimmerWrap: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 120,
+  },
+  headlineShimmer: {
+    flex: 1,
   },
 
   goldRule: {
@@ -418,17 +583,17 @@ const styles = StyleSheet.create({
     borderTopWidth: 1.5,
     borderLeftWidth: 1,
     borderRightWidth: 1,
-    borderBottomWidth: 1.5,
+    borderBottomWidth: 2,
     borderTopColor: '#F5D878',
     borderLeftColor: 'rgba(220,175,65,0.75)',
     borderRightColor: 'rgba(130,85,15,0.8)',
-    borderBottomColor: '#6E480E',
+    borderBottomColor: '#4A2E06',
     marginBottom: 12,
     shadowColor: '#A07020',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 12,
+    shadowOpacity: 0.55,
+    shadowRadius: 22,
+    elevation: 14,
   },
 
   ctaButton: {
