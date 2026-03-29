@@ -115,7 +115,15 @@ let msgCounter = 0;
 function mkId() { return `msg_${++msgCounter}`; }
 
 // ─── Animated Message Bubble ───────────────────────────────────────────────
-function AnimatedMessage({ msg, showAvatar }: { msg: Message; showAvatar: boolean }) {
+function AnimatedMessage({
+  msg,
+  showAvatar,
+  isNewTurn,
+}: {
+  msg: Message;
+  showAvatar: boolean;
+  isNewTurn: boolean;
+}) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(msg.role === 'coach' ? -8 : 8)).current;
 
@@ -153,6 +161,7 @@ function AnimatedMessage({ msg, showAvatar }: { msg: Message; showAvatar: boolea
     <Animated.View
       style={[
         styles.coachRow,
+        isNewTurn && styles.coachRowNewTurn,
         { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
       ]}
     >
@@ -294,6 +303,91 @@ function OptionsPanel({ children }: { children: React.ReactNode }) {
       ]}
     >
       {children}
+    </Animated.View>
+  );
+}
+
+// ─── Inline Equipment Panel ────────────────────────────────────────────────
+function InlineEquipmentPanel({
+  equipment,
+  onToggle,
+  onConfirm,
+}: {
+  equipment: NewEquipmentType[];
+  onToggle: (v: NewEquipmentType) => void;
+  onConfirm: () => void;
+}) {
+  const enterAnim = useRef(new Animated.Value(0)).current;
+  const enterSlide = useRef(new Animated.Value(14)).current;
+  const confirmScale = useRef(new Animated.Value(1)).current;
+  const hasSelection = equipment.length > 0;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(enterAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.timing(enterSlide, { toValue: 0, duration: 280, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  const handleConfirmPressIn = () =>
+    Animated.timing(confirmScale, { toValue: 0.97, duration: 80, useNativeDriver: true }).start();
+  const handleConfirmPressOut = () =>
+    Animated.timing(confirmScale, { toValue: 1, duration: 120, useNativeDriver: true }).start();
+
+  return (
+    <Animated.View
+      style={[
+        styles.inlineEquipPanel,
+        { opacity: enterAnim, transform: [{ translateY: enterSlide }] },
+      ]}
+    >
+      <View style={styles.equipGrid}>
+        {EQUIPMENT_OPTIONS.map((opt, i) => {
+          const selected = equipment.includes(opt.value);
+          return (
+            <Pressable
+              key={opt.value}
+              onPress={() => onToggle(opt.value)}
+              accessibilityRole="button"
+              accessibilityLabel={opt.label}
+              accessibilityState={{ selected }}
+              style={({ pressed }) => [
+                styles.equipCard,
+                selected && styles.equipCardSelected,
+                pressed && { opacity: 0.75 },
+              ]}
+            >
+              {selected && (
+                <View style={styles.equipCheck}>
+                  <Text style={styles.equipCheckMark}>✓</Text>
+                </View>
+              )}
+              <Text style={[styles.equipLabel, selected && styles.equipLabelSelected]}>
+                {opt.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Animated.View style={{ transform: [{ scale: confirmScale }] }}>
+        <Pressable
+          onPress={hasSelection ? onConfirm : undefined}
+          onPressIn={hasSelection ? handleConfirmPressIn : undefined}
+          onPressOut={hasSelection ? handleConfirmPressOut : undefined}
+          disabled={!hasSelection}
+          accessibilityRole="button"
+          accessibilityLabel="Confirm equipment selection"
+          style={[
+            styles.continueBtn,
+            hasSelection ? styles.continueBtnActive : styles.continueBtnDisabled,
+          ]}
+        >
+          <Text style={[styles.continueBtnText, hasSelection && styles.continueBtnTextActive]}>
+            CONFIRM →
+          </Text>
+        </Pressable>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -642,13 +736,16 @@ export default function OnboardingScreen() {
     );
   }
 
-  // Build message list with avatar grouping: show avatar only on first
-  // message of consecutive coach messages
+  // Build message list with avatar grouping and turn tracking
   const messagesWithAvatar = messages.map((msg, i) => {
     const showAvatar =
       msg.role === 'coach' &&
       (i === 0 || messages[i - 1].role !== 'coach');
-    return { msg, showAvatar };
+    const isNewTurn =
+      msg.role === 'coach' &&
+      i > 0 &&
+      messages[i - 1].role === 'user';
+    return { msg, showAvatar, isNewTurn };
   });
 
   return (
@@ -677,8 +774,8 @@ export default function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {messagesWithAvatar.map(({ msg, showAvatar }) => (
-          <AnimatedMessage key={msg.id} msg={msg} showAvatar={showAvatar} />
+        {messagesWithAvatar.map(({ msg, showAvatar, isNewTurn }) => (
+          <AnimatedMessage key={msg.id} msg={msg} showAvatar={showAvatar} isNewTurn={isNewTurn} />
         ))}
 
         {isTyping && (
@@ -692,6 +789,14 @@ export default function OnboardingScreen() {
               </View>
             </View>
           </View>
+        )}
+
+        {activeOptions === 'q3' && !isTyping && (
+          <InlineEquipmentPanel
+            equipment={equipment}
+            onToggle={toggleEquipment}
+            onConfirm={handleEquipmentConfirm}
+          />
         )}
       </ScrollView>
 
@@ -720,48 +825,6 @@ export default function OnboardingScreen() {
               onPress={() => handleGoalSelect(opt.value)}
             />
           ))}
-        </OptionsPanel>
-      )}
-
-      {activeOptions === 'q3' && !isTyping && (
-        <OptionsPanel>
-          <View style={styles.equipGrid}>
-            {EQUIPMENT_OPTIONS.map(opt => {
-              const selected = equipment.includes(opt.value);
-              return (
-                <Pressable
-                  key={opt.value}
-                  onPress={() => toggleEquipment(opt.value)}
-                  accessibilityRole="button"
-                  accessibilityLabel={opt.label}
-                  accessibilityState={{ selected }}
-                  style={({ pressed }) => [
-                    styles.equipCard,
-                    selected && styles.equipCardSelected,
-                    pressed && { opacity: 0.75 },
-                  ]}
-                >
-                  {selected && <View style={styles.equipCheck}><Text style={styles.equipCheckMark}>✓</Text></View>}
-                  <Text style={[styles.equipLabel, selected && styles.equipLabelSelected]}>
-                    {opt.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          <Pressable
-            onPress={handleEquipmentConfirm}
-            disabled={equipment.length === 0}
-            accessibilityRole="button"
-            accessibilityLabel="Confirm equipment selection"
-            style={({ pressed }) => [
-              styles.continueBtn,
-              equipment.length === 0 && styles.continueBtnDisabled,
-              pressed && { opacity: 0.8 },
-            ]}
-          >
-            <Text style={styles.continueBtnText}>CONFIRM →</Text>
-          </Pressable>
         </OptionsPanel>
       )}
 
@@ -849,6 +912,9 @@ const styles = StyleSheet.create({
     gap: 10,
     alignSelf: 'flex-start',
     maxWidth: '85%',
+  },
+  coachRowNewTurn: {
+    marginTop: 24,
   },
   userRow: {
     alignSelf: 'flex-end',
@@ -993,14 +1059,22 @@ const styles = StyleSheet.create({
     color: '#8A8A8A',
   },
   equipLabelSelected: {
-    color: Colors.championGold,
+    color: '#F5F5F5',
+    fontFamily: 'Inter_600SemiBold',
+  },
+  inlineEquipPanel: {
+    marginTop: 16,
+    paddingHorizontal: 4,
+    gap: 10,
   },
   continueBtn: {
-    backgroundColor: Colors.arenaGold,
     borderRadius: 8,
     paddingVertical: 14,
     alignItems: 'center',
     minHeight: 44,
+  },
+  continueBtnActive: {
+    backgroundColor: Colors.arenaGold,
   },
   continueBtnDisabled: {
     backgroundColor: '#2A2A2A',
@@ -1009,6 +1083,9 @@ const styles = StyleSheet.create({
     fontFamily: 'Oswald_700Bold',
     fontSize: 14,
     letterSpacing: 3,
+    color: '#8A8A8A',
+  },
+  continueBtnTextActive: {
     color: '#0D0D0D',
   },
 
