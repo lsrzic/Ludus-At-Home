@@ -23,8 +23,6 @@ const BLACK = '#0A0A0A';
 
 const LOGO_W = width * 0.64;
 
-const CUT = 22;
-
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
@@ -277,45 +275,45 @@ export default function SplashScreen() {
               pointerEvents="none"
             />
 
-            <Pressable
-              onPress={handleStart}
-              onPressIn={handlePressIn}
-              onPressOut={handlePressOut}
-              style={styles.ctaButton}
-            >
-              {/* Gold gradient fill */}
-              <LinearGradient
-                colors={[GOLD_LIGHT, GOLD]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.ctaGradient}
+            {/* Beveled metallic border wrapper */}
+            <View style={styles.ctaButtonBorder}>
+              <Pressable
+                onPress={handleStart}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                style={styles.ctaButton}
               >
-                <Text style={styles.ctaLabel}>GET STARTED</Text>
-              </LinearGradient>
-
-              {/* Cut-corner triangles — true angled cuts via border trick */}
-              {/* Top-left cut */}
-              <View style={styles.cutTL} pointerEvents="none" />
-              {/* Bottom-right cut */}
-              <View style={styles.cutBR} pointerEvents="none" />
-
-              {/* Shimmer overlay — narrow glint strip sweeping left to right */}
-              <Animated.View
-                style={[styles.shimmerWrap, { left: shimmerX }]}
-                pointerEvents="none"
-              >
+                {/* Liquid metallic gradient — convex surface catching overhead light */}
                 <LinearGradient
-                  colors={[
-                    'rgba(255,255,255,0)',
-                    'rgba(255,255,255,0.32)',
-                    'rgba(255,255,255,0)',
-                  ]}
+                  colors={['#F8E898', '#D4A84B', '#96621A', '#BE8830', '#ECC860']}
+                  locations={[0, 0.18, 0.50, 0.80, 1]}
                   start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.shimmer}
-                />
-              </Animated.View>
-            </Pressable>
+                  end={{ x: 0, y: 1 }}
+                  style={styles.ctaGradient}
+                >
+                  {/* Bright horizontal highlight band across top third */}
+                  <View style={styles.ctaTopHighlight} pointerEvents="none" />
+                  <Text style={styles.ctaLabel}>GET STARTED</Text>
+                </LinearGradient>
+
+                {/* Shimmer sweep */}
+                <Animated.View
+                  style={[styles.shimmerWrap, { left: shimmerX }]}
+                  pointerEvents="none"
+                >
+                  <LinearGradient
+                    colors={[
+                      'rgba(255,255,255,0)',
+                      'rgba(255,255,255,0.38)',
+                      'rgba(255,255,255,0)',
+                    ]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.shimmer}
+                  />
+                </Animated.View>
+              </Pressable>
+            </View>
           </Animated.View>
 
           <Pressable
@@ -405,20 +403,39 @@ const styles = StyleSheet.create({
 
   ctaGlowLayer: {
     position: 'absolute',
-    top: -12,
-    left: -12,
-    right: -12,
-    bottom: -12,
+    top: -14,
+    left: -14,
+    right: -14,
+    bottom: -14,
     borderRadius: 8,
     backgroundColor: GOLD,
-    opacity: 0.4,
+    opacity: 0.35,
+  },
+
+  ctaButtonBorder: {
+    width: '100%',
+    borderRadius: 6,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1.5,
+    borderTopColor: '#F5D878',
+    borderLeftColor: 'rgba(220,175,65,0.75)',
+    borderRightColor: 'rgba(130,85,15,0.8)',
+    borderBottomColor: '#6E480E',
+    marginBottom: 12,
+    shadowColor: '#A07020',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 12,
   },
 
   ctaButton: {
     width: '100%',
     height: BTN_H,
-    marginBottom: 12,
     overflow: 'hidden',
+    borderRadius: 5,
   },
 
   ctaGradient: {
@@ -427,45 +444,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
+  ctaTopHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: BTN_H * 0.28,
+    backgroundColor: 'rgba(255,245,200,0.18)',
+    borderBottomWidth: 0.5,
+    borderBottomColor: 'rgba(255,230,140,0.25)',
+  },
+
   ctaLabel: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 17,
     letterSpacing: 5,
-    color: '#1A0E00',
-  },
-
-  cutTL: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 0,
-    height: 0,
-    borderStyle: 'solid',
-    borderTopWidth: CUT,
-    borderRightWidth: CUT,
-    borderBottomWidth: 0,
-    borderLeftWidth: 0,
-    borderTopColor: BLACK,
-    borderRightColor: 'transparent',
-    borderBottomColor: 'transparent',
-    borderLeftColor: 'transparent',
-  },
-
-  cutBR: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 0,
-    height: 0,
-    borderStyle: 'solid',
-    borderTopWidth: 0,
-    borderRightWidth: 0,
-    borderBottomWidth: CUT,
-    borderLeftWidth: CUT,
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: BLACK,
-    borderLeftColor: 'transparent',
+    color: '#1A0A00',
   },
 
   shimmerWrap: {
