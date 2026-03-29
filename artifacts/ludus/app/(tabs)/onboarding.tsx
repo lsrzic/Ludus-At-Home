@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Platform,
   Pressable,
@@ -12,22 +12,25 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '@/constants/colors';
 import {
-  ConsistencyType,
-  NewEquipmentType,
-  NewGoalType,
-  TrainingDaysType,
-  TierType,
-  assignTier,
-  buildPlanSummary,
-  mapConsistencyToLevel,
-  mapNewEquipmentToEquipment,
-  mapNewGoalToGoal,
+  TrainingConsistencyType,
+  SessionDurationType,
+  EquipmentLevelType,
+  PrimaryGoalType,
+  mapTrainingConsistencyToLevel,
+  mapPrimaryGoalToGoal,
+  mapEquipmentLevelToEquipment,
   useUser,
 } from '@/context/UserContext';
 
-type ChatPhase = 'chat' | 'forge' | 'reveal';
+const GOLD = '#D4A84B';
+const BG = '#1C1C1E';
+const COACH_BUBBLE_BG = '#2C2C2E';
+const USER_BUBBLE_BG = '#3A3A3C';
+const TEXT_PRIMARY = '#FFFFFF';
+const TEXT_SECONDARY = '#8E8E93';
+const PROGRESS_INACTIVE = '#3A3A3C';
+
 type QuestionStep = 'intro' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
 interface Message {
@@ -36,838 +39,129 @@ interface Message {
   text: string;
 }
 
-const CONSISTENCY_OPTIONS: { value: ConsistencyType; label: string; sub: string }[] = [
-  { value: 'scratch', label: 'Starting from scratch', sub: 'I need a steady ramp-up to build the habit' },
-  { value: 'some_weeks', label: 'I train some weeks', sub: 'But my routine breaks often and I lose momentum' },
-  { value: 'consistent', label: "I'm consistent", sub: 'Ready to push intensity to the next level' },
+const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] = [
+  { value: 'starting', label: 'Starting from scratch' },
+  { value: 'some_weeks', label: 'I train some weeks' },
+  { value: 'consistent', label: "I'm consistent" },
 ];
 
-const GOAL_OPTIONS: { value: NewGoalType; label: string; sub: string }[] = [
-  { value: 'build_muscle', label: 'Build muscle', sub: 'Get stronger, add size, lift heavier' },
-  { value: 'get_leaner', label: 'Get leaner', sub: 'Burn fat, build definition' },
-  { value: 'improve_fitness', label: 'Improve fitness', sub: 'Better endurance, move well, stay sharp' },
-  { value: 'stay_active', label: 'Stay active', sub: 'Just keep moving — maintenance mode' },
-];
-
-const EQUIPMENT_OPTIONS: { value: NewEquipmentType; label: string }[] = [
-  { value: 'dumbbells', label: 'Dumbbells' },
-  { value: 'kettlebell', label: 'Kettlebell' },
-  { value: 'barbell', label: 'Barbell + Plates' },
-  { value: 'pullupbar', label: 'Pull-up bar' },
-  { value: 'bench', label: 'Bench' },
-  { value: 'bodyweight', label: 'Bodyweight only' },
-];
-
-const DAYS_OPTIONS: { value: TrainingDaysType; label: string; sub: string }[] = [
-  { value: '2', label: '2 days', sub: 'Short and focused' },
-  { value: '3', label: '3 days', sub: 'The sweet spot' },
-  { value: '4plus', label: '4+ days', sub: "I'm all in" },
-];
-
-const CONSISTENCY_RESPONSES: Record<ConsistencyType, string> = {
-  scratch: "All good — everyone starts somewhere. We'll build you up.",
-  some_weeks: "I get it. Life happens. Let's lock in a rhythm.",
-  consistent: "Solid. Time to raise the bar.",
+const CONSISTENCY_REPLIES: Record<TrainingConsistencyType, string> = {
+  starting: "No worries — everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together.",
+  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks, even on the crazy weeks.",
+  consistent: "Love that. Let's make sure we keep that momentum and take it up a level.",
 };
 
-const GOAL_RESPONSES: Record<NewGoalType, string> = {
-  build_muscle: "Strength it is. We'll prioritise load and progression.",
-  get_leaner: "Got it. Intensity up, rest down.",
-  improve_fitness: "All-rounder. We'll keep it varied.",
-  stay_active: "Understood. Sustainable and consistent.",
-};
-
-function getEquipmentResponse(eq: NewEquipmentType[]): string {
-  if (eq.length === 1 && eq[0] === 'bodyweight') return "No gear, no problem. You're the equipment.";
-  if (eq.includes('barbell')) return "Barbell work opens up a lot. Nice.";
-  return "Good setup. We'll put it all to use.";
-}
-
-const TIER_DATA: Record<TierType, { name: string; colour: string }> = {
-  RECRUIT: { name: 'RECRUIT', colour: '#9B7B4A' },
-  WARRIOR: { name: 'WARRIOR', colour: '#C8983C' },
-  GLADIATOR: { name: 'GLADIATOR', colour: '#E8C870' },
-  CHAMPION: { name: 'CHAMPION', colour: '#FFE066' },
-};
-
-const COACH_SIGN_OFFS: Record<TierType, string> = {
-  RECRUIT: "We're starting simple and building strong. Every rep counts.",
-  WARRIOR: "Solid foundation. Time to lock in and grow.",
-  GLADIATOR: "You've got the base. Now we push the ceiling.",
-  CHAMPION: "You came ready. Let's get after it.",
-};
-
-const FORGE_ICONS = [
-  { label: 'LEVEL', icon: '⚡' },
-  { label: 'GOAL', icon: '🎯' },
-  { label: 'GEAR', icon: '🔧' },
-  { label: 'DAYS', icon: '📅' },
+const DURATION_OPTIONS: { value: SessionDurationType; label: string }[] = [
+  { value: '10-15', label: '10-15 mins' },
+  { value: '20-30', label: '20-30 mins' },
+  { value: '30+', label: '30+ mins' },
 ];
 
-const STEP_TO_PROGRESS: Record<QuestionStep, number> = {
+const DURATION_REPLIES: Record<SessionDurationType, string> = {
+  '10-15': "Short and sharp — I can work with that. You'll be surprised what we can do in 15 minutes.",
+  '20-30': "Perfect. That's the sweet spot for a solid session without burning out your schedule.",
+  '30+': "Nice — we've got room to work. I'll make sure every minute counts.",
+};
+
+const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
+  { value: 'bodyweight', label: 'Just my body' },
+  { value: 'basic', label: 'Basic gear (bands, DBs)' },
+  { value: 'full_gym', label: 'Full home gym' },
+];
+
+const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
+  bodyweight: "Your body is all the equipment you need. Ancient gladiators trained with less — you've got this.",
+  basic: "Bands and dumbbells? That opens up a lot. We'll put them to good use.",
+  full_gym: "Now we're talking. Let's make that investment work for you.",
+};
+
+const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
+  { value: 'strength', label: 'Get stronger' },
+  { value: 'fat_loss', label: 'Burn fat / lean out' },
+  { value: 'endurance', label: 'Build endurance' },
+  { value: 'wellness', label: 'Feel better overall' },
+];
+
+const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
+  strength: "Strength it is. We're going to build you into a force.",
+  fat_loss: "Let's torch it. High intensity, smart recovery — you'll see results fast.",
+  endurance: "Endurance separates good from great. We'll build your engine.",
+  wellness: "That's what it's all about. Move better, feel better, live better.",
+};
+
+const STEP_PROGRESS: Record<QuestionStep, number> = {
   intro: 0,
-  q1: 0.08,
-  q2: 0.33,
-  q3: 0.58,
-  q4: 0.83,
-  done: 1,
+  q1: 1,
+  q2: 2,
+  q3: 3,
+  q4: 4,
+  done: 4,
+};
+
+const STEP_LABEL: Partial<Record<QuestionStep, string>> = {
+  q1: '1 of 4',
+  q2: '2 of 4',
+  q3: '3 of 4',
+  q4: '4 of 4',
 };
 
 let msgCounter = 0;
 function mkId() { return `msg_${++msgCounter}`; }
 
-// ─── Animated Message Bubble ───────────────────────────────────────────────
-function AnimatedMessage({
-  msg,
-  showAvatar,
-  isNewTurn,
-}: {
-  msg: Message;
-  showAvatar: boolean;
-  isNewTurn: boolean;
+// ─── Segmented Progress Bar ─────────────────────────────────────────────────
+function SegmentedProgressBar({ step, onSkip, showSkip }: {
+  step: QuestionStep;
+  onSkip: () => void;
+  showSkip: boolean;
 }) {
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(msg.role === 'coach' ? -8 : 8)).current;
+  const filledCount = STEP_PROGRESS[step];
+  const segAnims = useRef([
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+  ]).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: msg.role === 'coach' ? 250 : 200,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: msg.role === 'coach' ? 250 : 200,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
-  if (msg.role === 'user') {
-    return (
-      <Animated.View
-        style={[
-          styles.userRow,
-          { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
-        ]}
-      >
-        <View style={[styles.bubble, styles.userBubble]}>
-          <Text style={[styles.bubbleText, styles.userBubbleText]}>{msg.text}</Text>
-        </View>
-      </Animated.View>
-    );
-  }
-
-  return (
-    <Animated.View
-      style={[
-        styles.coachRow,
-        isNewTurn && styles.coachRowNewTurn,
-        { opacity: fadeAnim, transform: [{ translateX: slideAnim }] },
-      ]}
-    >
-      {showAvatar ? (
-        <View style={styles.avatarRing}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>L</Text>
-          </View>
-        </View>
-      ) : (
-        <View style={styles.avatarSpacer} />
-      )}
-      <View style={[styles.bubble, styles.coachBubble]}>
-        <Text style={styles.bubbleText}>{msg.text}</Text>
-      </View>
-    </Animated.View>
-  );
-}
-
-// ─── Progress Bar ──────────────────────────────────────────────────────────
-function ProgressBar({ step }: { step: QuestionStep }) {
-  const progress = useRef(new Animated.Value(STEP_TO_PROGRESS[step])).current;
-  const stepLabel = step === 'intro' || step === 'done' ? null
-    : ({ q1: '1 of 4', q2: '2 of 4', q3: '3 of 4', q4: '4 of 4' } as Record<string, string>)[step];
-
-  useEffect(() => {
-    Animated.timing(progress, {
-      toValue: STEP_TO_PROGRESS[step],
-      duration: 350,
-      useNativeDriver: false,
-    }).start();
-  }, [step]);
-
-  return (
-    <View style={styles.progressBarContainer}>
-      <View style={styles.progressBarTrack}>
-        <Animated.View
-          style={[
-            styles.progressBarFill,
-            {
-              width: progress.interpolate({
-                inputRange: [0, 1],
-                outputRange: ['0%', '100%'],
-              }),
-            },
-          ]}
-          accessibilityLabel={stepLabel ? `Step ${stepLabel}` : 'Onboarding progress'}
-          accessibilityRole="progressbar"
-        />
-      </View>
-      {stepLabel && <Text style={styles.progressLabel}>{stepLabel}</Text>}
-    </View>
-  );
-}
-
-// ─── Pills Panel (quick-reply buttons) ─────────────────────────────────────
-function PillsPanel({
-  options,
-  onSelect,
-}: {
-  options: { label: string; value: string }[];
-  onSelect: (value: string) => void;
-}) {
-  const [selectedValue, setSelectedValue] = useState<string | null>(null);
-  const panelAnim = useRef(new Animated.Value(0)).current;
-  const panelSlide = useRef(new Animated.Value(8)).current;
-
-  const pillFades = useRef(options.map(() => new Animated.Value(1))).current;
-  const pillScales = useRef(options.map(() => new Animated.Value(1))).current;
-  const pillBgAnims = useRef(options.map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(panelAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
-        Animated.timing(panelSlide, { toValue: 0, duration: 200, useNativeDriver: true }),
-      ]).start();
-    }, 400);
-  }, []);
-
-  const handleSelect = (value: string, index: number) => {
-    if (selectedValue) return;
-    setSelectedValue(value);
-
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    for (let i = 0; i < 4; i++) {
+      Animated.timing(segAnims[i], {
+        toValue: i < filledCount ? 1 : 0,
+        duration: 300,
+        useNativeDriver: false,
+      }).start();
     }
+  }, [filledCount]);
 
-    Animated.sequence([
-      Animated.timing(pillScales[index], { toValue: 0.96, duration: 60, useNativeDriver: true }),
-      Animated.timing(pillScales[index], { toValue: 1.0, duration: 60, useNativeDriver: true }),
-    ]).start();
-
-    Animated.timing(pillBgAnims[index], { toValue: 1, duration: 120, useNativeDriver: false }).start();
-
-    options.forEach((_, i) => {
-      if (i !== index) {
-        Animated.timing(pillFades[i], { toValue: 0, duration: 150, useNativeDriver: true }).start();
-      }
-    });
-
-    setTimeout(() => {
-      onSelect(value);
-    }, 300);
-  };
+  const label = STEP_LABEL[step];
 
   return (
-    <Animated.View
-      style={[
-        styles.optionsPanel,
-        { opacity: panelAnim, transform: [{ translateY: panelSlide }] },
-      ]}
-    >
-      {options.map((opt, i) => {
-        const bgColor = pillBgAnims[i].interpolate({
-          inputRange: [0, 1],
-          outputRange: ['transparent', Colors.arenaGold],
-        });
-        const borderColor = pillBgAnims[i].interpolate({
-          inputRange: [0, 1],
-          outputRange: ['#3A3A3A', Colors.arenaGold],
-        });
-        const textColor = pillBgAnims[i].interpolate({
-          inputRange: [0, 1],
-          outputRange: ['#E0E0E0', '#0D0D0D'],
-        });
-
-        return (
+    <View style={styles.progressOuter}>
+      <View style={styles.progressBarRow}>
+        {[0, 1, 2, 3].map(i => (
           <Animated.View
-            key={opt.value}
-            style={{
-              opacity: pillFades[i],
-              transform: [{ scale: pillScales[i] }],
-            }}
-          >
-            <Pressable
-              onPress={() => handleSelect(opt.value, i)}
-              disabled={!!selectedValue}
-              accessibilityRole="button"
-              accessibilityLabel={opt.label}
-            >
-              <Animated.View
-                style={[
-                  styles.pillButton,
-                  { backgroundColor: bgColor, borderColor },
-                ]}
-              >
-                <Animated.Text style={[styles.pillLabel, { color: textColor }]}>
-                  {opt.label}
-                </Animated.Text>
-              </Animated.View>
-            </Pressable>
-          </Animated.View>
-        );
-      })}
-    </Animated.View>
-  );
-}
-
-// ─── Individual Equipment Chip ─────────────────────────────────────────────
-function EquipChip({
-  opt,
-  selected,
-  onToggle,
-  enterDelay,
-}: {
-  opt: { value: NewEquipmentType; label: string };
-  selected: boolean;
-  onToggle: (v: NewEquipmentType) => void;
-  enterDelay: number;
-}) {
-  const enterAnim = useRef(new Animated.Value(0)).current;
-  const enterSlide = useRef(new Animated.Value(10)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-  const checkScale = useRef(new Animated.Value(selected ? 1 : 0)).current;
-  const prevSelected = useRef(selected);
-
-  useEffect(() => {
-    setTimeout(() => {
-      Animated.parallel([
-        Animated.timing(enterAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
-        Animated.timing(enterSlide, { toValue: 0, duration: 200, useNativeDriver: true }),
-      ]).start();
-    }, enterDelay);
-  }, []);
-
-  useEffect(() => {
-    if (selected !== prevSelected.current) {
-      prevSelected.current = selected;
-      if (selected) {
-        Animated.sequence([
-          Animated.timing(scaleAnim, { toValue: 1.05, duration: 100, useNativeDriver: true }),
-          Animated.timing(scaleAnim, { toValue: 1.0, duration: 80, useNativeDriver: true }),
-        ]).start();
-        Animated.spring(checkScale, {
-          toValue: 1,
-          useNativeDriver: true,
-          tension: 220,
-          friction: 10,
-        }).start();
-      } else {
-        Animated.timing(checkScale, { toValue: 0, duration: 80, useNativeDriver: true }).start();
-      }
-    }
-  }, [selected]);
-
-  const handlePress = () => {
-    if (Platform.OS !== 'web') {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-    onToggle(opt.value);
-  };
-
-  return (
-    <Animated.View
-      style={{
-        opacity: enterAnim,
-        transform: [{ translateY: enterSlide }, { scale: scaleAnim }],
-      }}
-    >
-      <Pressable
-        onPress={handlePress}
-        accessibilityRole="button"
-        accessibilityLabel={opt.label}
-        accessibilityState={{ selected }}
-        style={[styles.equipCard, selected && styles.equipCardSelected]}
-      >
-        <Animated.View
-          style={[
-            styles.equipCheck,
-            { transform: [{ scale: checkScale }], opacity: checkScale },
-          ]}
-        >
-          <Text style={styles.equipCheckMark}>✓</Text>
-        </Animated.View>
-        <Text style={[styles.equipLabel, selected && styles.equipLabelSelected]}>
-          {opt.label}
-        </Text>
-      </Pressable>
-    </Animated.View>
-  );
-}
-
-// ─── Inline Equipment Panel ────────────────────────────────────────────────
-function InlineEquipmentPanel({
-  equipment,
-  onToggle,
-  onConfirm,
-}: {
-  equipment: NewEquipmentType[];
-  onToggle: (v: NewEquipmentType) => void;
-  onConfirm: () => void;
-}) {
-  const panelEnterAnim = useRef(new Animated.Value(0)).current;
-  const panelEnterSlide = useRef(new Animated.Value(14)).current;
-  const confirmScale = useRef(new Animated.Value(1)).current;
-  const confirmFade = useRef(new Animated.Value(0)).current;
-  const confirmSlide = useRef(new Animated.Value(10)).current;
-  const hasSelection = equipment.length > 0;
-  const prevHasSelection = useRef(false);
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(panelEnterAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
-      Animated.timing(panelEnterSlide, { toValue: 0, duration: 280, useNativeDriver: true }),
-    ]).start();
-  }, []);
-
-  useEffect(() => {
-    if (hasSelection && !prevHasSelection.current) {
-      Animated.parallel([
-        Animated.timing(confirmFade, { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.timing(confirmSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
-      ]).start();
-    } else if (!hasSelection && prevHasSelection.current) {
-      Animated.parallel([
-        Animated.timing(confirmFade, { toValue: 0, duration: 150, useNativeDriver: true }),
-        Animated.timing(confirmSlide, { toValue: 10, duration: 150, useNativeDriver: true }),
-      ]).start();
-    }
-    prevHasSelection.current = hasSelection;
-  }, [hasSelection]);
-
-  const handleConfirmPressIn = () =>
-    Animated.timing(confirmScale, { toValue: 0.97, duration: 80, useNativeDriver: true }).start();
-  const handleConfirmPressOut = () =>
-    Animated.timing(confirmScale, { toValue: 1, duration: 120, useNativeDriver: true }).start();
-
-  return (
-    <Animated.View
-      style={[
-        styles.inlineEquipPanel,
-        { opacity: panelEnterAnim, transform: [{ translateY: panelEnterSlide }] },
-      ]}
-    >
-      <Text style={styles.equipHintLabel}>Pick all that apply</Text>
-      <View style={styles.equipGrid}>
-        {EQUIPMENT_OPTIONS.map((opt, i) => (
-          <EquipChip
-            key={opt.value}
-            opt={opt}
-            selected={equipment.includes(opt.value)}
-            onToggle={onToggle}
-            enterDelay={i * 80}
+            key={i}
+            style={[
+              styles.progressSegment,
+              {
+                backgroundColor: segAnims[i].interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [PROGRESS_INACTIVE, GOLD],
+                }),
+              },
+            ]}
           />
         ))}
       </View>
-
-      <Animated.View
-        style={{
-          opacity: confirmFade,
-          transform: [{ translateY: confirmSlide }, { scale: confirmScale }],
-          marginTop: 12,
-          pointerEvents: hasSelection ? 'auto' : 'none',
-        }}
-      >
-        <Pressable
-          onPress={hasSelection ? onConfirm : undefined}
-          onPressIn={hasSelection ? handleConfirmPressIn : undefined}
-          onPressOut={hasSelection ? handleConfirmPressOut : undefined}
-          disabled={!hasSelection}
-          accessibilityRole="button"
-          accessibilityLabel="Confirm equipment selection"
-          style={[styles.continueBtn, styles.continueBtnActive]}
-        >
-          <Text style={[styles.continueBtnText, styles.continueBtnTextActive]}>
-            CONFIRM →
-          </Text>
-        </Pressable>
-      </Animated.View>
-    </Animated.View>
-  );
-}
-
-// ─── Typing Indicator ──────────────────────────────────────────────────────
-function TypingDot({ delay }: { delay: number }) {
-  const anim = useRef(new Animated.Value(0.3)).current;
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.delay(delay),
-        Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: false }),
-        Animated.timing(anim, { toValue: 0.3, duration: 300, useNativeDriver: false }),
-        Animated.delay(Math.max(0, 300 - delay)),
-      ])
-    ).start();
-  }, []);
-  return <Animated.View style={[styles.typingDot, { opacity: anim }]} />;
-}
-
-// ─── Ember Particles ───────────────────────────────────────────────────────
-function EmberParticle({ x, startY, size }: { x: number; startY: number; size: number }) {
-  const y = useRef(new Animated.Value(0)).current;
-  const opacity = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = () => {
-      y.setValue(0);
-      opacity.setValue(0);
-      Animated.sequence([
-        Animated.timing(opacity, { toValue: 0.7, duration: 400, useNativeDriver: true }),
-        Animated.parallel([
-          Animated.timing(y, { toValue: -120, duration: 2800, useNativeDriver: true }),
-          Animated.timing(opacity, { toValue: 0, duration: 2800, useNativeDriver: true }),
-        ]),
-      ]).start(() => setTimeout(loop, Math.random() * 1200));
-    };
-    setTimeout(loop, Math.random() * 2000);
-  }, []);
-  return (
-    <Animated.View
-      style={{
-        position: 'absolute',
-        left: x,
-        bottom: startY,
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: Colors.arenaGold,
-        opacity,
-        transform: [{ translateY: y }],
-      }}
-    />
-  );
-}
-
-const EMBER_POSITIONS = [
-  { x: 60, startY: 40, size: 3 },
-  { x: 140, startY: 20, size: 2 },
-  { x: 220, startY: 50, size: 2.5 },
-  { x: 310, startY: 30, size: 2 },
-  { x: 380, startY: 45, size: 3.5 },
-];
-
-function EmberParticles() {
-  return (
-    <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
-      {EMBER_POSITIONS.map((p, i) => (
-        <EmberParticle key={i} {...p} />
-      ))}
-    </View>
-  );
-}
-
-// ─── Main Screen ───────────────────────────────────────────────────────────
-export default function OnboardingScreen() {
-  const insets = useSafeAreaInsets();
-  const { saveProfile } = useUser();
-
-  const [chatPhase, setChatPhase] = useState<ChatPhase>('chat');
-  const [questionStep, setQuestionStep] = useState<QuestionStep>('intro');
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isTyping, setIsTyping] = useState(false);
-  const [activeOptions, setActiveOptions] = useState<QuestionStep | null>(null);
-
-  const [consistency, setConsistency] = useState<ConsistencyType | null>(null);
-  const [newGoal, setNewGoal] = useState<NewGoalType | null>(null);
-  const [equipment, setEquipment] = useState<NewEquipmentType[]>([]);
-  const [trainingDays, setTrainingDays] = useState<TrainingDaysType | null>(null);
-
-  const [tier, setTier] = useState<TierType>('WARRIOR');
-  const [planSummary, setPlanSummary] = useState('');
-  const [planFocus, setPlanFocus] = useState('');
-  const [coachSignOff, setCoachSignOff] = useState('');
-
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  const scrollRef = useRef<ScrollView>(null);
-  const screenFade = useRef(new Animated.Value(0)).current;
-
-  const forgeAnims = useRef(FORGE_ICONS.map(() => new Animated.Value(0))).current;
-  const forgeFade = useRef(new Animated.Value(0)).current;
-  const revealFade = useRef(new Animated.Value(0)).current;
-  const revealScale = useRef(new Animated.Value(0.92)).current;
-  const ringGlow = useRef(new Animated.Value(0)).current;
-
-  const topPad = Platform.OS === 'web' ? 60 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
-
-  const addCoachMessage = useCallback((text: string, delay = 0) => {
-    return new Promise<void>(resolve => {
-      setTimeout(() => {
-        setIsTyping(true);
-        setTimeout(() => {
-          setIsTyping(false);
-          setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-          setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
-          resolve();
-        }, 900);
-      }, delay);
-    });
-  }, []);
-
-  const addUserMessage = useCallback((text: string) => {
-    setMessages(prev => [...prev, { id: mkId(), role: 'user', text }]);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
-  }, []);
-
-  useEffect(() => {
-    Animated.timing(screenFade, { toValue: 1, duration: 400, useNativeDriver: true }).start();
-    runIntro();
-  }, []);
-
-  async function runIntro() {
-    await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.", 400);
-    await addCoachMessage("To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds.", 300);
-    await addCoachMessage("Let's start.", 200);
-    setQuestionStep('q1');
-    setActiveOptions('q1');
-    await addCoachMessage("Where are you at right now with training consistency?", 300);
-  }
-
-  async function handleConsistencySelect(value: ConsistencyType) {
-    setActiveOptions(null);
-    setConsistency(value);
-    const label = CONSISTENCY_OPTIONS.find(o => o.value === value)!.label;
-    addUserMessage(label);
-    await addCoachMessage(CONSISTENCY_RESPONSES[value], 400);
-    setQuestionStep('q2');
-    setActiveOptions('q2');
-    await addCoachMessage("What's driving you right now — what do you want from this?", 200);
-  }
-
-  async function handleGoalSelect(value: NewGoalType) {
-    setActiveOptions(null);
-    setNewGoal(value);
-    const label = GOAL_OPTIONS.find(o => o.value === value)!.label;
-    addUserMessage(label);
-    await addCoachMessage(GOAL_RESPONSES[value], 400);
-    setQuestionStep('q3');
-    setActiveOptions('q3');
-    await addCoachMessage("What gear have you got to work with?", 200);
-  }
-
-  function toggleEquipment(value: NewEquipmentType) {
-    setEquipment(prev => {
-      if (value === 'bodyweight') {
-        return ['bodyweight'];
-      }
-      const withoutBW = prev.filter(e => e !== 'bodyweight');
-      if (withoutBW.includes(value)) {
-        const next = withoutBW.filter(e => e !== value);
-        return next.length === 0 ? ['bodyweight'] : next;
-      }
-      return [...withoutBW, value];
-    });
-  }
-
-  async function handleEquipmentConfirm() {
-    const eq = equipment.length === 0 ? (['bodyweight'] as NewEquipmentType[]) : equipment;
-    setEquipment(eq);
-    setActiveOptions(null);
-    const label = eq.length === 1 && eq[0] === 'bodyweight'
-      ? 'Bodyweight only'
-      : eq.map(e => EQUIPMENT_OPTIONS.find(o => o.value === e)!.label).join(', ');
-    addUserMessage(label);
-    await addCoachMessage(getEquipmentResponse(eq), 400);
-    setQuestionStep('q4');
-    setActiveOptions('q4');
-    await addCoachMessage("Last one. How many days a week can you realistically commit?", 200);
-  }
-
-  async function handleDaysSelect(value: TrainingDaysType) {
-    setActiveOptions(null);
-    setTrainingDays(value);
-    const label = DAYS_OPTIONS.find(o => o.value === value)!.label;
-    addUserMessage(label);
-    await addCoachMessage("Locked in. Give me a second — I'm building your plan.", 400);
-    setQuestionStep('done');
-    setTimeout(() => startForge(value), 600);
-  }
-
-  function applySkipDefaults() {
-    const defaultConsistency: ConsistencyType = 'some_weeks';
-    const defaultGoal: NewGoalType = 'improve_fitness';
-    const defaultEquipment: NewEquipmentType[] = ['bodyweight'];
-    const defaultDays: TrainingDaysType = '3';
-    setConsistency(defaultConsistency);
-    setNewGoal(defaultGoal);
-    setEquipment(defaultEquipment);
-    setTrainingDays(defaultDays);
-    setActiveOptions(null);
-    setMessages([]);
-    setIsTyping(false);
-    setQuestionStep('done');
-    startForge(defaultDays, defaultConsistency, defaultGoal, defaultEquipment);
-  }
-
-  function startForge(
-    days?: TrainingDaysType,
-    cons?: ConsistencyType,
-    goal?: NewGoalType,
-    eq?: NewEquipmentType[]
-  ) {
-    const resolvedDays = days ?? trainingDays ?? '3';
-    const resolvedCons = cons ?? consistency ?? 'some_weeks';
-    const resolvedGoal = goal ?? newGoal ?? 'improve_fitness';
-    const resolvedEq = eq ?? equipment;
-    const finalEq = resolvedEq.length === 0 ? (['bodyweight'] as NewEquipmentType[]) : resolvedEq;
-
-    const computedTier = assignTier(resolvedCons, resolvedDays, resolvedGoal, finalEq);
-    const { summary, focus } = buildPlanSummary(resolvedDays, finalEq, resolvedGoal);
-    const signOff = COACH_SIGN_OFFS[computedTier];
-
-    setTier(computedTier);
-    setPlanSummary(summary);
-    setPlanFocus(focus);
-    setCoachSignOff(signOff);
-
-    setChatPhase('forge');
-    Animated.timing(forgeFade, { toValue: 1, duration: 400, useNativeDriver: true }).start(() => {
-      FORGE_ICONS.forEach((_, i) => {
-        setTimeout(() => {
-          Animated.timing(forgeAnims[i], { toValue: 1, duration: 400, useNativeDriver: true }).start();
-        }, i * 600);
-      });
-      setTimeout(() => {
-        setChatPhase('reveal');
-        Animated.parallel([
-          Animated.timing(revealFade, { toValue: 1, duration: 500, useNativeDriver: true }),
-          Animated.spring(revealScale, { toValue: 1, friction: 7, tension: 60, useNativeDriver: true }),
-        ]).start();
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(ringGlow, { toValue: 1, duration: 1800, useNativeDriver: true }),
-            Animated.timing(ringGlow, { toValue: 0.4, duration: 1800, useNativeDriver: true }),
-          ])
-        ).start();
-
-        const finalLevel = mapConsistencyToLevel(resolvedCons);
-        const finalGoalMapped = mapNewGoalToGoal(resolvedGoal);
-        const finalEquipMapped = mapNewEquipmentToEquipment(finalEq);
-
-        saveProfile({
-          level: finalLevel,
-          goal: finalGoalMapped,
-          equipment: finalEquipMapped,
-          onboardingComplete: true,
-          consistency: resolvedCons,
-          newGoal: resolvedGoal,
-          newEquipment: finalEq,
-          trainingDays: resolvedDays,
-          tier: computedTier,
-          planSummary: summary,
-          planFocus: focus,
-          coachSignOff: signOff,
-        });
-      }, FORGE_ICONS.length * 600 + 800);
-    });
-  }
-
-  const handleBeginTraining = () => {
-    router.replace('/home');
-  };
-
-  if (chatPhase === 'forge') {
-    return (
-      <Animated.View style={[styles.forgeContainer, { opacity: forgeFade }]}>
-        <Text style={styles.forgeHeader}>FORGING YOUR PLAN</Text>
-        <View style={styles.forgeIcons}>
-          {FORGE_ICONS.map((item, i) => (
-            <Animated.View
-              key={item.label}
-              style={[
-                styles.forgeIconWrap,
-                {
-                  opacity: forgeAnims[i],
-                  transform: [{ scale: forgeAnims[i].interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }],
-                },
-              ]}
-            >
-              <View style={styles.forgeIconCircle}>
-                <Text style={styles.forgeIconEmoji}>{item.icon}</Text>
-              </View>
-              <Text style={styles.forgeIconLabel}>{item.label}</Text>
-            </Animated.View>
-          ))}
-        </View>
-        <EmberParticles />
-      </Animated.View>
-    );
-  }
-
-  if (chatPhase === 'reveal') {
-    const tierData = TIER_DATA[tier];
-    return (
-      <Animated.View
-        style={[
-          styles.revealContainer,
-          { paddingTop: topPad, paddingBottom: botPad + 16, opacity: revealFade, transform: [{ scale: revealScale }] },
-        ]}
-      >
-        <View style={styles.revealInner}>
-          <Animated.View
-            style={[
-              styles.revealRing,
-              { borderColor: tierData.colour, shadowColor: tierData.colour, opacity: ringGlow },
-            ]}
-          />
-          <Text style={[styles.revealReadyLabel, { color: tierData.colour }]}>YOUR PLAN IS READY</Text>
-          <Text style={[styles.revealTierName, { color: tierData.colour }]}>{tierData.name}</Text>
-          <Text style={styles.revealSummary}>{planSummary}</Text>
-          <Text style={styles.revealFocus}>{planFocus}</Text>
-          <View style={styles.revealDivider} />
-          <View style={styles.revealCoachRow}>
-            <View style={styles.revealAvatar}><Text style={styles.revealAvatarText}>L</Text></View>
-            <View style={styles.revealBubble}>
-              <Text style={styles.revealCoachText}>"{coachSignOff}"</Text>
-            </View>
-          </View>
+      <View style={styles.progressMeta}>
+        {label ? (
+          <Text style={styles.stepLabel}>{label}</Text>
+        ) : (
+          <View />
+        )}
+        {showSkip && (
           <Pressable
-            onPress={handleBeginTraining}
-            style={({ pressed }) => [styles.beginBtn, { opacity: pressed ? 0.85 : 1 }]}
-          >
-            <Text style={styles.beginBtnText}>BEGIN TRAINING →</Text>
-          </Pressable>
-        </View>
-      </Animated.View>
-    );
-  }
-
-  // Build message list with avatar grouping and turn tracking
-  const messagesWithAvatar = messages.map((msg, i) => {
-    const showAvatar =
-      msg.role === 'coach' &&
-      (i === 0 || messages[i - 1].role !== 'coach');
-    const isNewTurn =
-      msg.role === 'coach' &&
-      i > 0 &&
-      messages[i - 1].role === 'user';
-    return { msg, showAvatar, isNewTurn };
-  });
-
-  return (
-    <Animated.View style={[styles.container, { paddingTop: topPad, opacity: screenFade }]}>
-      {/* Progress bar */}
-      <ProgressBar step={questionStep} />
-
-      {/* Header row */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft} />
-        {questionStep !== 'done' && (
-          <Pressable
-            onPress={applySkipDefaults}
-            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            onPress={onSkip}
+            hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
             accessibilityRole="button"
             accessibilityLabel="Skip onboarding"
           >
@@ -875,72 +169,474 @@ export default function OnboardingScreen() {
           </Pressable>
         )}
       </View>
+    </View>
+  );
+}
 
-      <View style={{ flex: 1 }}>
+// ─── Typing Dots ─────────────────────────────────────────────────────────────
+function TypingDot({ delay }: { delay: number }) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(scale, { toValue: 1.3, duration: 150, useNativeDriver: true }),
+        Animated.timing(scale, { toValue: 1.0, duration: 150, useNativeDriver: true }),
+        Animated.delay(Math.max(0, 450 - delay)),
+      ])
+    ).start();
+  }, []);
+
+  return (
+    <Animated.View style={[styles.typingDot, { transform: [{ scale }] }]} />
+  );
+}
+
+// ─── Coach Message Bubble ────────────────────────────────────────────────────
+function CoachMessage({ text, showAvatar }: { text: string; showAvatar: boolean }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  const slideX = useRef(new Animated.Value(-10)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(slideX, { toValue: 0, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  return (
+    <Animated.View
+      style={[styles.coachRow, { opacity: fade, transform: [{ translateX: slideX }] }]}
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={`Coach L says: ${text}`}
+    >
+      {showAvatar ? (
+        <View style={styles.avatarContainer}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>L</Text>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.avatarSpacer} />
+      )}
+      <View style={styles.coachBubble}>
+        <Text style={styles.coachBubbleText}>{text}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+// ─── User Message Bubble ─────────────────────────────────────────────────────
+function UserMessage({ text }: { text: string }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  const slideX = useRef(new Animated.Value(10)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 300, useNativeDriver: true }),
+      Animated.timing(slideX, { toValue: 0, duration: 300, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
+  return (
+    <Animated.View
+      style={[styles.userRow, { opacity: fade, transform: [{ translateX: slideX }] }]}
+    >
+      <View style={styles.userBubble}>
+        <Text style={styles.userBubbleText}>{text}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+// ─── Typing Indicator ────────────────────────────────────────────────────────
+function TypingIndicator() {
+  const fade = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: true }).start();
+  }, []);
+
+  return (
+    <Animated.View style={[styles.coachRow, { opacity: fade }]}>
+      <View style={styles.avatarContainer}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>L</Text>
+        </View>
+      </View>
+      <View style={styles.coachBubble}>
+        <View style={styles.typingRow}>
+          <TypingDot delay={0} />
+          <TypingDot delay={100} />
+          <TypingDot delay={200} />
+        </View>
+      </View>
+    </Animated.View>
+  );
+}
+
+// ─── Response Button ──────────────────────────────────────────────────────────
+function ResponseButton({
+  label,
+  onPress,
+  animDelay,
+  disabled,
+}: {
+  label: string;
+  onPress: () => void;
+  animDelay: number;
+  disabled: boolean;
+}) {
+  const enterFade = useRef(new Animated.Value(0)).current;
+  const enterSlide = useRef(new Animated.Value(14)).current;
+  const scale = useRef(new Animated.Value(1)).current;
+  const bgAnim = useRef(new Animated.Value(0)).current;
+  const [pressed, setPressed] = useState(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(enterFade, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.timing(enterSlide, { toValue: 0, duration: 250, useNativeDriver: true }),
+      ]).start();
+    }, animDelay);
+  }, []);
+
+  const handlePress = () => {
+    if (disabled || pressed) return;
+    setPressed(true);
+
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 0.95, duration: 100, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.0, duration: 100, useNativeDriver: true }),
+    ]).start();
+
+    Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+
+    setTimeout(() => {
+      onPress();
+    }, 300);
+  };
+
+  const bgColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['transparent', GOLD],
+  });
+  const textColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [TEXT_PRIMARY, '#0D0D0D'],
+  });
+
+  return (
+    <Animated.View
+      style={{
+        opacity: enterFade,
+        transform: [{ translateX: enterSlide }, { scale }],
+      }}
+    >
+      <Pressable
+        onPress={handlePress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={{ minHeight: 44 }}
+      >
+        <Animated.View style={[styles.responseButton, { backgroundColor: bgColor }]}>
+          <Animated.Text style={[styles.responseButtonText, { color: textColor }]}>
+            {label}
+          </Animated.Text>
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// ─── Response Options Panel ───────────────────────────────────────────────────
+function ResponsePanel({
+  options,
+  onSelect,
+  disabled,
+}: {
+  options: { value: string; label: string }[];
+  onSelect: (value: string, label: string) => void;
+  disabled: boolean;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const otherFades = useRef(options.map(() => new Animated.Value(1))).current;
+
+  const handleSelect = (value: string, label: string, index: number) => {
+    if (selected || disabled) return;
+    setSelected(value);
+
+    options.forEach((_, i) => {
+      if (i !== index) {
+        Animated.timing(otherFades[i], {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start();
+      }
+    });
+
+    onSelect(value, label);
+  };
+
+  return (
+    <View style={styles.responsePanel}>
+      {options.map((opt, i) => (
+        <Animated.View key={opt.value} style={{ opacity: otherFades[i] }}>
+          <ResponseButton
+            label={opt.label}
+            onPress={() => handleSelect(opt.value, opt.label, i)}
+            animDelay={i * 100}
+            disabled={!!selected || disabled}
+          />
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
+// ─── Main Screen ──────────────────────────────────────────────────────────────
+export default function OnboardingScreen() {
+  const insets = useSafeAreaInsets();
+  const { saveProfile } = useUser();
+
+  const [questionStep, setQuestionStep] = useState<QuestionStep>('intro');
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [activeOptions, setActiveOptions] = useState<QuestionStep | null>(null);
+  const [optionsDisabled, setOptionsDisabled] = useState(false);
+
+  const [consistency, setConsistency] = useState<TrainingConsistencyType | null>(null);
+  const [duration, setDuration] = useState<SessionDurationType | null>(null);
+  const [equipment, setEquipment] = useState<EquipmentLevelType | null>(null);
+  const [goal, setGoal] = useState<PrimaryGoalType | null>(null);
+
+  const scrollRef = useRef<ScrollView>(null);
+  const screenFade = useRef(new Animated.Value(0)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  const topPad = Platform.OS === 'web' ? 20 : insets.top;
+  const botPad = Platform.OS === 'web' ? 24 : insets.bottom;
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+    Animated.timing(screenFade, {
+      toValue: 1,
+      duration: reduceMotion ? 0 : 400,
+      useNativeDriver: true,
+    }).start();
+    runIntro();
+  }, []);
+
+  const addCoachMessage = useCallback((text: string, typingDuration = 900): Promise<void> => {
+    return new Promise(resolve => {
+      if (reduceMotion) {
+        setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
+        setTimeout(() => {
+          scrollRef.current?.scrollToEnd({ animated: false });
+          resolve();
+        }, 50);
+        return;
+      }
+
+      setIsTyping(true);
+      setTimeout(() => {
+        setIsTyping(false);
+        setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
+        setTimeout(() => {
+          scrollRef.current?.scrollToEnd({ animated: true });
+          resolve();
+        }, 80);
+      }, typingDuration);
+    });
+  }, [reduceMotion]);
+
+  const addUserMessage = useCallback((text: string) => {
+    setMessages(prev => [...prev, { id: mkId(), role: 'user', text }]);
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+  }, []);
+
+  async function runIntro() {
+    await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.");
+    await addCoachMessage("To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds.");
+    await addCoachMessage("Where are you at right now with training consistency?", 500);
+    setQuestionStep('q1');
+    setActiveOptions('q1');
+  }
+
+  async function handleConsistencySelect(value: string, label: string) {
+    setOptionsDisabled(true);
+    setConsistency(value as TrainingConsistencyType);
+    addUserMessage(label);
+
+    setTimeout(async () => {
+      setActiveOptions(null);
+      await addCoachMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
+      await addCoachMessage("How much time can you realistically give me per session?", 400);
+      setQuestionStep('q2');
+      setActiveOptions('q2');
+      setOptionsDisabled(false);
+    }, 300);
+  }
+
+  async function handleDurationSelect(value: string, label: string) {
+    setOptionsDisabled(true);
+    setDuration(value as SessionDurationType);
+    addUserMessage(label);
+
+    setTimeout(async () => {
+      setActiveOptions(null);
+      await addCoachMessage(DURATION_REPLIES[value as SessionDurationType], 700);
+      await addCoachMessage("What equipment do you have access to?", 400);
+      setQuestionStep('q3');
+      setActiveOptions('q3');
+      setOptionsDisabled(false);
+    }, 300);
+  }
+
+  async function handleEquipmentSelect(value: string, label: string) {
+    setOptionsDisabled(true);
+    setEquipment(value as EquipmentLevelType);
+    addUserMessage(label);
+
+    setTimeout(async () => {
+      setActiveOptions(null);
+      await addCoachMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
+      await addCoachMessage("Last one — what's your main focus right now?", 400);
+      setQuestionStep('q4');
+      setActiveOptions('q4');
+      setOptionsDisabled(false);
+    }, 300);
+  }
+
+  async function handleGoalSelect(value: string, label: string) {
+    setOptionsDisabled(true);
+    setGoal(value as PrimaryGoalType);
+    addUserMessage(label);
+
+    const resolvedConsistency = consistency ?? 'some_weeks';
+    const resolvedDuration = duration ?? '20-30';
+    const resolvedEquipment = equipment ?? 'bodyweight';
+    const resolvedGoal = value as PrimaryGoalType;
+
+    setTimeout(async () => {
+      setActiveOptions(null);
+      await addCoachMessage(GOAL_REPLIES[resolvedGoal], 700);
+      setQuestionStep('done');
+
+      await addCoachMessage("We're locked in. Your arena is ready.", 600);
+
+      const level = mapTrainingConsistencyToLevel(resolvedConsistency);
+      const mappedGoal = mapPrimaryGoalToGoal(resolvedGoal);
+      const mappedEquipment = mapEquipmentLevelToEquipment(resolvedEquipment);
+
+      await saveProfile({
+        level,
+        goal: mappedGoal,
+        equipment: mappedEquipment,
+        onboardingComplete: true,
+        trainingConsistency: resolvedConsistency,
+        sessionDuration: resolvedDuration,
+        equipmentLevel: resolvedEquipment,
+        primaryGoal: resolvedGoal,
+        onboardingCompletedAt: Date.now(),
+        onboardingSkipped: false,
+      });
+
+      setTimeout(() => {
+        router.replace('/home');
+      }, 1500);
+    }, 300);
+  }
+
+  function handleSkip() {
+    const defaultConsistency: TrainingConsistencyType = 'some_weeks';
+    const defaultDuration: SessionDurationType = '20-30';
+    const defaultEquipment: EquipmentLevelType = 'bodyweight';
+    const defaultGoal: PrimaryGoalType = 'wellness';
+
+    setActiveOptions(null);
+    setOptionsDisabled(true);
+    setQuestionStep('done');
+
+    saveProfile({
+      level: 'intermediate',
+      goal: 'hybrid',
+      equipment: ['bodyweight'],
+      onboardingComplete: true,
+      trainingConsistency: defaultConsistency,
+      sessionDuration: defaultDuration,
+      equipmentLevel: defaultEquipment,
+      primaryGoal: defaultGoal,
+      onboardingCompletedAt: Date.now(),
+      onboardingSkipped: true,
+    }).then(() => {
+      router.replace('/home');
+    });
+  }
+
+  const messagesWithMeta = messages.map((msg, i) => {
+    const showAvatar =
+      msg.role === 'coach' &&
+      (i === 0 || messages[i - 1].role !== 'coach');
+    return { msg, showAvatar };
+  });
+
+  const currentOptions =
+    activeOptions === 'q1' ? CONSISTENCY_OPTIONS :
+    activeOptions === 'q2' ? DURATION_OPTIONS :
+    activeOptions === 'q3' ? EQUIPMENT_OPTIONS :
+    activeOptions === 'q4' ? GOAL_OPTIONS : null;
+
+  const handleSelect =
+    activeOptions === 'q1' ? handleConsistencySelect :
+    activeOptions === 'q2' ? handleDurationSelect :
+    activeOptions === 'q3' ? handleEquipmentSelect :
+    activeOptions === 'q4' ? handleGoalSelect : null;
+
+  return (
+    <Animated.View style={[styles.container, { paddingTop: topPad, opacity: screenFade }]}>
+      <SegmentedProgressBar
+        step={questionStep}
+        onSkip={handleSkip}
+        showSkip={questionStep !== 'done'}
+      />
+
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.scroll, { paddingBottom: botPad + 100 }]}
+        style={styles.scrollView}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 120 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        onScroll={(e) => setIsScrolled(e.nativeEvent.contentOffset.y > 24)}
-        scrollEventThrottle={16}
       >
-        {messagesWithAvatar.map(({ msg, showAvatar, isNewTurn }) => (
-          <AnimatedMessage key={msg.id} msg={msg} showAvatar={showAvatar} isNewTurn={isNewTurn} />
-        ))}
-
-        {isTyping && (
-          <View style={styles.coachRow}>
-            <View style={styles.avatarRing}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>L</Text>
-              </View>
-            </View>
-            <View style={[styles.bubble, styles.coachBubble]}>
-              <View style={styles.typingRow}>
-                {[0, 1, 2].map(i => <TypingDot key={i} delay={i * 200} />)}
-              </View>
-            </View>
-          </View>
+        {messagesWithMeta.map(({ msg, showAvatar }) =>
+          msg.role === 'coach' ? (
+            <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
+          ) : (
+            <UserMessage key={msg.id} text={msg.text} />
+          )
         )}
 
-        {activeOptions === 'q3' && !isTyping && (
-          <InlineEquipmentPanel
-            equipment={equipment}
-            onToggle={toggleEquipment}
-            onConfirm={handleEquipmentConfirm}
-          />
-        )}
+        {isTyping && <TypingIndicator />}
       </ScrollView>
 
-      {isScrolled && (
-        <LinearGradient
-          colors={['#0D0D0D', 'transparent']}
-          style={styles.scrollTopFade}
-        />
-      )}
-      </View>
-
-      {activeOptions === 'q1' && !isTyping && (
-        <PillsPanel
-          options={CONSISTENCY_OPTIONS}
-          onSelect={(v) => handleConsistencySelect(v as ConsistencyType)}
+      {currentOptions && handleSelect && !isTyping && (
+        <ResponsePanel
+          key={activeOptions}
+          options={currentOptions}
+          onSelect={handleSelect}
+          disabled={optionsDisabled}
         />
       )}
 
-      {activeOptions === 'q2' && !isTyping && (
-        <PillsPanel
-          options={GOAL_OPTIONS}
-          onSelect={(v) => handleGoalSelect(v as NewGoalType)}
-        />
-      )}
-
-      {activeOptions === 'q4' && !isTyping && (
-        <PillsPanel
-          options={DAYS_OPTIONS}
-          onSelect={(v) => handleDaysSelect(v as TrainingDaysType)}
-        />
-      )}
+      <View style={{ height: botPad }} />
     </Animated.View>
   );
 }
@@ -948,420 +644,153 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0D0D0D',
+    backgroundColor: BG,
   },
 
-  // ── Progress Bar ─────────────────────────────────────────────────────────
-  progressBarContainer: {
+  // ── Progress ──────────────────────────────────────────────────────────────
+  progressOuter: {
     paddingHorizontal: 20,
     paddingTop: 10,
-    paddingBottom: 6,
+    paddingBottom: 2,
+  },
+  progressBarRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    gap: 6,
+    marginBottom: 6,
   },
-  progressBarTrack: {
+  progressSegment: {
     flex: 1,
-    height: 3,
+    height: 4,
     borderRadius: 2,
-    backgroundColor: '#1A1A1A',
-    overflow: 'hidden',
   },
-  progressBarFill: {
-    height: '100%',
-    borderRadius: 2,
-    backgroundColor: Colors.arenaGold,
-  },
-  progressLabel: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 11,
-    letterSpacing: 1.5,
-    color: '#8A8A8A',
-    minWidth: 36,
-    textAlign: 'right',
-  },
-
-  // ── Header ────────────────────────────────────────────────────────────────
-  header: {
+  progressMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#2A2A2A',
+    minHeight: 28,
   },
-  headerLeft: {
-    flex: 1,
+  stepLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: TEXT_SECONDARY,
   },
   skipText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    color: '#5A5A5A',
+    fontSize: 12,
+    color: TEXT_SECONDARY,
+    letterSpacing: 0.5,
   },
 
   // ── Chat ──────────────────────────────────────────────────────────────────
-  scroll: {
-    padding: 20,
-    gap: 8,
+  scrollView: {
+    flex: 1,
   },
+  scrollContent: {
+    padding: 20,
+    gap: 16,
+  },
+
   coachRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 10,
+    maxWidth: '75%',
     alignSelf: 'flex-start',
-    maxWidth: '85%',
   },
-  coachRowNewTurn: {
-    marginTop: 24,
-  },
-  userRow: {
-    alignSelf: 'flex-end',
-    maxWidth: '85%',
-  },
-  avatarRing: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: Colors.arenaGold + '55',
+  avatarContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: GOLD,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    marginBottom: 2,
-    shadowColor: Colors.arenaGold,
+    shadowColor: GOLD,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  avatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: Colors.arenaGold,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: Colors.arenaGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 6,
   },
   avatarSpacer: {
-    width: 38,
+    width: 40,
     flexShrink: 0,
   },
   avatarText: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 15,
+    fontSize: 16,
     color: '#0D0D0D',
   },
-  bubble: {
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    flexShrink: 1,
-  },
+
   coachBubble: {
-    backgroundColor: 'transparent',
+    backgroundColor: COACH_BUBBLE_BG,
+    borderRadius: 16,
+    borderTopLeftRadius: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     flexShrink: 1,
   },
-  userBubble: {
-    backgroundColor: '#1F1F1F',
-    borderWidth: 1,
-    borderColor: Colors.arenaGold,
-    borderTopRightRadius: 4,
-  },
-  bubbleText: {
+  coachBubbleText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 16,
-    color: '#E8E8E8',
-    lineHeight: 27,
-    letterSpacing: 0.16,
-    flexWrap: 'wrap',
-  },
-  userBubbleText: {
-    color: '#F5F5F5',
-    fontFamily: 'Inter_500Medium',
-    fontWeight: '500',
+    color: TEXT_PRIMARY,
+    lineHeight: 24,
   },
 
-  // ── Typing ────────────────────────────────────────────────────────────────
+  userRow: {
+    alignSelf: 'flex-end',
+    maxWidth: '70%',
+  },
+  userBubble: {
+    backgroundColor: USER_BUBBLE_BG,
+    borderRadius: 16,
+    borderTopRightRadius: 4,
+    borderWidth: 1,
+    borderColor: GOLD,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  userBubbleText: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 16,
+    color: TEXT_PRIMARY,
+    lineHeight: 24,
+  },
+
+  // ── Typing ─────────────────────────────────────────────────────────────────
   typingRow: {
     flexDirection: 'row',
     gap: 5,
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 4,
+    paddingVertical: 4,
   },
   typingDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: Colors.arenaGold,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    backgroundColor: GOLD,
   },
 
-  // ── Options Panel ─────────────────────────────────────────────────────────
-  optionsPanel: {
+  // ── Response Options ──────────────────────────────────────────────────────
+  responsePanel: {
     paddingHorizontal: 20,
-    paddingBottom: 20,
-    paddingTop: 16,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    backgroundColor: '#0D0D0D',
+    paddingTop: 12,
+    gap: 12,
+    backgroundColor: BG,
   },
-  pillButton: {
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    minHeight: 44,
+  responseButton: {
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#3A3A3A',
-    backgroundColor: 'transparent',
+    borderColor: GOLD,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
   },
-  pillLabel: {
+  responseButtonText: {
     fontFamily: 'Inter_500Medium',
     fontSize: 15,
-    color: '#E0E0E0',
-  },
-
-  // ── Equipment Grid ────────────────────────────────────────────────────────
-  equipGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
-  },
-  equipCard: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#2A2A2A',
-    backgroundColor: '#1A1A1A',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-  },
-  equipCardSelected: {
-    borderColor: Colors.arenaGold,
-    backgroundColor: Colors.arenaGold + '18',
-  },
-  equipCheck: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: Colors.arenaGold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  equipCheckMark: {
-    fontSize: 10,
-    color: '#0D0D0D',
-    fontFamily: 'Oswald_700Bold',
-  },
-  equipLabel: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 13,
-    color: '#8A8A8A',
-  },
-  equipLabelSelected: {
-    color: '#F5F5F5',
-    fontFamily: 'Inter_600SemiBold',
-  },
-  inlineEquipPanel: {
-    marginTop: 16,
-    paddingLeft: 48,
-    paddingRight: 4,
-  },
-  equipHintLabel: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    color: '#6A6A6A',
-    marginBottom: 10,
-  },
-  continueBtn: {
-    borderRadius: 8,
-    paddingVertical: 11,
-    alignItems: 'center',
-    minHeight: 44,
-  },
-  continueBtnActive: {
-    backgroundColor: Colors.arenaGold,
-  },
-  continueBtnDisabled: {
-    backgroundColor: '#2A2A2A',
-  },
-  continueBtnText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 14,
-    letterSpacing: 3,
-    color: '#8A8A8A',
-  },
-  continueBtnTextActive: {
-    color: '#0D0D0D',
-  },
-  scrollTopFade: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 40,
-    zIndex: 10,
-    pointerEvents: 'none',
-  },
-
-  // ── Forge ─────────────────────────────────────────────────────────────────
-  forgeContainer: {
-    flex: 1,
-    backgroundColor: '#050505',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 48,
-  },
-  forgeHeader: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 22,
-    letterSpacing: 6,
-    color: Colors.arenaGold,
+    color: TEXT_PRIMARY,
     textAlign: 'center',
-  },
-  forgeIcons: {
-    flexDirection: 'row',
-    gap: 20,
-    alignItems: 'center',
-  },
-  forgeIconWrap: {
-    alignItems: 'center',
-    gap: 8,
-  },
-  forgeIconCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#1A1A1A',
-    borderWidth: 1,
-    borderColor: Colors.arenaGold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  forgeIconEmoji: {
-    fontSize: 22,
-  },
-  forgeIconLabel: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 10,
-    letterSpacing: 2,
-    color: Colors.arenaGold,
-  },
-
-  // ── Reveal ────────────────────────────────────────────────────────────────
-  revealContainer: {
-    flex: 1,
-    backgroundColor: '#050505',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-  },
-  revealInner: {
-    width: '100%',
-    alignItems: 'center',
-    gap: 16,
-  },
-  revealRing: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    borderWidth: 2,
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 24,
-    shadowOpacity: 0.8,
-    marginBottom: 8,
-  },
-  revealReadyLabel: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 11,
-    letterSpacing: 4,
-  },
-  revealTierName: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 38,
-    letterSpacing: 6,
-  },
-  revealSummary: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 14,
-    color: '#F5F5F5',
-    textAlign: 'center',
-    marginTop: 4,
-  },
-  revealFocus: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    color: '#8A8A8A',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  revealDivider: {
-    width: '100%',
-    height: 1,
-    backgroundColor: '#2A2A2A',
-    marginVertical: 4,
-  },
-  revealCoachRow: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'flex-start',
-    width: '100%',
-  },
-  revealAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.arenaGold,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    marginTop: 2,
-  },
-  revealAvatarText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 15,
-    color: '#0D0D0D',
-  },
-  revealBubble: {
-    flex: 1,
-    backgroundColor: '#1A1A1A',
-    borderRadius: 12,
-    borderTopLeftRadius: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  revealCoachText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-    color: '#F5F5F5',
-    lineHeight: 21,
-    fontStyle: 'italic',
-  },
-  beginBtn: {
-    marginTop: 8,
-    backgroundColor: Colors.arenaGold,
-    borderRadius: 8,
-    paddingVertical: 16,
-    paddingHorizontal: 40,
-    width: '100%',
-    alignItems: 'center',
-    minHeight: 44,
-  },
-  beginBtnText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
-    letterSpacing: 3,
-    color: '#0D0D0D',
   },
 });

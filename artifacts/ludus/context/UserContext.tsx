@@ -8,6 +8,11 @@ export type NewEquipmentType = 'dumbbells' | 'kettlebell' | 'barbell' | 'pullupb
 export type TrainingDaysType = '2' | '3' | '4plus';
 export type TierType = 'RECRUIT' | 'WARRIOR' | 'GLADIATOR' | 'CHAMPION';
 
+export type TrainingConsistencyType = 'starting' | 'some_weeks' | 'consistent';
+export type SessionDurationType = '10-15' | '20-30' | '30+';
+export type EquipmentLevelType = 'bodyweight' | 'basic' | 'full_gym';
+export type PrimaryGoalType = 'strength' | 'fat_loss' | 'endurance' | 'wellness';
+
 export interface UserProfile {
   level: LevelType;
   goal: GoalType;
@@ -21,6 +26,12 @@ export interface UserProfile {
   planSummary?: string;
   planFocus?: string;
   coachSignOff?: string;
+  trainingConsistency?: TrainingConsistencyType;
+  sessionDuration?: SessionDurationType;
+  equipmentLevel?: EquipmentLevelType;
+  primaryGoal?: PrimaryGoalType;
+  onboardingSkipped?: boolean;
+  onboardingCompletedAt?: number;
 }
 
 export interface WorkoutHistoryEntry {
@@ -122,10 +133,28 @@ export function mapConsistencyToLevel(c: ConsistencyType): LevelType {
   return 'intermediate';
 }
 
+export function mapTrainingConsistencyToLevel(c: TrainingConsistencyType): LevelType {
+  if (c === 'starting') return 'beginner';
+  if (c === 'consistent') return 'advanced';
+  return 'intermediate';
+}
+
 export function mapNewGoalToGoal(g: NewGoalType): GoalType {
   if (g === 'build_muscle' || g === 'get_leaner') return 'strength';
   if (g === 'improve_fitness') return 'hybrid';
   return 'cardio';
+}
+
+export function mapPrimaryGoalToGoal(g: PrimaryGoalType): GoalType {
+  if (g === 'strength') return 'strength';
+  if (g === 'fat_loss') return 'cardio';
+  return 'hybrid';
+}
+
+export function mapEquipmentLevelToEquipment(e: EquipmentLevelType): EquipmentType[] {
+  if (e === 'bodyweight') return ['bodyweight'];
+  if (e === 'basic') return ['bodyweight', 'dumbbells'];
+  return ['bodyweight', 'dumbbells', 'kettlebell', 'pullupbar'];
 }
 
 export function mapNewEquipmentToEquipment(eq: NewEquipmentType[]): EquipmentType[] {
@@ -182,7 +211,6 @@ export function buildPlanSummary(
   const hasKettlebell = equipment.includes('kettlebell');
   const hasBench = equipment.includes('bench');
   const hasPullupBar = equipment.includes('pullupbar');
-  const bodyweightOnly = equipment.length === 1 && equipment[0] === 'bodyweight';
 
   let equipLabel = 'Bodyweight';
   if (hasBarbell && hasBench) equipLabel = 'Barbell + Bench';
