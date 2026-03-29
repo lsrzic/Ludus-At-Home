@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import GoldButton from '@/components/GoldButton';
@@ -9,6 +10,8 @@ import ReadinessRing from '@/components/ReadinessRing';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
 import { LinearGradient } from 'expo-linear-gradient';
+
+const { width } = Dimensions.get('window');
 
 const PROTOCOLS: Record<string, { name: string; duration: string; insight: string }> = {
   cardio: { name: 'ENGINE / CARDIO', duration: '39 MIN', insight: 'Push your aerobic ceiling today.' },
@@ -43,7 +46,11 @@ export default function HomeScreen() {
       >
         <View style={styles.header}>
           <Pressable onPress={() => router.replace('/')} style={styles.logoBtn}>
-            <Text style={styles.logoText}>LM</Text>
+            <Image
+              source={require('@/assets/images/ludus-logo.png')}
+              style={styles.headerLogo}
+              contentFit="contain"
+            />
           </Pressable>
           <Pressable onPress={() => router.push('/progress')} style={styles.menuBtn}>
             <Feather name="bar-chart-2" size={22} color={Colors.arenaGold} />
@@ -117,11 +124,9 @@ const styles = StyleSheet.create({
   logoBtn: {
     padding: 4,
   },
-  logoText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 22,
-    color: Colors.arenaGold,
-    letterSpacing: 4,
+  headerLogo: {
+    width: width * 0.36,
+    height: width * 0.36 * 0.72,
   },
   menuBtn: {
     padding: 4,

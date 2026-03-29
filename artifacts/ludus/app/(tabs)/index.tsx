@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse } from 'react-native-svg';
 import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
@@ -21,65 +20,6 @@ const GOLD = '#D4A84B';
 const GOLD_LIGHT = '#E8C870';
 const GOLD_MUTED = '#9A7A3A';
 const BLACK = '#0A0A0A';
-
-function LaurelWreath() {
-  const cx = 30;
-  const cy = 30;
-  const r = 22;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-
-  const leftAngles = [235, 213, 191, 169, 147, 125];
-  const rightAngles = [-55, -33, -11, 11, 33, 55];
-
-  const leftLeaves = leftAngles.map(a => ({
-    a,
-    x: cx + r * Math.cos(toRad(a)),
-    y: cy + r * Math.sin(toRad(a)),
-  }));
-  const rightLeaves = rightAngles.map(a => ({
-    a,
-    x: cx + r * Math.cos(toRad(a)),
-    y: cy + r * Math.sin(toRad(a)),
-  }));
-
-  return (
-    <Svg width={60} height={60} viewBox="0 0 60 60">
-      <Circle cx={30} cy={30} r={28} fill="rgba(0,0,0,0.55)" />
-      <Circle cx={30} cy={30} r={27} stroke={GOLD} strokeWidth={0.6} fill="none" opacity={0.9} />
-      <Circle cx={30} cy={30} r={23.5} stroke={GOLD} strokeWidth={0.3} fill="none" opacity={0.4} />
-
-      {leftLeaves.map((leaf, i) => (
-        <Ellipse
-          key={`l${i}`}
-          cx={leaf.x}
-          cy={leaf.y}
-          rx={4.8}
-          ry={1.8}
-          fill={GOLD}
-          opacity={0.85}
-          transform={`rotate(${leaf.a}, ${leaf.x}, ${leaf.y})`}
-        />
-      ))}
-
-      {rightLeaves.map((leaf, i) => (
-        <Ellipse
-          key={`r${i}`}
-          cx={leaf.x}
-          cy={leaf.y}
-          rx={4.8}
-          ry={1.8}
-          fill={GOLD}
-          opacity={0.85}
-          transform={`rotate(${leaf.a}, ${leaf.x}, ${leaf.y})`}
-        />
-      ))}
-
-      <Circle cx={30} cy={57} r={1.4} fill={GOLD} opacity={0.7} />
-      <Circle cx={26.5} cy={55.5} r={0.9} fill={GOLD} opacity={0.5} />
-      <Circle cx={33.5} cy={55.5} r={0.9} fill={GOLD} opacity={0.5} />
-    </Svg>
-  );
-}
 
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
@@ -168,13 +108,11 @@ export default function SplashScreen() {
           },
         ]}
       >
-        <View style={styles.wreathRow}>
-          <LaurelWreath />
-          <View style={styles.logoTextCol}>
-            <Text style={styles.logoName}>LUDUS MAGNUS</Text>
-            <Text style={styles.logoTagline}>SCHOOL OF TRAINING</Text>
-          </View>
-        </View>
+        <Image
+          source={require('@/assets/images/ludus-logo.png')}
+          style={styles.logoImage}
+          contentFit="contain"
+        />
       </Animated.View>
 
       <Animated.View
@@ -232,28 +170,13 @@ const styles = StyleSheet.create({
   logoBlock: {
     position: 'absolute',
     top: 0,
-    left: 24,
-    right: 0,
+    left: 20,
+    right: 20,
+    alignItems: 'flex-start',
   },
-  wreathRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  logoTextCol: {
-    gap: 1,
-  },
-  logoName: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
-    color: GOLD,
-    letterSpacing: 3,
-  },
-  logoTagline: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 9,
-    color: GOLD_MUTED,
-    letterSpacing: 2.5,
+  logoImage: {
+    width: width * 0.52,
+    height: width * 0.52 * 0.72,
   },
   headlineBlock: {
     position: 'absolute',
