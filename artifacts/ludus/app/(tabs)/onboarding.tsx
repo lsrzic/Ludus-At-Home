@@ -219,99 +219,106 @@ function ProgressBar({ step }: { step: QuestionStep }) {
   );
 }
 
-// ─── Selection Card ────────────────────────────────────────────────────────
-function OptionCard({
-  label,
-  sub,
-  onPress,
-  enterDelay = 0,
+// ─── Pills Panel (quick-reply buttons) ─────────────────────────────────────
+function PillsPanel({
+  options,
+  onSelect,
 }: {
-  label: string;
-  sub: string;
-  onPress: () => void;
-  enterDelay?: number;
+  options: { label: string; value: string }[];
+  onSelect: (value: string) => void;
 }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const borderAnim = useRef(new Animated.Value(0)).current;
-  const enterAnim = useRef(new Animated.Value(0)).current;
-  const enterSlide = useRef(new Animated.Value(12)).current;
+  const [selectedValue, setSelectedValue] = useState<string | null>(null);
+  const panelAnim = useRef(new Animated.Value(0)).current;
+  const panelSlide = useRef(new Animated.Value(8)).current;
+
+  const pillFades = useRef(options.map(() => new Animated.Value(1))).current;
+  const pillScales = useRef(options.map(() => new Animated.Value(1))).current;
+  const pillBgAnims = useRef(options.map(() => new Animated.Value(0))).current;
 
   useEffect(() => {
     setTimeout(() => {
       Animated.parallel([
-        Animated.timing(enterAnim, { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.timing(enterSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+        Animated.timing(panelAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
+        Animated.timing(panelSlide, { toValue: 0, duration: 200, useNativeDriver: true }),
       ]).start();
-    }, enterDelay);
+    }, 400);
   }, []);
 
-  const handlePressIn = () => {
-    Animated.parallel([
-      Animated.timing(scale, { toValue: 0.97, duration: 80, useNativeDriver: true }),
-      Animated.timing(borderAnim, { toValue: 1, duration: 100, useNativeDriver: false }),
+  const handleSelect = (value: string, index: number) => {
+    if (selectedValue) return;
+    setSelectedValue(value);
+
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
+    Animated.sequence([
+      Animated.timing(pillScales[index], { toValue: 0.96, duration: 60, useNativeDriver: true }),
+      Animated.timing(pillScales[index], { toValue: 1.0, duration: 60, useNativeDriver: true }),
     ]).start();
+
+    Animated.timing(pillBgAnims[index], { toValue: 1, duration: 120, useNativeDriver: false }).start();
+
+    options.forEach((_, i) => {
+      if (i !== index) {
+        Animated.timing(pillFades[i], { toValue: 0, duration: 150, useNativeDriver: true }).start();
+      }
+    });
+
+    setTimeout(() => {
+      onSelect(value);
+    }, 300);
   };
-
-  const handlePressOut = () => {
-    Animated.parallel([
-      Animated.timing(scale, { toValue: 1, duration: 120, useNativeDriver: true }),
-      Animated.timing(borderAnim, { toValue: 0, duration: 150, useNativeDriver: false }),
-    ]).start();
-  };
-
-  const leftBorderWidth = borderAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 2],
-  });
-
-  const cardBg = borderAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#141414', 'rgba(212,168,83,0.08)'],
-  });
-
-  return (
-    <Animated.View
-      style={[
-        { opacity: enterAnim, transform: [{ translateY: enterSlide }, { scale }] },
-      ]}
-    >
-      <Pressable
-        onPress={onPress}
-        onPressIn={handlePressIn}
-        onPressOut={handlePressOut}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        style={{ minHeight: 44 }}
-      >
-        <Animated.View style={[styles.optionCard, { borderLeftWidth: leftBorderWidth, borderLeftColor: Colors.arenaGold, backgroundColor: cardBg }]}>
-          <Text style={styles.optionLabel}>{label}</Text>
-          {sub ? <Text style={styles.optionSub}>{sub}</Text> : null}
-        </Animated.View>
-      </Pressable>
-    </Animated.View>
-  );
-}
-
-// ─── Options Panel ─────────────────────────────────────────────────────────
-function OptionsPanel({ children }: { children: React.ReactNode }) {
-  const anim = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(16)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(anim, { toValue: 1, duration: 300, useNativeDriver: true }),
-      Animated.timing(slide, { toValue: 0, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, []);
 
   return (
     <Animated.View
       style={[
         styles.optionsPanel,
-        { opacity: anim, transform: [{ translateY: slide }] },
+        { opacity: panelAnim, transform: [{ translateY: panelSlide }] },
       ]}
     >
-      {children}
+      {options.map((opt, i) => {
+        const bgColor = pillBgAnims[i].interpolate({
+          inputRange: [0, 1],
+          outputRange: ['transparent', Colors.arenaGold],
+        });
+        const borderColor = pillBgAnims[i].interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#3A3A3A', Colors.arenaGold],
+        });
+        const textColor = pillBgAnims[i].interpolate({
+          inputRange: [0, 1],
+          outputRange: ['#E0E0E0', '#0D0D0D'],
+        });
+
+        return (
+          <Animated.View
+            key={opt.value}
+            style={{
+              opacity: pillFades[i],
+              transform: [{ scale: pillScales[i] }],
+            }}
+          >
+            <Pressable
+              onPress={() => handleSelect(opt.value, i)}
+              disabled={!!selectedValue}
+              accessibilityRole="button"
+              accessibilityLabel={opt.label}
+            >
+              <Animated.View
+                style={[
+                  styles.pillButton,
+                  { backgroundColor: bgColor, borderColor },
+                ]}
+              >
+                <Animated.Text style={[styles.pillLabel, { color: textColor }]}>
+                  {opt.label}
+                </Animated.Text>
+              </Animated.View>
+            </Pressable>
+          </Animated.View>
+        );
+      })}
     </Animated.View>
   );
 }
@@ -915,45 +922,24 @@ export default function OnboardingScreen() {
       </View>
 
       {activeOptions === 'q1' && !isTyping && (
-        <OptionsPanel>
-          {CONSISTENCY_OPTIONS.map((opt, i) => (
-            <OptionCard
-              key={opt.value}
-              label={opt.label}
-              sub={opt.sub}
-              enterDelay={i * 150}
-              onPress={() => handleConsistencySelect(opt.value)}
-            />
-          ))}
-        </OptionsPanel>
+        <PillsPanel
+          options={CONSISTENCY_OPTIONS}
+          onSelect={(v) => handleConsistencySelect(v as ConsistencyType)}
+        />
       )}
 
       {activeOptions === 'q2' && !isTyping && (
-        <OptionsPanel>
-          {GOAL_OPTIONS.map((opt, i) => (
-            <OptionCard
-              key={opt.value}
-              label={opt.label}
-              sub={opt.sub}
-              enterDelay={i * 150}
-              onPress={() => handleGoalSelect(opt.value)}
-            />
-          ))}
-        </OptionsPanel>
+        <PillsPanel
+          options={GOAL_OPTIONS}
+          onSelect={(v) => handleGoalSelect(v as NewGoalType)}
+        />
       )}
 
       {activeOptions === 'q4' && !isTyping && (
-        <OptionsPanel>
-          {DAYS_OPTIONS.map((opt, i) => (
-            <OptionCard
-              key={opt.value}
-              label={opt.label}
-              sub={opt.sub}
-              enterDelay={i * 150}
-              onPress={() => handleDaysSelect(opt.value)}
-            />
-          ))}
-        </OptionsPanel>
+        <PillsPanel
+          options={DAYS_OPTIONS}
+          onSelect={(v) => handleDaysSelect(v as TrainingDaysType)}
+        />
       )}
     </Animated.View>
   );
@@ -978,7 +964,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#1A1A1A',
     overflow: 'hidden',
   },
   progressBarFill: {
@@ -1009,10 +995,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   skipText: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 12,
-    color: '#8A8A8A',
-    letterSpacing: 2,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    color: '#5A5A5A',
   },
 
   // ── Chat ──────────────────────────────────────────────────────────────────
@@ -1046,8 +1031,8 @@ const styles = StyleSheet.create({
     marginBottom: 2,
     shadowColor: Colors.arenaGold,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
     elevation: 8,
   },
   avatar: {
@@ -1091,8 +1076,9 @@ const styles = StyleSheet.create({
   bubbleText: {
     fontFamily: 'Inter_400Regular',
     fontSize: 16,
-    color: '#E5E5E5',
-    lineHeight: 26,
+    color: '#E8E8E8',
+    lineHeight: 27,
+    letterSpacing: 0.16,
     flexWrap: 'wrap',
   },
   userBubbleText: {
@@ -1120,28 +1106,26 @@ const styles = StyleSheet.create({
   optionsPanel: {
     paddingHorizontal: 20,
     paddingBottom: 20,
-    paddingTop: 32,
-    gap: 12,
+    paddingTop: 16,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
     backgroundColor: '#0D0D0D',
   },
-  optionCard: {
-    backgroundColor: '#141414',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
+  pillButton: {
+    borderRadius: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     minHeight: 44,
+    borderWidth: 1,
+    borderColor: '#3A3A3A',
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
   },
-  optionLabel: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 18,
-    color: '#F5F5F5',
-  },
-  optionSub: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-    color: '#6A6A6A',
-    marginTop: 6,
-    lineHeight: 20,
+  pillLabel: {
+    fontFamily: 'Inter_500Medium',
+    fontSize: 15,
+    color: '#E0E0E0',
   },
 
   // ── Equipment Grid ────────────────────────────────────────────────────────
