@@ -1,0 +1,189 @@
+Ludus At Home — Onboarding Flow: Post-Splash Sequence
+Overview
+When the user taps "GET STARTED" on the splash screen, they enter a conversational onboarding experience with Coach L — an AI-powered coach who builds their personalised training plan through a short, engaging chat dialogue.
+This is NOT a form. It's a conversation. The UX should feel like texting a coach who's getting to know you — warm, direct, slightly gladiator-flavoured.
+
+Flow Architecture
+SPLASH ("Get Started")
+    ↓
+ONBOARDING CHAT (Intro + 4 questions via Coach L)
+    ↓
+FORGE SEQUENCE (plan generation animation)
+    ↓
+PLAN REVEAL (Tier name + personalised summary)
+    ↓
+HOME SCREEN
+
+Screen 1: Onboarding Chat
+Entry Transition:
+
+Splash fades out (300ms)
+Chat screen fades in from bottom (400ms, ease-out)
+Coach L avatar appears with a subtle scale-in
+First message types in with a realistic typing indicator (3 animated dots, 800ms) before the message appears
+
+UI Elements:
+
+Top: Progress dots (4 dots for the 4 questions, inactive until Q1 begins) + "SKIP" link top-right
+Coach L avatar: Circular, gold "L" on dark background, positioned left of message bubbles
+Message bubbles: Dark grey (#1A1A1A) with off-white text, rounded corners (16px), max-width 85%
+Response options: Styled as tappable cards (not buttons), stacked vertically
+
+Chat Behaviour:
+
+User taps a response card → card briefly highlights gold → their selection appears as a "sent" message (right-aligned, gold border or subtle gold tint)
+Typing indicator appears (600-1000ms) → Coach L's next message types in
+Progress dot advances with each answered question
+
+
+Conversation Flow
+INTRO (No user input required)
+Coach L:
+
+"Hey — I'm Coach L, your guide inside the arena."
+
+(brief pause, 600ms, then second message)
+
+"To build a training plan that actually fits your life, I need to ask you a few quick questions. Takes about 30 seconds."
+
+(brief pause, 400ms)
+
+"Let's start."
+
+(Progress dot 1 activates, first question appears)
+
+Q1: Training Consistency
+Coach L:
+
+"Where are you at right now with training consistency?"
+
+Options:
+LabelSubtextStarting from scratchI need a steady ramp-up to build the habitI train some weeksBut my routine breaks often and I lose momentumI'm consistentReady to push intensity to the next level
+Coach L response (contextual):
+
+Starting from scratch → "All good — everyone starts somewhere. We'll build you up."
+Some weeks → "I get it. Life happens. Let's lock in a rhythm."
+Consistent → "Solid. Time to raise the bar."
+
+
+Q2: Primary Goal
+Coach L:
+
+"What's driving you right now — what do you want from this?"
+
+Options:
+LabelSubtextBuild muscleGet stronger, add size, lift heavierGet leanerBurn fat, build definitionImprove fitnessBetter endurance, move well, stay sharpStay activeJust keep moving — maintenance mode
+Coach L response (contextual):
+
+Build muscle → "Strength it is. We'll prioritise load and progression."
+Get leaner → "Got it. Intensity up, rest down."
+Improve fitness → "All-rounder. We'll keep it varied."
+Stay active → "Understood. Sustainable and consistent."
+
+
+Q3: Available Equipment
+Coach L:
+
+"What gear have you got to work with?"
+
+Options (multi-select — user can tap multiple, minimum 1 required):
+LabelDumbbellsKettlebellBarbell + PlatesPull-up barBenchBodyweight only
+Coach L response (contextual):
+
+Bodyweight only → "No gear, no problem. You're the equipment."
+Barbell + Plates selected → "Barbell work opens up a lot. Nice."
+Multiple items → "Good setup. We'll put it all to use."
+
+
+Q4: Training Days Per Week
+Coach L:
+
+"Last one. How many days a week can you realistically commit?"
+
+Options:
+LabelSubtext2 daysShort and focused3 daysThe sweet spot4+ daysI'm all in
+Coach L response:
+
+"Locked in. Give me a second — I'm building your plan."
+
+(Transition to Forge Sequence)
+
+Screen 2: Forge Sequence (Plan Generation)
+Trigger: User answers final question
+Transition:
+
+Chat fades out (300ms)
+Screen goes near-black
+"FORGING YOUR PLAN" header fades in (caps, gold, tracked-out)
+Progress tracker appears: 4 icons in a row (LEVEL → GOAL → GEAR → DAYS), each lighting up sequentially with a subtle glow + checkmark
+
+Animation:
+
+Icons illuminate left-to-right (400ms each, 200ms gap)
+Subtle ember particles drift upward in background
+Total duration: ~2.5 seconds
+
+Completion:
+
+All 4 icons lit → brief hold (400ms)
+Screen transitions to Plan Reveal
+
+
+Screen 3: Plan Reveal
+Layout:
+
+Hero visual: Golden circular ring/arc with subtle animated glow
+Tier label: "YOUR PLAN IS READY" (small caps, gold)
+Plan name: Dynamically assigned (see logic below)
+Plan summary: e.g., "3x per week · 30 min · Dumbbells + Bench"
+Training style: e.g., "Focus: Strength & Hypertrophy"
+Coach L message: Personalised sign-off
+CTA: "BEGIN TRAINING →"
+
+
+Plan Generation Logic
+The onboarding answers directly shape the workout plan:
+Tier Assignment (Identity)
+Tier NameCriteriaRECRUITStarting from scratch, any goalWARRIORSome consistency OR 2 days/weekGLADIATORConsistent + 3 days + strength/fitness goalCHAMPION4+ days + consistent + has barbell or full setup
+Training Style (Affects workout structure)
+GoalDaysResultBuild muscle2 daysHeavy compound focus — fewer sessions means higher intensity per session. Full-body strength, progressive overload, longer rest periods.Build muscle3 daysPush/Pull/Legs or Upper-Lower split — balanced hypertrophy, moderate volume.Build muscle4+ daysBody part split or PPL 2x — higher volume, more isolation work.Get leaner2 daysHIIT + strength supersets — maximise calorie burn in limited time.Get leaner3-4+ daysCircuit-based conditioning — shorter rest, higher rep ranges, metabolic work.Improve fitnessAnyVaried modalities — mix of strength, cardio, mobility. Weekly rotation.Stay activeAnyMaintenance programming — moderate intensity, sustainable, full-body sessions.
+Equipment Adjustments
+EquipmentAdjustmentBodyweight onlyCalisthenics progressions, tempo manipulation, isometric holdsDumbbells onlyDB-focused compound lifts, unilateral workBarbell + PlatesBarbell compounds prioritised (squat, deadlift, press, row)Has benchPressing variations added, hip thrust optionsHas pull-up barPull-ups/chin-ups integrated, hanging core work
+Example Output Combinations
+User A:
+
+Starting from scratch / Build muscle / Dumbbells only / 2 days
+Tier: RECRUIT
+Summary: "2x per week · 35 min · Dumbbells"
+Focus: "Full-Body Strength — heavy compounds, progressive overload"
+Coach L: "We're starting simple and building strong. Every rep counts."
+
+User B:
+
+Consistent / Get leaner / Kettlebell + Pull-up bar / 4+ days
+Tier: CHAMPION
+Summary: "4x per week · 25 min · Kettlebell + Pull-up Bar"
+Focus: "Metabolic Conditioning — circuits, minimal rest, maximum burn"
+Coach L: "You came ready. Let's get after it."
+
+User C:
+
+Some weeks / Build muscle / Barbell + Bench / 3 days
+Tier: WARRIOR
+Summary: "3x per week · 40 min · Barbell + Bench"
+Focus: "Strength & Hypertrophy — upper/lower split, barbell-focused"
+Coach L: "Solid foundation. Time to lock in and grow."
+
+
+Technical Notes
+
+State Management: Store all onboarding responses in local state/context, persist to user profile on completion
+Plan Generation: Can be handled client-side with a rules engine, or passed to backend/AI for more dynamic programming
+Typing Indicator: 3-dot animated component with staggered opacity pulse (300ms offset per dot)
+Multi-select (Equipment): Tap to toggle, checkmark overlay on selected cards, "Continue" button appears when ≥1 selected
+Skip Behaviour: Apply defaults (Some weeks / Improve fitness / Bodyweight only / 3 days) → WARRIOR tier
+Accessibility: 44x44pt minimum tap targets, clear focus states, VoiceOver labels on all interactive elements
+
+
+Reference Feel
+WhatsApp meets Calm onboarding meets a coach who doesn't waste your time. Quick, personal, a little bit of theatre. The user should feel assessed, not processed.
