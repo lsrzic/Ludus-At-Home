@@ -23,6 +23,8 @@ const BLACK = '#0A0A0A';
 
 const LOGO_W = width * 0.64;
 
+const CUT = 22;
+
 export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
@@ -38,6 +40,14 @@ export default function SplashScreen() {
 
   const ctaOpacity = useRef(new Animated.Value(0)).current;
   const ctaY = useRef(new Animated.Value(18)).current;
+
+  const shimmerX = useRef(new Animated.Value(-200)).current;
+  const glowScale = useRef(new Animated.Value(1.0)).current;
+  const glowAlpha = useRef(new Animated.Value(0.4)).current;
+  const pressScale = useRef(new Animated.Value(1)).current;
+
+  const shimmerLoopRef = useRef<Animated.CompositeAnimation | null>(null);
+  const glowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
     const ease = Easing.out(Easing.quad);
@@ -77,8 +87,88 @@ export default function SplashScreen() {
       Animated.timing(ctaY, {
         toValue: 0, duration: 350, delay: 550, easing: ease, useNativeDriver: false,
       }),
-    ]).start();
+    ]).start(() => {
+      startShimmer();
+      startGlowPulse();
+    });
+
+    return () => {
+      shimmerLoopRef.current?.stop();
+      glowLoopRef.current?.stop();
+    };
   }, []);
+
+  function startShimmer() {
+    shimmerX.setValue(-200);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(shimmerX, {
+          toValue: width + 100,
+          duration: 1600,
+          easing: Easing.linear,
+          useNativeDriver: false,
+        }),
+        Animated.delay(2400),
+      ])
+    );
+    shimmerLoopRef.current = loop;
+    loop.start();
+  }
+
+  function startGlowPulse() {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(glowScale, {
+            toValue: 1.08,
+            duration: 1250,
+            easing: Easing.inOut(Easing.sine),
+            useNativeDriver: false,
+          }),
+          Animated.timing(glowAlpha, {
+            toValue: 0.75,
+            duration: 1250,
+            easing: Easing.inOut(Easing.sine),
+            useNativeDriver: false,
+          }),
+        ]),
+        Animated.parallel([
+          Animated.timing(glowScale, {
+            toValue: 1.0,
+            duration: 1250,
+            easing: Easing.inOut(Easing.sine),
+            useNativeDriver: false,
+          }),
+          Animated.timing(glowAlpha, {
+            toValue: 0.4,
+            duration: 1250,
+            easing: Easing.inOut(Easing.sine),
+            useNativeDriver: false,
+          }),
+        ]),
+      ])
+    );
+    glowLoopRef.current = loop;
+    loop.start();
+  }
+
+  function handlePressIn() {
+    Animated.spring(pressScale, {
+      toValue: 0.95,
+      useNativeDriver: false,
+      speed: 30,
+      bounciness: 6,
+    }).start();
+  }
+
+  function handlePressOut() {
+    Animated.spring(pressScale, {
+      toValue: 1.0,
+      useNativeDriver: false,
+      speed: 20,
+      bounciness: 8,
+    }).start();
+  }
 
   function handleStart() {
     if (isLoading) return;
@@ -174,19 +264,59 @@ export default function SplashScreen() {
             transform: [{ translateY: ctaY }],
           }}
         >
-          <Pressable
-            onPress={handleStart}
-            style={({ pressed }) => [styles.ctaButton, { opacity: pressed ? 0.85 : 1 }]}
-          >
-            <LinearGradient
-              colors={[GOLD_LIGHT, GOLD]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.ctaGradient}
+          <Animated.View style={{ transform: [{ scale: pressScale }] }}>
+            {/* Pulsing glow: a tinted View that scales and fades — works on iOS and Android */}
+            <Animated.View
+              style={[
+                styles.ctaGlowLayer,
+                {
+                  opacity: glowAlpha,
+                  transform: [{ scaleX: glowScale }, { scaleY: glowScale }],
+                },
+              ]}
+              pointerEvents="none"
+            />
+
+            <Pressable
+              onPress={handleStart}
+              onPressIn={handlePressIn}
+              onPressOut={handlePressOut}
+              style={styles.ctaButton}
             >
-              <Text style={styles.ctaLabel}>GET STARTED</Text>
-            </LinearGradient>
-          </Pressable>
+              {/* Gold gradient fill */}
+              <LinearGradient
+                colors={[GOLD_LIGHT, GOLD]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.ctaGradient}
+              >
+                <Text style={styles.ctaLabel}>GET STARTED</Text>
+              </LinearGradient>
+
+              {/* Cut-corner triangles — true angled cuts via border trick */}
+              {/* Top-left cut */}
+              <View style={styles.cutTL} pointerEvents="none" />
+              {/* Bottom-right cut */}
+              <View style={styles.cutBR} pointerEvents="none" />
+
+              {/* Shimmer overlay — narrow glint strip sweeping left to right */}
+              <Animated.View
+                style={[styles.shimmerWrap, { left: shimmerX }]}
+                pointerEvents="none"
+              >
+                <LinearGradient
+                  colors={[
+                    'rgba(255,255,255,0)',
+                    'rgba(255,255,255,0.32)',
+                    'rgba(255,255,255,0)',
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.shimmer}
+                />
+              </Animated.View>
+            </Pressable>
+          </Animated.View>
 
           <Pressable
             onPress={handleLogin}
@@ -202,6 +332,7 @@ export default function SplashScreen() {
 }
 
 const GLOW_Y = height * 0.65;
+const BTN_H = 60;
 
 const styles = StyleSheet.create({
   root: {
@@ -272,28 +403,79 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
 
+  ctaGlowLayer: {
+    position: 'absolute',
+    top: -12,
+    left: -12,
+    right: -12,
+    bottom: -12,
+    borderRadius: 8,
+    backgroundColor: GOLD,
+    opacity: 0.4,
+  },
+
   ctaButton: {
     width: '100%',
-    borderRadius: 50,
-    overflow: 'hidden',
-    shadowColor: GOLD,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
-    elevation: 12,
+    height: BTN_H,
     marginBottom: 12,
+    overflow: 'hidden',
   },
+
   ctaGradient: {
-    paddingVertical: 20,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 50,
   },
+
   ctaLabel: {
     fontFamily: 'Oswald_700Bold',
     fontSize: 17,
     letterSpacing: 5,
     color: '#1A0E00',
+  },
+
+  cutTL: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 0,
+    height: 0,
+    borderStyle: 'solid',
+    borderTopWidth: CUT,
+    borderRightWidth: CUT,
+    borderBottomWidth: 0,
+    borderLeftWidth: 0,
+    borderTopColor: BLACK,
+    borderRightColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderLeftColor: 'transparent',
+  },
+
+  cutBR: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 0,
+    height: 0,
+    borderStyle: 'solid',
+    borderTopWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: CUT,
+    borderLeftWidth: CUT,
+    borderTopColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: BLACK,
+    borderLeftColor: 'transparent',
+  },
+
+  shimmerWrap: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 80,
+  },
+  shimmer: {
+    flex: 1,
   },
 
   loginWrap: {
