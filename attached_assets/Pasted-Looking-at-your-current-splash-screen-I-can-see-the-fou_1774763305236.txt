@@ -1,0 +1,54 @@
+Looking at your current splash screen, I can see the foundation is solid — the Ludus Magnus branding, the "FORGED IN IRON" tagline, and the gladiator aesthetic are all there. But you're right, it can hit much harder.
+
+Here's a developer-ready prompt to elevate this:
+
+---
+
+## Ludus At Home — Splash Screen Redesign Brief
+
+### Current Issues
+1. **Static energy** — the screen feels flat despite powerful imagery
+2. **Visual hierarchy** — the kettlebell competes with the logo rather than supporting it
+3. **Button presence** — the CTA blends into the composition rather than commanding action
+4. **Error visible** — "easing is not a function" indicates broken animation code
+
+### Design Direction
+
+**Hero Treatment:**
+- The kettlebell image should have a subtle **cinematic vignette** — darker at edges, drawing the eye to centre
+- Add a **very subtle dust/ember particle effect** floating upward (2-3 particles, slow drift) — evokes the forge, the arena
+- Consider a **gentle pulsing glow** behind the logo (warm amber, 2-3% opacity oscillation)
+
+**Typography — "FORGED IN IRON.":**
+- This is the money line. It should **fade/slide in with weight** — staggered letter or word reveal
+- Add a **subtle metallic sheen animation** — a single highlight sweep across the text on load (like light catching iron)
+- Tighten tracking slightly, increase font weight if available
+
+**Logo:**
+- Subtle **scale-in with fade** (0.95 → 1.0 over 600ms, ease-out)
+- Optional: faint **golden glow pulse** on the laurel wreath
+
+**CTA Button:**
+- The gold gradient is right, but needs **more depth** — add a subtle inner shadow and a 1px darker gold border
+- On load: button should **slide up and fade in** after the tagline lands (300ms delay)
+- Add **micro-interaction on hover/press** — slight scale (1.02) and brightness increase
+
+**Timing & Choreography:**
+1. Background fades in (0-400ms)
+2. Logo scales/fades in (200-800ms)
+3. "FORGED IN IRON." reveals (600-1200ms, staggered)
+4. Button slides up (1000-1400ms)
+5. Particles begin ambient drift (1200ms+)
+
+**Technical Notes:**
+- Fix the easing error — ensure all animation easing functions use valid CSS/JS syntax (e.g., `ease-out`, `cubic-bezier(0.25, 0.1, 0.25, 1)`)
+- Keep total animation under 2 seconds to first interaction
+- All animations should be GPU-accelerated (transform/opacity only)
+- Particle effect should be lightweight — CSS or canvas, not heavy libraries
+
+### Reference Feeling
+Think **cinematic game title screen meets premium fitness app** — the gravitas of God of War's menu, the polish of Peloton's loading states.
+
+---
+
+Want me to mock this up as a visual prototype so the developer can see the motion/timing in action?
