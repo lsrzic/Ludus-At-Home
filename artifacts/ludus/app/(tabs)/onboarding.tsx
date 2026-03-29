@@ -1,4 +1,6 @@
 import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -166,8 +168,10 @@ function AnimatedMessage({
       ]}
     >
       {showAvatar ? (
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>L</Text>
+        <View style={styles.avatarRing}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>L</Text>
+          </View>
         </View>
       ) : (
         <View style={styles.avatarSpacer} />
@@ -307,6 +311,90 @@ function OptionsPanel({ children }: { children: React.ReactNode }) {
   );
 }
 
+// ─── Individual Equipment Chip ─────────────────────────────────────────────
+function EquipChip({
+  opt,
+  selected,
+  onToggle,
+  enterDelay,
+}: {
+  opt: { value: NewEquipmentType; label: string };
+  selected: boolean;
+  onToggle: (v: NewEquipmentType) => void;
+  enterDelay: number;
+}) {
+  const enterAnim = useRef(new Animated.Value(0)).current;
+  const enterSlide = useRef(new Animated.Value(10)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+  const checkScale = useRef(new Animated.Value(selected ? 1 : 0)).current;
+  const prevSelected = useRef(selected);
+
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(enterAnim, { toValue: 1, duration: 200, useNativeDriver: true }),
+        Animated.timing(enterSlide, { toValue: 0, duration: 200, useNativeDriver: true }),
+      ]).start();
+    }, enterDelay);
+  }, []);
+
+  useEffect(() => {
+    if (selected !== prevSelected.current) {
+      prevSelected.current = selected;
+      if (selected) {
+        Animated.sequence([
+          Animated.timing(scaleAnim, { toValue: 1.05, duration: 100, useNativeDriver: true }),
+          Animated.timing(scaleAnim, { toValue: 1.0, duration: 80, useNativeDriver: true }),
+        ]).start();
+        Animated.spring(checkScale, {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: 220,
+          friction: 10,
+        }).start();
+      } else {
+        Animated.timing(checkScale, { toValue: 0, duration: 80, useNativeDriver: true }).start();
+      }
+    }
+  }, [selected]);
+
+  const handlePress = () => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onToggle(opt.value);
+  };
+
+  return (
+    <Animated.View
+      style={{
+        opacity: enterAnim,
+        transform: [{ translateY: enterSlide }, { scale: scaleAnim }],
+      }}
+    >
+      <Pressable
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={opt.label}
+        accessibilityState={{ selected }}
+        style={[styles.equipCard, selected && styles.equipCardSelected]}
+      >
+        <Animated.View
+          style={[
+            styles.equipCheck,
+            { transform: [{ scale: checkScale }], opacity: checkScale },
+          ]}
+        >
+          <Text style={styles.equipCheckMark}>✓</Text>
+        </Animated.View>
+        <Text style={[styles.equipLabel, selected && styles.equipLabelSelected]}>
+          {opt.label}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 // ─── Inline Equipment Panel ────────────────────────────────────────────────
 function InlineEquipmentPanel({
   equipment,
@@ -317,17 +405,35 @@ function InlineEquipmentPanel({
   onToggle: (v: NewEquipmentType) => void;
   onConfirm: () => void;
 }) {
-  const enterAnim = useRef(new Animated.Value(0)).current;
-  const enterSlide = useRef(new Animated.Value(14)).current;
+  const panelEnterAnim = useRef(new Animated.Value(0)).current;
+  const panelEnterSlide = useRef(new Animated.Value(14)).current;
   const confirmScale = useRef(new Animated.Value(1)).current;
+  const confirmFade = useRef(new Animated.Value(0)).current;
+  const confirmSlide = useRef(new Animated.Value(10)).current;
   const hasSelection = equipment.length > 0;
+  const prevHasSelection = useRef(false);
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(enterAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
-      Animated.timing(enterSlide, { toValue: 0, duration: 280, useNativeDriver: true }),
+      Animated.timing(panelEnterAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
+      Animated.timing(panelEnterSlide, { toValue: 0, duration: 280, useNativeDriver: true }),
     ]).start();
   }, []);
+
+  useEffect(() => {
+    if (hasSelection && !prevHasSelection.current) {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+      ]).start();
+    } else if (!hasSelection && prevHasSelection.current) {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 0, duration: 150, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 10, duration: 150, useNativeDriver: true }),
+      ]).start();
+    }
+    prevHasSelection.current = hasSelection;
+  }, [hasSelection]);
 
   const handleConfirmPressIn = () =>
     Animated.timing(confirmScale, { toValue: 0.97, duration: 80, useNativeDriver: true }).start();
@@ -338,39 +444,30 @@ function InlineEquipmentPanel({
     <Animated.View
       style={[
         styles.inlineEquipPanel,
-        { opacity: enterAnim, transform: [{ translateY: enterSlide }] },
+        { opacity: panelEnterAnim, transform: [{ translateY: panelEnterSlide }] },
       ]}
     >
+      <Text style={styles.equipHintLabel}>Pick all that apply</Text>
       <View style={styles.equipGrid}>
-        {EQUIPMENT_OPTIONS.map((opt, i) => {
-          const selected = equipment.includes(opt.value);
-          return (
-            <Pressable
-              key={opt.value}
-              onPress={() => onToggle(opt.value)}
-              accessibilityRole="button"
-              accessibilityLabel={opt.label}
-              accessibilityState={{ selected }}
-              style={({ pressed }) => [
-                styles.equipCard,
-                selected && styles.equipCardSelected,
-                pressed && { opacity: 0.75 },
-              ]}
-            >
-              {selected && (
-                <View style={styles.equipCheck}>
-                  <Text style={styles.equipCheckMark}>✓</Text>
-                </View>
-              )}
-              <Text style={[styles.equipLabel, selected && styles.equipLabelSelected]}>
-                {opt.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {EQUIPMENT_OPTIONS.map((opt, i) => (
+          <EquipChip
+            key={opt.value}
+            opt={opt}
+            selected={equipment.includes(opt.value)}
+            onToggle={onToggle}
+            enterDelay={i * 80}
+          />
+        ))}
       </View>
 
-      <Animated.View style={{ transform: [{ scale: confirmScale }] }}>
+      <Animated.View
+        style={{
+          opacity: confirmFade,
+          transform: [{ translateY: confirmSlide }, { scale: confirmScale }],
+          marginTop: 12,
+          pointerEvents: hasSelection ? 'auto' : 'none',
+        }}
+      >
         <Pressable
           onPress={hasSelection ? onConfirm : undefined}
           onPressIn={hasSelection ? handleConfirmPressIn : undefined}
@@ -378,12 +475,9 @@ function InlineEquipmentPanel({
           disabled={!hasSelection}
           accessibilityRole="button"
           accessibilityLabel="Confirm equipment selection"
-          style={[
-            styles.continueBtn,
-            hasSelection ? styles.continueBtnActive : styles.continueBtnDisabled,
-          ]}
+          style={[styles.continueBtn, styles.continueBtnActive]}
         >
-          <Text style={[styles.continueBtnText, hasSelection && styles.continueBtnTextActive]}>
+          <Text style={[styles.continueBtnText, styles.continueBtnTextActive]}>
             CONFIRM →
           </Text>
         </Pressable>
@@ -481,6 +575,8 @@ export default function OnboardingScreen() {
   const [planSummary, setPlanSummary] = useState('');
   const [planFocus, setPlanFocus] = useState('');
   const [coachSignOff, setCoachSignOff] = useState('');
+
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const scrollRef = useRef<ScrollView>(null);
   const screenFade = useRef(new Animated.Value(0)).current;
@@ -768,11 +864,14 @@ export default function OnboardingScreen() {
         )}
       </View>
 
+      <View style={{ flex: 1 }}>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={[styles.scroll, { paddingBottom: botPad + 100 }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
+        onScroll={(e) => setIsScrolled(e.nativeEvent.contentOffset.y > 24)}
+        scrollEventThrottle={16}
       >
         {messagesWithAvatar.map(({ msg, showAvatar, isNewTurn }) => (
           <AnimatedMessage key={msg.id} msg={msg} showAvatar={showAvatar} isNewTurn={isNewTurn} />
@@ -780,8 +879,10 @@ export default function OnboardingScreen() {
 
         {isTyping && (
           <View style={styles.coachRow}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>L</Text>
+            <View style={styles.avatarRing}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>L</Text>
+              </View>
             </View>
             <View style={[styles.bubble, styles.coachBubble]}>
               <View style={styles.typingRow}>
@@ -799,6 +900,14 @@ export default function OnboardingScreen() {
           />
         )}
       </ScrollView>
+
+      {isScrolled && (
+        <LinearGradient
+          colors={['#0D0D0D', 'transparent']}
+          style={styles.scrollTopFade}
+        />
+      )}
+      </View>
 
       {activeOptions === 'q1' && !isTyping && (
         <OptionsPanel>
@@ -920,23 +1029,37 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     maxWidth: '85%',
   },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.arenaGold,
+  avatarRing: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: Colors.arenaGold + '55',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
     marginBottom: 2,
   },
+  avatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.arenaGold,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 6,
+  },
   avatarSpacer: {
-    width: 32,
+    width: 38,
     flexShrink: 0,
   },
   avatarText: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
+    fontSize: 15,
     color: '#0D0D0D',
   },
   bubble: {
@@ -1064,12 +1187,18 @@ const styles = StyleSheet.create({
   },
   inlineEquipPanel: {
     marginTop: 16,
-    paddingHorizontal: 4,
-    gap: 10,
+    paddingLeft: 48,
+    paddingRight: 4,
+  },
+  equipHintLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    color: '#6A6A6A',
+    marginBottom: 10,
   },
   continueBtn: {
     borderRadius: 8,
-    paddingVertical: 14,
+    paddingVertical: 11,
     alignItems: 'center',
     minHeight: 44,
   },
@@ -1087,6 +1216,15 @@ const styles = StyleSheet.create({
   },
   continueBtnTextActive: {
     color: '#0D0D0D',
+  },
+  scrollTopFade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 40,
+    zIndex: 10,
+    pointerEvents: 'none',
   },
 
   // ── Forge ─────────────────────────────────────────────────────────────────
