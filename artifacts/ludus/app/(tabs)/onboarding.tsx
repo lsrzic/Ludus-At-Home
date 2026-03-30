@@ -40,21 +40,21 @@ const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] =
 ];
 
 const CONSISTENCY_REPLIES: Record<TrainingConsistencyType, string> = {
-  starting: "No worries — everyone starts somewhere. We'll build your foundation together.",
-  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks.",
-  consistent: "Love that. Let's keep that momentum and take it up a level.",
+  starting: "No worries — everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together.",
+  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks, even on the crazy weeks.",
+  consistent: "Love that. Let's make sure we keep that momentum and take it up a level.",
 };
 
 const DURATION_OPTIONS: { value: SessionDurationType; label: string }[] = [
-  { value: '10-15', label: '10–15 mins' },
-  { value: '20-30', label: '20–30 mins' },
+  { value: '10-15', label: '10-15 mins' },
+  { value: '20-30', label: '20-30 mins' },
   { value: '30+', label: '30+ mins' },
 ];
 
 const DURATION_REPLIES: Record<SessionDurationType, string> = {
-  '10-15': "Short and sharp — you'll be surprised what we can do in 15 minutes.",
-  '20-30': "Perfect. That's the sweet spot for a solid session.",
-  '30+': "Nice — we've got room to work. I'll make every minute count.",
+  '10-15': "Short and sharp — I can work with that. You'll be surprised what we can do in 15 minutes.",
+  '20-30': "Perfect. That's the sweet spot for a solid session without burning out your schedule.",
+  '30+': "Nice — we've got room to work. I'll make sure every minute counts.",
 };
 
 const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
@@ -64,9 +64,9 @@ const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
 ];
 
 const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
-  bodyweight: "Your body is all you need. Gladiators trained with less — you've got this.",
-  basic: "Bands and dumbbells open up a lot. We'll put them to good use.",
-  full_gym: "Now we're talking. Let's make that investment work.",
+  bodyweight: "Your body is all the equipment you need. Ancient gladiators trained with less — you've got this.",
+  basic: "Bands and dumbbells? That opens up a lot. We'll put them to good use.",
+  full_gym: "Now we're talking. Let's make that investment work for you.",
 };
 
 const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
@@ -293,7 +293,7 @@ function OptionPill({
   disabled: boolean;
 }) {
   const enterFade = useRef(new Animated.Value(0)).current;
-  const enterX = useRef(new Animated.Value(18)).current;
+  const enterSlide = useRef(new Animated.Value(14)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const bgAnim = useRef(new Animated.Value(0)).current;
   const [tapped, setTapped] = useState(false);
@@ -301,8 +301,8 @@ function OptionPill({
   useEffect(() => {
     setTimeout(() => {
       Animated.parallel([
-        Animated.timing(enterFade, { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.timing(enterX, { toValue: 0, duration: 220, useNativeDriver: true }),
+        Animated.timing(enterFade, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.timing(enterSlide, { toValue: 0, duration: 250, useNativeDriver: true }),
       ]).start();
     }, animDelay);
   }, []);
@@ -316,22 +316,22 @@ function OptionPill({
     }
 
     Animated.sequence([
-      Animated.timing(scale, { toValue: 0.96, duration: 80, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1, duration: 80, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 0.95, duration: 100, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.0, duration: 100, useNativeDriver: true }),
     ]).start();
 
-    Animated.timing(bgAnim, { toValue: 1, duration: 180, useNativeDriver: false }).start();
-    setTimeout(onPress, 260);
+    Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+    setTimeout(onPress, 300);
   };
 
-  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#272727', GOLD] });
+  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#2A2A2A', GOLD] });
   const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
 
   return (
     <Animated.View
       style={[
         styles.optionPillWrap,
-        { opacity: enterFade, transform: [{ translateX: enterX }, { scale }] },
+        { opacity: enterFade, transform: [{ translateX: enterSlide }, { scale }] },
       ]}
     >
       <Pressable
@@ -370,7 +370,7 @@ function OptionPanel({
 
     options.forEach((_, i) => {
       if (i !== index) {
-        Animated.timing(otherFades[i], { toValue: 0, duration: 180, useNativeDriver: true }).start();
+        Animated.timing(otherFades[i], { toValue: 0, duration: 200, useNativeDriver: true }).start();
       }
     });
 
@@ -384,12 +384,81 @@ function OptionPanel({
           <OptionPill
             label={opt.label}
             onPress={() => handleSelect(opt.value, opt.label, i)}
-            animDelay={i * 70}
+            animDelay={i * 100}
             disabled={!!selected || disabled}
           />
         </Animated.View>
       ))}
     </View>
+  );
+}
+
+// ─── Full Screen Question ─────────────────────────────────────────────────────
+function FullScreenQuestion({
+  coachLines,
+  previousAnswer,
+  isTyping,
+  options,
+  onSelect,
+  questionKey,
+  showNameInput,
+  onNameSubmit,
+  optionsDisabled,
+  botPad,
+}: {
+  coachLines: string[];
+  previousAnswer: string | null;
+  isTyping: boolean;
+  options: { value: string; label: string }[] | null;
+  onSelect: ((value: string, label: string) => void) | null;
+  questionKey: string | null;
+  showNameInput: boolean;
+  onNameSubmit: (name: string) => void;
+  optionsDisabled: boolean;
+  botPad: number;
+}) {
+  return (
+    <>
+      {/* Header: orb (left) + previous answer pill (right) */}
+      <View style={styles.coachHeader}>
+        <GlowOrb isTyping={isTyping} />
+        {previousAnswer ? (
+          <View style={styles.prevAnswerPill}>
+            <Text style={styles.prevAnswerText} numberOfLines={1}>{previousAnswer}</Text>
+          </View>
+        ) : <View />}
+      </View>
+
+      {/* Large coach typography */}
+      <View style={styles.textArea}>
+        {coachLines.map((line, i) => (
+          <Text
+            key={i}
+            style={[
+              styles.coachText,
+              i === coachLines.length - 1 && coachLines.length > 1 && styles.coachTextQuestion,
+            ]}
+          >
+            {line}
+          </Text>
+        ))}
+      </View>
+
+      {/* Bottom: name input or option pills */}
+      <View style={[styles.bottomArea, { paddingBottom: botPad + 12 }]}>
+        {showNameInput && !isTyping && (
+          <NameInput onSubmit={onNameSubmit} />
+        )}
+        {options && onSelect && !isTyping && !showNameInput && (
+          <OptionPanel
+            key={questionKey ?? 'options'}
+            options={options}
+            onSelect={onSelect}
+            disabled={optionsDisabled}
+          />
+        )}
+      </View>
+    </>
   );
 }
 
@@ -444,11 +513,16 @@ export default function OnboardingScreen() {
 
   const transitionScreen = useCallback((onClear: () => void): Promise<void> => {
     return new Promise(resolve => {
-      if (reduceMotion) { onClear(); resolve(); return; }
-      Animated.timing(contentFade, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => {
+      if (reduceMotion) {
         setScreenLines([]);
         onClear();
-        Animated.timing(contentFade, { toValue: 1, duration: 240, useNativeDriver: true }).start(() => resolve());
+        resolve();
+        return;
+      }
+      Animated.timing(contentFade, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => {
+        setScreenLines([]);
+        onClear();
+        Animated.timing(contentFade, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => resolve());
       });
     });
   }, [reduceMotion, contentFade]);
@@ -468,7 +542,7 @@ export default function OnboardingScreen() {
     await transitionScreen(() => setPrevAnswer(name));
 
     await addScreenMessage(
-      `Good to meet you, ${name}. A few quick questions and I'll build your plan. Takes about 30 seconds.`,
+      `Good to meet you, ${name}. To build a plan that actually fits your life, I just need a few quick questions. Takes about 30 seconds.`,
       800
     );
     await addScreenMessage('Where are you at right now with training consistency?', 600);
@@ -615,45 +689,18 @@ export default function OnboardingScreen() {
         />
 
         <Animated.View style={[styles.contentArea, { opacity: contentFade }]}>
-          {/* Header: orb + previous answer */}
-          <View style={styles.coachHeader}>
-            <GlowOrb isTyping={isTyping} />
-            {prevAnswer ? (
-              <View style={styles.prevAnswerPill}>
-                <Text style={styles.prevAnswerText} numberOfLines={1}>{prevAnswer}</Text>
-              </View>
-            ) : <View />}
-          </View>
-
-          {/* Coach text — large typography */}
-          <View style={styles.textArea}>
-            {screenLines.map((line, i) => (
-              <Text
-                key={i}
-                style={[
-                  styles.coachText,
-                  i === screenLines.length - 1 && screenLines.length > 1 && styles.coachTextQuestion,
-                ]}
-              >
-                {line}
-              </Text>
-            ))}
-          </View>
-
-          {/* Bottom: input or options */}
-          <View style={[styles.bottomArea, { paddingBottom: botPad + 12 }]}>
-            {showNameInput && !isTyping && (
-              <NameInput onSubmit={handleNameSubmit} />
-            )}
-            {currentOptions && handleSelect && !isTyping && !showNameInput && (
-              <OptionPanel
-                key={activeOptions}
-                options={currentOptions}
-                onSelect={handleSelect}
-                disabled={optionsDisabled}
-              />
-            )}
-          </View>
+          <FullScreenQuestion
+            coachLines={screenLines}
+            previousAnswer={prevAnswer}
+            isTyping={isTyping}
+            options={currentOptions}
+            onSelect={handleSelect}
+            questionKey={activeOptions}
+            showNameInput={showNameInput}
+            onNameSubmit={handleNameSubmit}
+            optionsDisabled={optionsDisabled}
+            botPad={botPad}
+          />
         </Animated.View>
       </Animated.View>
     </KeyboardAvoidingView>
@@ -808,20 +855,24 @@ const styles = StyleSheet.create({
 
   // ── Option Pills ────────────────────────────────────────────────────────────
   optionPanel: {
-    gap: 10,
+    gap: 12,
     alignItems: 'flex-end',
   },
   optionPillWrap: {
     alignSelf: 'flex-end',
   },
   optionPill: {
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 13,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
   },
   optionPillText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 16,
+    fontSize: 15,
     color: TEXT_PRIMARY,
+    textAlign: 'center',
   },
 });
