@@ -1,0 +1,84 @@
+What makes design feel designed
+1. Intentional tension and release
+Right now everything is evenly spaced, evenly weighted. Good design creates rhythm — moments of density and moments of breath. The stats row should feel tighter, more connected as a unit. The space before "ENTER THE ARENA" should feel like a pause, a beat before the action.
+2. Typography that has a point of view
+"LET'S TRAIN" is bold, but it's not distinctive. Consider:
+
+Tighter letter-spacing on headlines (tracking -2% to -4%)
+A subtle weight contrast — what if "LET'S" was lighter than "TRAIN"?
+The apostrophe matters — is it a straight tick or a proper curly quote?
+"TODAY'S WORKOUT" in all-caps tracked wide looks like a label, not a moment
+
+3. Details that reward attention
+The best apps have layers you notice on the third look:
+
+Does the gold have a subtle gradient, or is it flat #D4A84B?
+Do the stat box borders have the slightest gold tint, or are they pure gray?
+Is there a 1px highlight on top of the workout card suggesting light source?
+Does "SHARP" have the faintest glow, like it's backlit?
+
+4. Motion that means something
+Static screens don't win awards. What happens when:
+
+The readiness score updates? (count up, color shift?)
+The workout card loads? (fade in from bottom? subtle parallax on the image?)
+You tap "ENTER THE ARENA"? (does the gold ripple? does the screen feel like it's opening?)
+Your streak increases? (do the dots fill with a satisfying cascade?)
+
+5. One signature moment
+Every memorable screen has ONE thing you remember. What's ours? Right now, nothing stands out as "the Ludus thing." Candidates:
+
+The readiness score visualization (make it unlike any other app)
+The transition into the workout (the arena entrance moment)
+The streak building (not dots — something that feels like legacy)
+
+
+Personalization that matters
+Time-aware greeting:
+
+Morning (5am-12pm): "Rise, gladiator" / "The arena awaits"
+Afternoon (12pm-5pm): "Back for more" / "Ready to train"
+Evening (5pm-9pm): "End the day strong" / "One more battle"
+Late night (9pm-5am): "Burning the midnight oil" — or gently suggest rest
+
+Readiness-driven UI shifts:
+The whole screen should feel different based on state:
+
+High readiness (85+): Gold accents more vibrant, messaging aggressive ("Push your limits today"), suggest intense protocols
+Mid readiness (60-84): Balanced tone ("Solid session ahead"), standard palette
+Low readiness (<60): Softer gold/amber tones, warmer language ("Recovery is training too"), surface lighter protocols first, maybe the background shifts slightly warmer
+
+Workout card personalization:
+
+Show why this workout was chosen: "Based on your recovery" / "You crushed legs Monday" / "Building on last week"
+If they always skip a certain workout type, don't keep showing it first
+If they have a streak going with a specific protocol, acknowledge it: "Day 4 of Foundations"
+
+Smart defaults based on behavior:
+
+If they always train at 6am, have the workout ready and prominent at 5:55am
+If they open the app but don't train, next open could say "Let's finish what we started"
+Post-workout, the home screen should feel like a victory lap, not immediately push the next session
+
+Name usage (sparingly):
+Don't put their name on every screen — it loses meaning. But on the first open after a milestone: "5 sessions this week, Loz. Gladiator status."
+
+Specific improvements for this screen
+ElementCurrentUpgradeStats rowThree equal boxesReadiness gets 40% width, others split 30% each. Readiness is the hero."-19" deltaSmall gray textSubtle red/coral tint. Maybe a tiny down arrow. This is important info."SHARP" labelJust sitting thereConnect it visually to readiness — maybe it's a badge inside the readiness cardWorkout card imageGeneric kettlebellRotate 2-3 images based on workout type. Or use abstract textures that feel premium."Tap to generate →"Weak CTA"Generate your session →" or just make the whole card feel tappableEnter the Arena buttonFlat yellowAdd 1px darker gold bottom border (depth). Subtle inner shadow. Letters tracked wider.Weekly trackerFunctional but forgettableMake completed days feel earned — slightly larger, maybe a subtle pulse on today
+
+Reference apps to study
+
+Gentler Streak — how they make data feel warm and human
+Slopes — the ski app with beautiful, confident typography
+Oura Ring — readiness visualization that actually communicates
+Headspace — motion design that adds meaning, not decoration
+Things 3 — obsessive attention to spacing, shadows, micro-details
+
+
+Deliverable
+Refined design addressing the above. Include:
+
+Annotations on intentional spacing/typography choices
+At least 3 personalization states shown (high/mid/low readiness)
+Motion specs for key moments (what animates, duration, easing)
+One "signature moment" proposal — the thing people will remember
