@@ -981,12 +981,12 @@ const styles = StyleSheet.create({
     minHeight: 28,
   },
   stepLabel: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 12,
     color: TEXT_SECONDARY,
   },
   skipText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 11,
     color: '#555555',
     letterSpacing: 0.3,
@@ -1057,7 +1057,7 @@ const styles = StyleSheet.create({
     maxWidth: 180,
   },
   prevAnswerText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 13,
     color: TEXT_SECONDARY,
   },
@@ -1067,14 +1067,14 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   coachText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 28,
     color: TEXT_PRIMARY,
     lineHeight: 38,
     letterSpacing: -0.3,
   },
   coachTextQuestion: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 26,
     color: TEXT_PRIMARY,
     lineHeight: 36,
@@ -1102,7 +1102,7 @@ const styles = StyleSheet.create({
   },
   nameInput: {
     flex: 1,
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 16,
     color: TEXT_PRIMARY,
     paddingVertical: 10,
@@ -1123,7 +1123,7 @@ const styles = StyleSheet.create({
   nameSendIcon: {
     fontSize: 18,
     color: 'transparent',
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'DMSans_500Medium',
   },
   nameSendIconActive: {
     color: '#0D0D0D',
@@ -1137,7 +1137,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   pickAllLabel: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 13,
     color: '#6A6A6A',
     width: '100%',
@@ -1157,13 +1157,13 @@ const styles = StyleSheet.create({
     minHeight: 50,
   },
   optionPillText: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'DMSans_500Medium',
     fontSize: 16,
     color: TEXT_PRIMARY,
     textAlign: 'center',
   },
   checkmark: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 14,
     lineHeight: 18,
   },
@@ -1181,7 +1181,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   confirmBtnText: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 15,
     color: '#0D0D0D',
     letterSpacing: 1.2,

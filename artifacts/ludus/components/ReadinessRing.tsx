@@ -87,20 +87,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   score: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 52,
     color: Colors.white,
     lineHeight: 56,
   },
   delta: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 16,
     letterSpacing: 1,
   },
   status: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 13,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
     textTransform: 'uppercase',
   },
 });

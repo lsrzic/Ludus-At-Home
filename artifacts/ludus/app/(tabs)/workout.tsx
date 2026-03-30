@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   timer: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 80,
     color: Colors.white,
     letterSpacing: -2,
@@ -237,16 +237,16 @@ const styles = StyleSheet.create({
     color: Colors.forgeRed,
   },
   restLabel: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 14,
-    letterSpacing: 5,
+    letterSpacing: 4,
     color: Colors.steelBlue,
     marginTop: 4,
   },
   readyLabel: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 12,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
     color: Colors.stoneGrey,
     marginTop: 4,
   },
@@ -270,10 +270,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   exerciseName: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 15,
     color: Colors.white,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
   },
   catTag: {
     alignSelf: 'flex-start',
@@ -282,12 +282,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   catText: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 9,
     letterSpacing: 1,
   },
   exerciseReps: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 18,
     color: Colors.arenaGold,
   },

@@ -521,7 +521,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   headline: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 74,
     color: '#FFFFFF',
     letterSpacing: 1.2,
@@ -572,9 +572,9 @@ const styles = StyleSheet.create({
   },
 
   ctaLabel: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 17,
-    letterSpacing: 5,
+    letterSpacing: 4,
     color: '#ffc003',
   },
 
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginLabel: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 14,
     color: GOLD_MUTED,
     letterSpacing: 0.5,

@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     paddingTop: 2,
   },
   tabLabel: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'DMSans_500Medium',
     fontSize: 10,
     color: Colors.stoneGrey,
     letterSpacing: 0.3,

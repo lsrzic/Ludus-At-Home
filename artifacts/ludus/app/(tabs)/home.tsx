@@ -93,7 +93,13 @@ export default function HomeScreen() {
 
         {/* ── Stats Row ── */}
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#1C1C1E', '#1C1C1E', '#221A0C']}
+            locations={[0, 0.45, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.statCard}
+          >
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{readiness.score}</Text>
               {readiness.delta !== 0 && (
@@ -107,23 +113,35 @@ export default function HomeScreen() {
             </View>
             <Text style={styles.statLabel}>READINESS</Text>
             <Text style={styles.statSub}>{getStatusShort(readiness.score)}</Text>
-          </View>
+          </LinearGradient>
 
-          <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#1C1C1E', '#1C1C1E', '#221A0C']}
+            locations={[0, 0.45, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.statCard}
+          >
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{streak}</Text>
             </View>
             <Text style={styles.statLabel}>STREAK</Text>
             <Text style={styles.statSub}>DAYS</Text>
-          </View>
+          </LinearGradient>
 
-          <View style={styles.statCard}>
+          <LinearGradient
+            colors={['#1C1C1E', '#1C1C1E', '#221A0C']}
+            locations={[0, 0.45, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.statCard}
+          >
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{weeklyVolume}</Text>
             </View>
             <Text style={styles.statLabel}>THIS WEEK</Text>
             <Text style={styles.statSub}>SESSIONS</Text>
-          </View>
+          </LinearGradient>
         </View>
 
         {/* ── Today's Workout ── */}
@@ -245,7 +263,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   iconBtnText: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 22,
     color: Colors.stoneGrey,
   },
@@ -256,16 +274,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   greetingSub: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 14,
     color: Colors.stoneGrey,
     letterSpacing: 0.2,
   },
   greetingMain: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 52,
     color: Colors.white,
-    letterSpacing: 1,
+    letterSpacing: 0.5,
     lineHeight: 54,
     textTransform: 'uppercase',
   },
@@ -277,10 +295,12 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#1E1E1E',
     borderRadius: 16,
     padding: 16,
     gap: 4,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,192,3,0.13)',
   },
   statTop: {
     flexDirection: 'row',
@@ -288,26 +308,26 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   statValue: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 34,
     color: Colors.white,
     lineHeight: 34,
     letterSpacing: 0.5,
   },
   statDelta: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 14,
     paddingBottom: 4,
   },
   statLabel: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 1.5,
     marginTop: 4,
   },
   statSub: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 12,
     color: Colors.arenaGold,
     letterSpacing: 1,
@@ -318,10 +338,10 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   sectionTitle: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 20,
     color: Colors.white,
-    letterSpacing: 1.5,
+    letterSpacing: 1,
     textTransform: 'uppercase',
   },
 
@@ -351,7 +371,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   workoutBadgeText: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 11,
     color: Colors.white,
     letterSpacing: 1,
@@ -366,7 +386,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   durationText: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 11,
     color: Colors.white,
     letterSpacing: 1,
@@ -380,14 +400,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   workoutTag: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 12,
     color: Colors.arenaGold,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
     textTransform: 'uppercase',
   },
   workoutName: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 28,
     color: Colors.white,
     letterSpacing: 0.5,
@@ -397,7 +417,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   workoutCtaText: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'DMSans_500Medium',
     fontSize: 13,
     color: 'rgba(255,255,255,0.55)',
   },
@@ -418,9 +438,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ctaText: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 15,
-    letterSpacing: 4,
+    letterSpacing: 3.5,
     color: '#0A0A0A',
   },
 
@@ -435,13 +455,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dotsLabel: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 12,
     color: Colors.stoneGrey,
     letterSpacing: 1.5,
   },
   dotsStreak: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: 'DMSans_600SemiBold',
     fontSize: 12,
     color: Colors.arenaGold,
     letterSpacing: 0.5,
@@ -477,7 +497,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   dotLabel: {
-    fontFamily: 'Inter_500Medium',
+    fontFamily: 'DMSans_500Medium',
     fontSize: 10,
     color: Colors.stoneGrey,
     letterSpacing: 0.3,

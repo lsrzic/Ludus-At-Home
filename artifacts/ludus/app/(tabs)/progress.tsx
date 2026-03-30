@@ -58,9 +58,9 @@ const arcStyles = StyleSheet.create({
     gap: 10,
   },
   label: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 11,
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: Colors.stoneGrey,
     width: 90,
   },
@@ -84,12 +84,12 @@ const arcStyles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   value: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 13,
     color: Colors.white,
   },
   diff: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 10,
     letterSpacing: 0.5,
   },
@@ -215,13 +215,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 22,
     color: Colors.white,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
   },
   subtitle: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 12,
     color: Colors.stoneGrey,
     lineHeight: 18,
@@ -235,13 +235,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   totalScore: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 32,
     color: Colors.white,
     lineHeight: 36,
   },
   scoreLabel: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 14,
     color: Colors.stoneGrey,
     letterSpacing: 1,
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   insightText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 13,
     color: Colors.stoneGrey,
     lineHeight: 20,
@@ -273,13 +273,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   edgeLabel: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 10,
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: Colors.stoneGrey,
   },
   edgeValue: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 14,
     color: Colors.arenaGold,
     letterSpacing: 1,
@@ -288,9 +288,9 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   sectionTitle: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 11,
-    letterSpacing: 3,
+    letterSpacing: 2.5,
     color: Colors.arenaGold,
   },
   bars: {
@@ -311,14 +311,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statNum: {
-    fontFamily: 'Oswald_700Bold',
+    fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 24,
     color: Colors.championGold,
   },
   statLbl: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 9,
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: Colors.stoneGrey,
   },
 });

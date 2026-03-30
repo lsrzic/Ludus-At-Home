@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 1,

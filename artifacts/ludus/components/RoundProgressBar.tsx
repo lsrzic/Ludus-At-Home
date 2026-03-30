@@ -59,9 +59,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.steelBlue,
   },
   label: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 11,
-    letterSpacing: 2,
+    letterSpacing: 1.5,
     color: Colors.arenaGold,
     textAlign: 'center',
   },
