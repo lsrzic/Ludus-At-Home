@@ -1,0 +1,41 @@
+Redesign the Ludus At Home home screen based on this reference layout, adapted to our gladiator aesthetic.
+Reference attached: [the fitness app screenshot showing photo-forward cards, stats row, "Let's Workout" header]
+What to take from the reference:
+
+Greeting + headline hierarchy ("Hello, Jason" small/muted, "Let's Workout" large/bold)
+Horizontal stats row with icons (calories, time, weight lifted)
+Photo-forward workout cards in a 2-column grid with gradient overlays and text at bottom
+"See all" link on section headers
+Clean vertical rhythm, generous padding, dark background
+
+What to change for Ludus:
+
+Headline becomes "Welcome back" (small) + "Let's Train" (large) — no user name needed initially
+Stats row: Readiness score (with delta indicator like ↓12), current streak, weekly volume
+Cards show protocol type (All-Round, Strength, Conditioning) not body parts
+Featured/recommended card gets a gold "READY" badge
+Gold (#D4A84B) replaces green as accent color throughout
+Background: #141414 (our charcoal), cards: #1E1E1E
+Typography: SF Pro or Inter, not custom
+
+The primary CTA:
+Below the cards, full-width gold button: "ENTER THE ARENA" — this is the emotional climax. Make it feel substantial (56px height, slight gradient, subtle press state).
+Layout spec:
+
+Safe area padding: 20px horizontal
+Stats cards: equal thirds, 16px internal padding, 16px border-radius
+Workout cards: 2-column grid, 12px gap, 20px border-radius, aspect ratio ~1:1
+Section headers: 16px font weight 600, "See all" in muted gray
+
+Streak visualization:
+Under the CTA, show a 7-dot consistency tracker (like the current design but smaller/subtler). Filled dots = completed days this week.
+What NOT to do:
+
+No circular progress rings
+No motivational quotes or filler text
+No excessive iconography
+No gradients on backgrounds (only on button and card overlays)
+Don't make it feel "AI-generated" — avoid overly safe, symmetrical, generic layouts
+
+Deliverable:
+React Native component (Expo compatible), dark theme only, using our existing color tokens. Annotations welcome for spacing/interaction decisions.
