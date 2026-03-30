@@ -640,7 +640,7 @@ export default function OnboardingScreen() {
     });
 
     await delay(1500);
-    router.replace('/home');
+    router.replace('/plan-ready');
   }
 
   function handleSkip() {

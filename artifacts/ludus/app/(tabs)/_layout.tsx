@@ -18,6 +18,8 @@ export default function TabsLayout() {
       <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="victory" options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="progress" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="plan-ready" options={{ animation: 'fade' }} />
+      <Stack.Screen name="trial" options={{ animation: 'slide_from_bottom' }} />
     </Stack>
   );
 }
