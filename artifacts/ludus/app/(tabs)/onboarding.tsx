@@ -787,7 +787,6 @@ const styles = StyleSheet.create({
 
   // ── Large coach text ───────────────────────────────────────────────────────
   textArea: {
-    flex: 1,
     gap: 20,
   },
   coachText: {
@@ -807,7 +806,7 @@ const styles = StyleSheet.create({
 
   // ── Bottom area ────────────────────────────────────────────────────────────
   bottomArea: {
-    paddingTop: 16,
+    paddingTop: 44,
   },
 
   // ── Name Input ─────────────────────────────────────────────────────────────
@@ -855,23 +854,23 @@ const styles = StyleSheet.create({
 
   // ── Option Pills ────────────────────────────────────────────────────────────
   optionPanel: {
-    gap: 12,
+    gap: 14,
     alignItems: 'flex-end',
   },
   optionPillWrap: {
     alignSelf: 'flex-end',
   },
   optionPill: {
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    borderRadius: 32,
+    paddingHorizontal: 28,
+    paddingVertical: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: 58,
   },
   optionPillText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 15,
+    fontSize: 17,
     color: TEXT_PRIMARY,
     textAlign: 'center',
   },
