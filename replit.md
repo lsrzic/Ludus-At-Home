@@ -102,15 +102,15 @@ Expo React Native mobile fitness app — "Ludus At Home". Cinematic "God of War 
 - **Constants**: `constants/colors.ts` (arenaBlack, arenaGold, etc.), `constants/exercises.ts` (exercise library)
 
 #### Onboarding Flow (conversational chat, post-splash)
-- **Design**: Real-time chat UI — Coach L left-aligned, user responses right-aligned. Feels like texting a personal trainer.
-- **Colors**: Background #1C1C1E, coach bubbles #2C2C2E, user bubbles #3A3A3C + 1px gold (#D4A84B) border
+- **Design**: Full-screen-per-question layout — Coach Joe large typography, glowing gold orb (top-left), previous answer pill (top-right), right-aligned option pills at bottom
+- **Colors**: Background #1C1C1E, coach text white 28px, option pills #2A2A2A → gold on tap
 - **Progress**: 4 segmented bar at top, "1 of 4" step indicator, SKIP button
-- **Chat Phase**: Coach L sends 2 intro messages, then asks 4 questions sequentially:
+- **Chat Phase**: Coach Joe sends 2 intro messages, then asks 4 questions sequentially:
   1. Training Consistency (starting / some_weeks / consistent)
   2. Session Duration (10-15 / 20-30 / 30+)
   3. Equipment Level (bodyweight / basic / full_gym)
   4. Primary Goal (strength / fat_loss / endurance / wellness)
-- **Conditional responses**: Each answer triggers a tailored Coach L reply before next question
+- **Conditional responses**: Each answer triggers a tailored Coach Joe reply before cross-fade to next question
 - **Completion**: Final message "We're locked in. Your arena is ready." → 1.5s delay → navigate to Home
 - **Skip**: Applies defaults (some_weeks / 20-30 / bodyweight / wellness), navigates to Home
 - **New UserProfile fields**: `trainingConsistency`, `sessionDuration`, `equipmentLevel`, `primaryGoal`, `onboardingSkipped`, `onboardingCompletedAt`

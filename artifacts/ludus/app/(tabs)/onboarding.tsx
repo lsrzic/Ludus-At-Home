@@ -528,7 +528,7 @@ export default function OnboardingScreen() {
   }, [reduceMotion, contentFade]);
 
   async function runIntro() {
-    await addScreenMessage("Hey — I'm Coach L, your guide inside the arena.", 700);
+    await addScreenMessage("Hey — I'm Coach Joe, your guide inside the arena.", 700);
     await addScreenMessage("Before we get into it — what should I call you?", 600);
     await delay(380);
     setQuestionStep('name');
