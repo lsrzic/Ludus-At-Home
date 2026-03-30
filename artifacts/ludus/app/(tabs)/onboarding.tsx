@@ -501,8 +501,8 @@ export default function OnboardingScreen() {
   const screenFade = useRef(new Animated.Value(0)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
-  const topPad = Platform.OS === 'web' ? 20 : insets.top;
-  const botPad = Platform.OS === 'web' ? 24 : insets.bottom;
+  const topPad = Platform.OS === 'web' ? 20 : Math.max(insets.top, 52);
+  const botPad = Platform.OS === 'web' ? 24 : Math.max(insets.bottom, 16);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
