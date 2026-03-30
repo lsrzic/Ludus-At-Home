@@ -499,7 +499,6 @@ export default function OnboardingScreen() {
 
   const scrollRef = useRef<ScrollView>(null);
   const screenFade = useRef(new Animated.Value(0)).current;
-  const contentFade = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
   const topPad = Platform.OS === 'web' ? 20 : Math.max(insets.top + 12, 70);
@@ -516,17 +515,6 @@ export default function OnboardingScreen() {
   }, []);
 
   const delay = useCallback((ms: number) => new Promise<void>(r => setTimeout(r, ms)), []);
-
-  const fadeContent = useCallback((onClear: () => void): Promise<void> => {
-    return new Promise(resolve => {
-      if (reduceMotion) { onClear(); resolve(); return; }
-      Animated.timing(contentFade, { toValue: 0, duration: 180, useNativeDriver: true }).start(() => {
-        onClear();
-        scrollRef.current?.scrollToEnd({ animated: false });
-        Animated.timing(contentFade, { toValue: 1, duration: 220, useNativeDriver: true }).start(() => resolve());
-      });
-    });
-  }, [reduceMotion, contentFade]);
 
   const addCoachMessage = useCallback((text: string, typingDuration = 900): Promise<void> => {
     return new Promise(resolve => {
@@ -580,7 +568,6 @@ export default function OnboardingScreen() {
     await delay(300);
     setActiveOptions(null);
     await addCoachMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
-    await fadeContent(() => setMessages([]));
     await addCoachMessage("How much time can you realistically give me per session?", 500);
     await delay(420);
     setQuestionStep('q2');
@@ -596,7 +583,6 @@ export default function OnboardingScreen() {
     await delay(300);
     setActiveOptions(null);
     await addCoachMessage(DURATION_REPLIES[value as SessionDurationType], 700);
-    await fadeContent(() => setMessages([]));
     await addCoachMessage("What equipment do you have access to?", 500);
     await delay(420);
     setQuestionStep('q3');
@@ -612,7 +598,6 @@ export default function OnboardingScreen() {
     await delay(300);
     setActiveOptions(null);
     await addCoachMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
-    await fadeContent(() => setMessages([]));
     await addCoachMessage("Last one — what's your main focus right now?", 500);
     await delay(420);
     setQuestionStep('q4');
@@ -723,40 +708,38 @@ export default function OnboardingScreen() {
           showSkip={questionStep !== 'done'}
         />
 
-        <Animated.View style={{ flex: 1, opacity: contentFade }}>
-          <ScrollView
-            ref={scrollRef}
-            style={styles.scrollView}
-            contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 140 }]}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            {messagesWithMeta.map(({ msg, showAvatar }) =>
-              msg.role === 'coach' ? (
-                <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
-              ) : (
-                <UserMessage key={msg.id} text={msg.text} />
-              )
-            )}
-
-            {isTyping && <TypingIndicator />}
-          </ScrollView>
-
-          {showNameInput && !isTyping && (
-            <NameInput onSubmit={handleNameSubmit} />
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scrollView}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 140 }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {messagesWithMeta.map(({ msg, showAvatar }) =>
+            msg.role === 'coach' ? (
+              <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
+            ) : (
+              <UserMessage key={msg.id} text={msg.text} />
+            )
           )}
 
-          {currentOptions && handleSelect && !isTyping && !showNameInput && (
-            <ResponsePanel
-              key={activeOptions}
-              options={currentOptions}
-              onSelect={handleSelect}
-              disabled={optionsDisabled}
-            />
-          )}
+          {isTyping && <TypingIndicator />}
+        </ScrollView>
 
-          <View style={{ height: botPad }} />
-        </Animated.View>
+        {showNameInput && !isTyping && (
+          <NameInput onSubmit={handleNameSubmit} />
+        )}
+
+        {currentOptions && handleSelect && !isTyping && !showNameInput && (
+          <ResponsePanel
+            key={activeOptions}
+            options={currentOptions}
+            onSelect={handleSelect}
+            disabled={optionsDisabled}
+          />
+        )}
+
+        <View style={{ height: botPad }} />
       </Animated.View>
     </KeyboardAvoidingView>
   );
