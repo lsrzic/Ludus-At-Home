@@ -13,56 +13,18 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
 
 const { width } = Dimensions.get('window');
-const CARD_GAP = 12;
 const H_PAD = 20;
-const CARD_W = (width - H_PAD * 2 - CARD_GAP) / 2;
 
-const PROTOCOLS = [
-  {
-    id: 'all-round',
-    type: 'All-Round',
-    tag: 'FULL BODY',
-    duration: '42 MIN',
-    level: 'ADVANCED',
-    ready: true,
-    colors: ['#2E1E08', '#1A1006', '#111'] as readonly [string, string, string],
-    accent: '#D4A84B',
-  },
-  {
-    id: 'strength',
-    type: 'Strength',
-    tag: 'UPPER BODY',
-    duration: '38 MIN',
-    level: 'HARD',
-    ready: false,
-    colors: ['#0E1624', '#0A0F18', '#111'] as readonly [string, string, string],
-    accent: '#4A7FA8',
-  },
-  {
-    id: 'conditioning',
-    type: 'Conditioning',
-    tag: 'CARDIO',
-    duration: '25 MIN',
-    level: 'INTENSE',
-    ready: false,
-    colors: ['#220E0E', '#140808', '#111'] as readonly [string, string, string],
-    accent: '#A84A4A',
-  },
-  {
-    id: 'foundations',
-    type: 'All-Round',
-    tag: 'LEGS + CORE',
-    duration: '35 MIN',
-    level: 'MODERATE',
-    ready: false,
-    colors: ['#0E1A0E', '#081008', '#111'] as readonly [string, string, string],
-    accent: '#4A8A4A',
-  },
-];
+const WORKOUT_LABELS: Record<string, { name: string; tag: string; duration: string }> = {
+  cardio:   { name: 'Engine / Cardio',       tag: 'CONDITIONING',  duration: '39 MIN' },
+  strength: { name: 'Power / Strength',       tag: 'STRENGTH',      duration: '39 MIN' },
+  hybrid:   { name: 'Foundations / All-Round',tag: 'ALL-ROUND',     duration: '42 MIN' },
+};
 
 function getStatusShort(score: number): string {
   if (score >= 85) return 'PEAK';
@@ -73,20 +35,21 @@ function getStatusShort(score: number): string {
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { history, streak } = useUser();
+  const { profile, history, streak } = useUser();
 
   const readiness = useMemo(() => calculateReadiness(history), [history]);
+  const workout = WORKOUT_LABELS[profile?.goal ?? 'hybrid'];
 
   const now = Date.now();
   const dayMs = 86400000;
 
-  const weeklyVolume = useMemo(() => {
-    const count = history.filter(h => h.date > now - 7 * dayMs && h.completed).length;
-    return count;
-  }, [history]);
+  const weeklyVolume = useMemo(
+    () => history.filter(h => h.date > now - 7 * dayMs && h.completed).length,
+    [history]
+  );
 
-  const streakDays = useMemo(() =>
-    Array.from({ length: 7 }, (_, i) => {
+  const streakDays = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => {
       const dayStart = now - (6 - i) * dayMs;
       const done = history.some(h => h.date >= dayStart && h.date < dayStart + dayMs && h.completed);
       return { done, isToday: i === 6 };
@@ -95,17 +58,13 @@ export default function HomeScreen() {
   );
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  const deltaSign = readiness.delta >= 0 ? '+' : '';
+  const deltaSign = readiness.delta > 0 ? '+' : '';
 
   return (
-    <View style={styles.container}>
+    <View style={styles.root}>
       <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingTop: topPad + 8, paddingBottom: botPad + 32 },
-        ]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad + 8, paddingBottom: 24 }]}
         showsVerticalScrollIndicator={false}
       >
 
@@ -122,7 +81,7 @@ export default function HomeScreen() {
             onPress={() => router.push('/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}
           >
-            <Text style={styles.iconBtnText}>↗</Text>
+            <Text style={styles.iconBtnText}>◎</Text>
           </Pressable>
         </View>
 
@@ -167,58 +126,54 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* ── Protocols Section ── */}
+        {/* ── Today's Workout ── */}
         <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>PROTOCOLS</Text>
-            <Pressable style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}>
-              <Text style={styles.seeAll}>See all</Text>
-            </Pressable>
-          </View>
+          <Text style={styles.sectionTitle}>Today's Workout</Text>
 
-          <View style={styles.cardsGrid}>
-            {PROTOCOLS.map((p) => (
-              <Pressable
-                key={p.id}
-                style={({ pressed }) => [styles.card, { opacity: pressed ? 0.88 : 1 }]}
-                onPress={() => router.push('/generate')}
-              >
-                <LinearGradient
-                  colors={p.colors}
-                  start={{ x: 0.2, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={StyleSheet.absoluteFillObject}
-                />
+          <Pressable
+            onPress={() => router.push('/generate')}
+            style={({ pressed }) => [styles.workoutCard, { opacity: pressed ? 0.92 : 1 }]}
+          >
+            {/* Hero image */}
+            <Image
+              source={require('@/assets/images/hero-weights.png')}
+              style={StyleSheet.absoluteFillObject}
+              contentFit="cover"
+              contentPosition="center"
+            />
 
-                {/* Accent bar top */}
-                <View style={[styles.cardAccent, { backgroundColor: p.accent }]} />
+            {/* Gradient overlay — bottom up */}
+            <LinearGradient
+              colors={['transparent', 'rgba(10,6,0,0.55)', 'rgba(10,5,0,0.92)']}
+              locations={[0.3, 0.65, 1]}
+              style={StyleSheet.absoluteFillObject}
+            />
 
-                {/* READY badge */}
-                {p.ready && (
-                  <View style={styles.badgeReady}>
-                    <Text style={styles.badgeText}>READY</Text>
-                  </View>
-                )}
+            {/* Top-left ready badge */}
+            <View style={styles.workoutBadge}>
+              <View style={[styles.readinessDot, {
+                backgroundColor: readiness.score >= 70 ? Colors.arenaGold : Colors.stoneGrey,
+              }]} />
+              <Text style={styles.workoutBadgeText}>{getStatusShort(readiness.score)}</Text>
+            </View>
 
-                {/* Footer */}
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.75)']}
-                  style={styles.cardFooter}
-                >
-                  <Text style={styles.cardTag}>{p.tag}</Text>
-                  <Text style={styles.cardType}>{p.type}</Text>
-                  <View style={styles.cardMeta}>
-                    <Text style={styles.cardDetail}>{p.duration}</Text>
-                    <Text style={styles.cardDot}>·</Text>
-                    <Text style={styles.cardDetail}>{p.level}</Text>
-                  </View>
-                </LinearGradient>
-              </Pressable>
-            ))}
-          </View>
+            {/* Duration top-right */}
+            <View style={styles.durationTag}>
+              <Text style={styles.durationText}>{workout.duration}</Text>
+            </View>
+
+            {/* Footer content */}
+            <View style={styles.workoutFooter}>
+              <Text style={styles.workoutTag}>{workout.tag}</Text>
+              <Text style={styles.workoutName}>{workout.name}</Text>
+              <View style={styles.workoutCta}>
+                <Text style={styles.workoutCtaText}>Tap to generate →</Text>
+              </View>
+            </View>
+          </Pressable>
         </View>
 
-        {/* ── CTA ── */}
+        {/* ── ENTER THE ARENA CTA ── */}
         <Pressable
           onPress={() => router.push('/generate')}
           style={({ pressed }) => [styles.ctaWrap, { transform: [{ scale: pressed ? 0.974 : 1 }] }]}
@@ -259,12 +214,15 @@ export default function HomeScreen() {
         </View>
 
       </ScrollView>
+
+      {/* ── Bottom Nav ── */}
+      <BottomNav />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
     backgroundColor: Colors.iron,
   },
@@ -288,7 +246,7 @@ const styles = StyleSheet.create({
   },
   iconBtnText: {
     fontFamily: 'Oswald_400Regular',
-    fontSize: 20,
+    fontSize: 22,
     color: Colors.stoneGrey,
   },
 
@@ -357,97 +315,87 @@ const styles = StyleSheet.create({
   sectionBlock: {
     gap: 14,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
   sectionTitle: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 16,
+    fontSize: 18,
     color: Colors.white,
-    letterSpacing: 0.3,
-  },
-  seeAll: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 13,
-    color: Colors.stoneGrey,
+    letterSpacing: -0.1,
   },
 
-  /* Cards Grid */
-  cardsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: CARD_GAP,
-  },
-  card: {
-    width: CARD_W,
-    height: CARD_W,
+  /* Workout Card */
+  workoutCard: {
+    width: '100%',
+    height: 220,
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#1E1E1E',
   },
-  cardAccent: {
+  workoutBadge: {
     position: 'absolute',
-    top: 0,
-    left: 20,
-    width: 28,
-    height: 2,
-    borderBottomLeftRadius: 2,
-    borderBottomRightRadius: 2,
+    top: 14,
+    left: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
   },
-  badgeReady: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
-    backgroundColor: Colors.arenaGold,
+  readinessDot: {
+    width: 7,
+    height: 7,
     borderRadius: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
   },
-  badgeText: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 9,
-    color: '#0A0A0A',
-    letterSpacing: 1.5,
+  workoutBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: Colors.white,
+    letterSpacing: 1,
   },
-  cardFooter: {
+  durationTag: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  durationText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 11,
+    color: Colors.white,
+    letterSpacing: 1,
+  },
+  workoutFooter: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 14,
-    paddingBottom: 14,
-    paddingTop: 28,
-    gap: 2,
-  },
-  cardTag: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 9,
-    color: 'rgba(255,255,255,0.5)',
-    letterSpacing: 1.5,
-  },
-  cardType: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 16,
-    color: Colors.white,
-    letterSpacing: -0.2,
-    lineHeight: 18,
-  },
-  cardMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    padding: 18,
     gap: 4,
-    marginTop: 2,
   },
-  cardDetail: {
+  workoutTag: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 10,
+    color: Colors.arenaGold,
+    letterSpacing: 2,
+  },
+  workoutName: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 22,
+    color: Colors.white,
+    letterSpacing: -0.3,
+    lineHeight: 26,
+  },
+  workoutCta: {
+    marginTop: 6,
+  },
+  workoutCtaText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.5)',
-  },
-  cardDot: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.3)',
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.55)',
   },
 
   /* CTA */
