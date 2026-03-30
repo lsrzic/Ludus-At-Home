@@ -1,0 +1,35 @@
+The existing design feels generic and AI-generated — circular progress ring, predictable card layout, safe typography. It doesn't evoke the visceral feeling of stepping into an arena. There's no tension, no anticipation, no emotional pull. It looks like every other fitness app.
+What this screen needs to achieve:
+
+Create genuine anticipation — the user should feel a physical pull to tap "Enter the Arena"
+Feel premium and crafted, not templated
+Honor the gladiator/arena theme without being cheesy or on-the-nose
+Make the readiness score feel consequential, not just decorative
+Reduce visual clutter while increasing emotional impact
+
+Design direction:
+
+Think less "fitness app" and more "elite training interface meets luxury brand meets cinematic title sequence"
+Reference the tension of a Succession title card, the restraint of Aesop packaging, the anticipation of a fight night promo
+The dark charcoal (#1A1A1A) and gold (#D4A84B) palette stays, but gold should feel earned, not splashed everywhere
+Typography should have presence — consider dramatic scale contrasts, not everything medium-weighted and safe
+White space should feel intentional and charged, not empty
+Motion and micro-interactions matter — describe how elements should animate
+
+Specific elements to reconsider:
+
+The circular readiness ring: Is this the most compelling way to show readiness? Could it be more architectural, more unexpected?
+"PUSH HARD TODAY": This feels like filler. What would Coach L actually say that lands?
+The protocol card: How do we make this feel like a mission briefing, not a calendar entry?
+"ENTER THE ARENA" button: This is the emotional climax of the screen — how do we make tapping it feel like stepping through the tunnel?
+The streak tracker: Currently forgettable — how do we make consistency feel like building a legacy?
+
+Constraints:
+
+Mobile-first (iPhone frame)
+Must remain scannable and usable, not just beautiful
+Accessibility matters — contrast ratios, touch targets
+This is React Native/Expo, so keep implementation realistic
+
+Deliverable:
+High-fidelity design with annotations explaining the "why" behind key decisions. Show how this screen breathes, not just how it looks static.
