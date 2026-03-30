@@ -1,12 +1,14 @@
 import React from "react";
 
+const Y = '#ffc003';
+
 export function MissionScreen() {
   return (
     <div
       style={{
         width: 390,
         minHeight: 844,
-        backgroundColor: "#141414",
+        backgroundColor: "#0a0a0a",
         overflow: "hidden",
         position: "relative",
         display: "flex",
@@ -21,29 +23,18 @@ export function MissionScreen() {
           height: 460,
           position: "relative",
           overflow: "hidden",
-          background:
-            "linear-gradient(180deg, #0A0A0A 0%, #1A1408 30%, #2A1F08 55%, #141414 100%)",
+          background: "linear-gradient(180deg, #000000 0%, #0d0d0d 30%, #111111 55%, #0a0a0a 100%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
         }}
       >
-        {/* Layered radial gradient & texture */}
+        {/* Radial glow */}
         <div
           style={{
             position: "absolute",
             inset: 0,
-            background:
-              "radial-gradient(circle at 50% 100%, rgba(212,168,75,0.15) 0%, transparent 60%)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background:
-              "repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 4px)",
+            background: `radial-gradient(circle at 50% 100%, rgba(255,192,3,0.1) 0%, transparent 60%)`,
             pointerEvents: "none",
           }}
         />
@@ -70,7 +61,7 @@ export function MissionScreen() {
           >
             LUDUS
           </div>
-          <div style={{ color: "#6A6A6A", fontSize: 16 }}>◎</div>
+          <div style={{ color: "#444444", fontSize: 16 }}>◎</div>
         </div>
 
         {/* Center-top area */}
@@ -79,7 +70,7 @@ export function MissionScreen() {
             marginTop: 40,
             fontSize: 11,
             fontWeight: 400,
-            color: "rgba(255,255,255,0.5)",
+            color: "rgba(255,255,255,0.4)",
             letterSpacing: 4,
             zIndex: 10,
           }}
@@ -99,7 +90,7 @@ export function MissionScreen() {
         >
           <div
             style={{
-              color: "#6A6A6A",
+              color: "#444444",
               fontSize: 9,
               letterSpacing: 4,
               marginBottom: -10,
@@ -114,7 +105,7 @@ export function MissionScreen() {
               fontWeight: 900,
               fontSize: 120,
               color: "#FFFFFF",
-              textShadow: "0 0 60px rgba(212,168,75,0.4)",
+              textShadow: `0 0 60px rgba(255,192,3,0.3)`,
               lineHeight: 1,
             }}
           >
@@ -125,7 +116,7 @@ export function MissionScreen() {
               fontFamily: "'Oswald', sans-serif",
               fontWeight: 600,
               fontSize: 18,
-              color: "#C0392B",
+              color: "#888888",
               marginTop: 4,
             }}
           >
@@ -136,7 +127,7 @@ export function MissionScreen() {
               fontFamily: "'Oswald', sans-serif",
               fontWeight: 400,
               fontSize: 10,
-              color: "#D4A84B",
+              color: Y,
               letterSpacing: 2,
               marginTop: 8,
             }}
@@ -153,7 +144,7 @@ export function MissionScreen() {
             left: 0,
             right: 0,
             height: 100,
-            background: "linear-gradient(180deg, transparent 0%, #141414 100%)",
+            background: "linear-gradient(180deg, transparent 0%, #0a0a0a 100%)",
             pointerEvents: "none",
           }}
         />
@@ -163,9 +154,9 @@ export function MissionScreen() {
       <div
         style={{
           width: "100%",
-          backgroundColor: "#1E1E1E",
-          borderTop: "1px solid rgba(212,168,75,0.2)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          backgroundColor: "#141414",
+          borderTop: `1px solid rgba(255,192,3,0.2)`,
+          borderBottom: "1px solid rgba(255,255,255,0.04)",
           padding: "18px 20px",
           display: "flex",
           justifyContent: "space-between",
@@ -175,7 +166,7 @@ export function MissionScreen() {
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <div
             style={{
-              color: "#6A6A6A",
+              color: "#444444",
               fontWeight: 600,
               fontSize: 9,
               letterSpacing: 2,
@@ -196,7 +187,7 @@ export function MissionScreen() {
           </div>
           <div
             style={{
-              color: "#D4A84B",
+              color: Y,
               fontWeight: 500,
               fontSize: 10,
               letterSpacing: 2,
@@ -209,7 +200,7 @@ export function MissionScreen() {
           style={{
             fontFamily: "'Oswald', sans-serif",
             fontSize: 36,
-            color: "#D4A84B",
+            color: Y,
             paddingLeft: 20,
             cursor: "pointer",
           }}
@@ -223,14 +214,12 @@ export function MissionScreen() {
         style={{
           width: "100%",
           height: 64,
-          background: "linear-gradient(90deg, #C88A28, #D4A84B, #C48A25)",
+          backgroundColor: Y,
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          boxShadow:
-            "inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -1px 0 rgba(0,0,0,0.3), 0 4px 24px rgba(212,168,75,0.35)",
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.2), inset 0 -1px 0 rgba(0,0,0,0.2), 0 4px 24px rgba(255,192,3,0.3)`,
           cursor: "pointer",
-          marginTop: "auto", // Push down towards bottom, or just let it sit. Actually layout says top to bottom.
         }}
       >
         <div
@@ -238,7 +227,7 @@ export function MissionScreen() {
             fontFamily: "'Oswald', sans-serif",
             fontWeight: 700,
             fontSize: 16,
-            color: "#0A0A0A",
+            color: "#000000",
             letterSpacing: 8,
           }}
         >
@@ -283,7 +272,7 @@ export function MissionScreen() {
           >
             <div
               style={{
-                color: "#6A6A6A",
+                color: "#444444",
                 fontSize: 10,
                 letterSpacing: 1,
                 fontWeight: 500,
@@ -296,12 +285,12 @@ export function MissionScreen() {
                 width: 16,
                 height: 16,
                 borderRadius: "50%",
-                backgroundColor: "rgba(212,168,75,0.1)",
-                border: "1px solid #D4A84B",
+                backgroundColor: `rgba(255,192,3,0.1)`,
+                border: `1px solid ${Y}`,
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                color: "#D4A84B",
+                color: Y,
                 fontSize: 10,
                 fontWeight: 700,
               }}
@@ -335,15 +324,15 @@ export function MissionScreen() {
 
             if (item.status === "done") {
               height = "60%";
-              background = "linear-gradient(180deg, #D4A84B 0%, #C88A28 100%)";
+              background = Y;
             } else if (item.status === "today") {
               height = "20%";
-              background = "linear-gradient(180deg, #D4A84B 0%, #C88A28 100%)";
-              boxShadow = "0 0 10px rgba(212,168,75,0.5)";
+              background = Y;
+              boxShadow = `0 0 10px rgba(255,192,3,0.4)`;
             } else if (item.status === "empty") {
               height = "2px";
               background = "transparent";
-              borderBottom = "2px solid #D4A84B";
+              borderBottom = `2px solid ${Y}`;
             }
 
             return (
@@ -377,7 +366,7 @@ export function MissionScreen() {
                 </div>
                 <div
                   style={{
-                    color: item.status === "today" ? "#D4A84B" : "#6A6A6A",
+                    color: item.status === "today" ? Y : "#444444",
                     fontSize: 9,
                     fontWeight: item.status === "today" ? 700 : 500,
                   }}
