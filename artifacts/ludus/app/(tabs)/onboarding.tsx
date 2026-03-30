@@ -384,7 +384,7 @@ function OptionPanel({
           <OptionPill
             label={opt.label}
             onPress={() => handleSelect(opt.value, opt.label, i)}
-            animDelay={i * 100}
+            animDelay={i * 60}
             disabled={!!selected || disabled}
           />
         </Animated.View>
