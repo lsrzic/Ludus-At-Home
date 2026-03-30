@@ -1,5 +1,4 @@
 import {
-  BarlowCondensed_300Light,
   BarlowCondensed_400Regular,
   BarlowCondensed_600SemiBold,
   BarlowCondensed_700Bold,
@@ -36,7 +35,6 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    BarlowCondensed_300Light,
     BarlowCondensed_400Regular,
     BarlowCondensed_600SemiBold,
     BarlowCondensed_700Bold,
