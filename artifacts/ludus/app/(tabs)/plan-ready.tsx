@@ -278,26 +278,28 @@ export default function PlanReadyScreen() {
         )}
 
         {phase === 'complete' && (
-          <>
-            <Animated.View style={[styles.completeRingOuter, { opacity: innerGlowAnim }]} />
-            <Animated.View style={[styles.completeRingMiddle, { opacity: innerGlowAnim }]} />
+          <View style={styles.completeLayout}>
+            <View style={styles.circleSection}>
+              <Animated.View style={[styles.completeRingOuter, { opacity: innerGlowAnim }]} />
+              <Animated.View style={[styles.completeRingMiddle, { opacity: innerGlowAnim }]} />
 
-            <View style={styles.completeCircle}>
-              <LinearGradient
-                colors={['#FFE08A', '#E8C870', '#C8983C']}
-                style={styles.completeGradient}
-              >
-                <Text style={styles.checkmark}>✓</Text>
-              </LinearGradient>
-            </View>
-
-            {showBurst && (
-              <View style={styles.burstOrigin}>
-                {Array.from({ length: 20 }).map((_, i) => (
-                  <BurstParticle key={i} index={i} total={20} />
-                ))}
+              <View style={styles.completeCircle}>
+                <LinearGradient
+                  colors={['#FFE08A', '#E8C870', '#C8983C']}
+                  style={styles.completeGradient}
+                >
+                  <Text style={styles.checkmark}>✓</Text>
+                </LinearGradient>
               </View>
-            )}
+
+              {showBurst && (
+                <View style={[styles.burstOrigin, { pointerEvents: 'none' }]}>
+                  {Array.from({ length: 20 }).map((_, i) => (
+                    <BurstParticle key={i} index={i} total={20} />
+                  ))}
+                </View>
+              )}
+            </View>
 
             <Animated.View style={[styles.completeTextBlock, { opacity: titleAnim, transform: [{ scale: titleScale }] }]}>
               <Text style={styles.completeLabel}>YOUR PLAN</Text>
@@ -329,7 +331,7 @@ export default function PlanReadyScreen() {
                 <Text style={styles.skipText}>Skip for now</Text>
               </Pressable>
             </Animated.View>
-          </>
+          </View>
         )}
       </View>
 
@@ -465,6 +467,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  completeLayout: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  circleSection: {
+    width: COMPLETE_RING + 80,
+    height: COMPLETE_RING + 80,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 36,
+  },
   completeRingOuter: {
     position: 'absolute',
     width: COMPLETE_RING + 80,
@@ -488,7 +504,6 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING,
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
-    marginBottom: 32,
     shadowColor: Colors.championGold,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
@@ -507,7 +522,6 @@ const styles = StyleSheet.create({
   },
   burstOrigin: {
     position: 'absolute',
-    top: '28%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -536,12 +550,10 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
     textAlign: 'center',
     lineHeight: 22,
-    paddingHorizontal: 40,
-    marginBottom: 48,
+    marginBottom: 40,
   },
   ctaBlock: {
     width: '100%',
-    paddingHorizontal: 32,
     alignItems: 'center',
     gap: 16,
   },
