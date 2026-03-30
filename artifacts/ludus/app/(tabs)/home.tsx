@@ -259,13 +259,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     fontSize: 14,
     color: Colors.stoneGrey,
+    letterSpacing: 0.2,
   },
   greetingMain: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 36,
+    fontFamily: 'Oswald_700Bold',
+    fontSize: 52,
     color: Colors.white,
-    letterSpacing: -0.5,
-    lineHeight: 40,
+    letterSpacing: 1,
+    lineHeight: 54,
+    textTransform: 'uppercase',
   },
 
   /* Stats Row */
@@ -286,16 +288,16 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   statValue: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 28,
+    fontFamily: 'Oswald_700Bold',
+    fontSize: 34,
     color: Colors.white,
-    lineHeight: 30,
-    letterSpacing: -0.5,
+    lineHeight: 34,
+    letterSpacing: 0.5,
   },
   statDelta: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 12,
-    paddingBottom: 3,
+    fontFamily: 'Oswald_400Regular',
+    fontSize: 14,
+    paddingBottom: 4,
   },
   statLabel: {
     fontFamily: 'Inter_600SemiBold',
@@ -305,10 +307,10 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   statSub: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 11,
+    fontFamily: 'Oswald_400Regular',
+    fontSize: 12,
     color: Colors.arenaGold,
-    letterSpacing: 0.5,
+    letterSpacing: 1,
   },
 
   /* Section */
@@ -316,10 +318,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   sectionTitle: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 18,
+    fontFamily: 'Oswald_700Bold',
+    fontSize: 20,
     color: Colors.white,
-    letterSpacing: -0.1,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
 
   /* Workout Card */
@@ -377,17 +380,18 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   workoutTag: {
-    fontFamily: 'Inter_600SemiBold',
-    fontSize: 10,
+    fontFamily: 'Oswald_400Regular',
+    fontSize: 12,
     color: Colors.arenaGold,
-    letterSpacing: 2,
+    letterSpacing: 3,
+    textTransform: 'uppercase',
   },
   workoutName: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 22,
+    fontFamily: 'Oswald_700Bold',
+    fontSize: 28,
     color: Colors.white,
-    letterSpacing: -0.3,
-    lineHeight: 26,
+    letterSpacing: 0.5,
+    lineHeight: 32,
   },
   workoutCta: {
     marginTop: 6,
