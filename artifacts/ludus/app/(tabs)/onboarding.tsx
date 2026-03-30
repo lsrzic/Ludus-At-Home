@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -8,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -27,6 +29,7 @@ import {
 
 const GOLD = '#D4A84B';
 const BG = '#1C1C1E';
+const BG_DARK = '#0D0D0D';
 const TEXT_PRIMARY = '#FFFFFF';
 const TEXT_SECONDARY = '#8E8E93';
 const PROGRESS_INACTIVE = '#3A3A3C';
@@ -188,12 +191,14 @@ function GlowOrb({ isTyping }: { isTyping: boolean }) {
   }, [isTyping]);
 
   return (
-    <Animated.View
-      style={[
-        styles.glowOrb,
-        { transform: [{ scale: pulse }], opacity },
-      ]}
-    />
+    <View style={styles.glowOrbRing}>
+      <Animated.View
+        style={[
+          styles.glowOrb,
+          { transform: [{ scale: pulse }], opacity },
+        ]}
+      />
+    </View>
   );
 }
 
@@ -280,7 +285,7 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
   );
 }
 
-// ─── Option Pill ──────────────────────────────────────────────────────────────
+// ─── Option Pill (single-select) ──────────────────────────────────────────────
 function OptionPill({
   label,
   onPress,
@@ -293,9 +298,10 @@ function OptionPill({
   disabled: boolean;
 }) {
   const enterFade = useRef(new Animated.Value(0)).current;
-  const enterSlide = useRef(new Animated.Value(14)).current;
+  const enterSlide = useRef(new Animated.Value(10)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const bgAnim = useRef(new Animated.Value(0)).current;
+  const checkScale = useRef(new Animated.Value(0)).current;
   const [tapped, setTapped] = useState(false);
 
   useEffect(() => {
@@ -311,27 +317,31 @@ function OptionPill({
     if (disabled || tapped) return;
     setTapped(true);
 
-    if (Platform.OS !== 'web') {
+    if (Platform.OS === 'ios') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
     Animated.sequence([
-      Animated.timing(scale, { toValue: 0.95, duration: 100, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1.0, duration: 100, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.05, duration: 75, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.0, duration: 75, useNativeDriver: true }),
     ]).start();
 
     Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+
+    Animated.timing(checkScale, { toValue: 1, duration: 120, useNativeDriver: true }).start();
+
     setTimeout(onPress, 300);
   };
 
   const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#2A2A2A', GOLD] });
   const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', '#0D0D0D'] });
 
   return (
     <Animated.View
       style={[
         styles.optionPillWrap,
-        { opacity: enterFade, transform: [{ translateX: enterSlide }, { scale }] },
+        { opacity: enterFade, transform: [{ translateY: enterSlide }, { scale }] },
       ]}
     >
       <Pressable
@@ -345,13 +355,104 @@ function OptionPill({
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
+          <Animated.Text style={[styles.checkmark, { color: checkClr, transform: [{ scale: checkScale }] }]}>
+            ✓
+          </Animated.Text>
         </Animated.View>
       </Pressable>
     </Animated.View>
   );
 }
 
-// ─── Option Panel ─────────────────────────────────────────────────────────────
+// ─── Multi-select Option Pill (for q4) ────────────────────────────────────────
+function MultiOptionPill({
+  label,
+  selected,
+  onPress,
+  animDelay,
+  disabled,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  animDelay: number;
+  disabled: boolean;
+}) {
+  const enterFade = useRef(new Animated.Value(0)).current;
+  const enterSlide = useRef(new Animated.Value(10)).current;
+  const scale = useRef(new Animated.Value(1)).current;
+  const bgAnim = useRef(new Animated.Value(0)).current;
+  const checkScale = useRef(new Animated.Value(0)).current;
+  const prevSelected = useRef(false);
+
+  useEffect(() => {
+    setTimeout(() => {
+      Animated.parallel([
+        Animated.timing(enterFade, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.timing(enterSlide, { toValue: 0, duration: 250, useNativeDriver: true }),
+      ]).start();
+    }, animDelay);
+  }, []);
+
+  useEffect(() => {
+    if (selected && !prevSelected.current) {
+      Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+      Animated.timing(checkScale, { toValue: 1, duration: 120, useNativeDriver: true }).start();
+    } else if (!selected && prevSelected.current) {
+      Animated.timing(bgAnim, { toValue: 0, duration: 150, useNativeDriver: false }).start();
+      Animated.timing(checkScale, { toValue: 0, duration: 120, useNativeDriver: true }).start();
+    }
+    prevSelected.current = selected;
+  }, [selected]);
+
+  const handlePress = () => {
+    if (disabled) return;
+
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 1.05, duration: 75, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1.0, duration: 75, useNativeDriver: true }),
+    ]).start();
+
+    onPress();
+  };
+
+  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#2A2A2A', GOLD] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', '#0D0D0D'] });
+
+  return (
+    <Animated.View
+      style={[
+        styles.optionPillWrap,
+        { opacity: enterFade, transform: [{ translateY: enterSlide }, { scale }] },
+      ]}
+    >
+      <Pressable
+        onPress={handlePress}
+        disabled={disabled}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: selected }}
+        accessibilityLabel={label}
+        style={{ minHeight: 44, justifyContent: 'center' }}
+      >
+        <Animated.View style={[styles.optionPill, { backgroundColor: bg }]}>
+          <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
+            {label}
+          </Animated.Text>
+          <Animated.Text style={[styles.checkmark, { color: checkClr, transform: [{ scale: checkScale }] }]}>
+            ✓
+          </Animated.Text>
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+// ─── Single-select Option Panel ───────────────────────────────────────────────
 function OptionPanel({
   options,
   onSelect,
@@ -380,15 +481,102 @@ function OptionPanel({
   return (
     <View style={styles.optionPanel}>
       {options.map((opt, i) => (
-        <Animated.View key={opt.value} style={{ opacity: otherFades[i], alignSelf: 'flex-end' }}>
+        <Animated.View key={opt.value} style={{ opacity: otherFades[i] }}>
           <OptionPill
             label={opt.label}
             onPress={() => handleSelect(opt.value, opt.label, i)}
-            animDelay={i * 60}
+            animDelay={i * 80}
             disabled={!!selected || disabled}
           />
         </Animated.View>
       ))}
+    </View>
+  );
+}
+
+// ─── Multi-select Option Panel (for q4) ───────────────────────────────────────
+function MultiSelectPanel({
+  options,
+  onConfirm,
+  disabled,
+}: {
+  options: { value: string; label: string }[];
+  onConfirm: (values: string[], labels: string[]) => void;
+  disabled: boolean;
+}) {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const confirmFade = useRef(new Animated.Value(0)).current;
+  const confirmSlide = useRef(new Animated.Value(10)).current;
+  const hasConfirmed = useRef(false);
+
+  const toggleOption = (value: string) => {
+    if (disabled || hasConfirmed.current) return;
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (next.has(value)) {
+        next.delete(value);
+      } else {
+        next.add(value);
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (selected.size > 0) {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 0, duration: 180, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 10, duration: 180, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [selected.size]);
+
+  const handleConfirm = () => {
+    if (selected.size === 0 || hasConfirmed.current || disabled) return;
+    hasConfirmed.current = true;
+
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+
+    const values = Array.from(selected);
+    const labels = options.filter(o => selected.has(o.value)).map(o => o.label);
+    onConfirm(values, labels);
+  };
+
+  return (
+    <View style={styles.optionPanel}>
+      <Text style={styles.pickAllLabel}>Pick all that apply</Text>
+      {options.map((opt, i) => (
+        <MultiOptionPill
+          key={opt.value}
+          label={opt.label}
+          selected={selected.has(opt.value)}
+          onPress={() => toggleOption(opt.value)}
+          animDelay={i * 80}
+          disabled={disabled || hasConfirmed.current}
+        />
+      ))}
+      <Animated.View
+        style={[
+          styles.confirmBtnWrap,
+          { opacity: confirmFade, transform: [{ translateY: confirmSlide }], pointerEvents: selected.size > 0 ? 'auto' : 'none' },
+        ]}
+      >
+        <Pressable
+          onPress={handleConfirm}
+          style={styles.confirmBtn}
+          accessibilityRole="button"
+          accessibilityLabel="Confirm selections"
+        >
+          <Text style={styles.confirmBtnText}>CONFIRM</Text>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }
@@ -400,23 +588,44 @@ function FullScreenQuestion({
   isTyping,
   options,
   onSelect,
+  onMultiConfirm,
   questionKey,
   showNameInput,
   onNameSubmit,
   optionsDisabled,
   botPad,
+  isMultiSelect,
 }: {
   coachLines: string[];
   previousAnswer: string | null;
   isTyping: boolean;
   options: { value: string; label: string }[] | null;
   onSelect: ((value: string, label: string) => void) | null;
+  onMultiConfirm: ((values: string[], labels: string[]) => void) | null;
   questionKey: string | null;
   showNameInput: boolean;
   onNameSubmit: (name: string) => void;
   optionsDisabled: boolean;
   botPad: number;
+  isMultiSelect: boolean;
 }) {
+  const scrollRef = useRef<ScrollView>(null);
+  const [showTopFade, setShowTopFade] = useState(false);
+  const topFadeAnim = useRef(new Animated.Value(0)).current;
+
+  const handleScroll = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+    const y = event.nativeEvent.contentOffset.y;
+    const shouldShow = y > 8;
+    if (shouldShow !== showTopFade) {
+      setShowTopFade(shouldShow);
+      Animated.timing(topFadeAnim, {
+        toValue: shouldShow ? 1 : 0,
+        duration: 200,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
+
   return (
     <>
       {/* Header: orb (left) + previous answer pill (right) */}
@@ -429,34 +638,64 @@ function FullScreenQuestion({
         ) : <View />}
       </View>
 
-      {/* Large coach typography */}
-      <View style={styles.textArea}>
-        {coachLines.map((line, i) => (
-          <Text
-            key={i}
-            style={[
-              styles.coachText,
-              i === coachLines.length - 1 && coachLines.length > 1 && styles.coachTextQuestion,
-            ]}
-          >
-            {line}
-          </Text>
-        ))}
-      </View>
+      {/* Scroll area with top fade affordance */}
+      <View style={styles.scrollContainer}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+        >
+          {/* Large coach typography */}
+          <View style={styles.textArea}>
+            {coachLines.map((line, i) => (
+              <Text
+                key={i}
+                style={[
+                  styles.coachText,
+                  i === coachLines.length - 1 && coachLines.length > 1 && styles.coachTextQuestion,
+                ]}
+              >
+                {line}
+              </Text>
+            ))}
+          </View>
 
-      {/* Bottom: name input or option pills */}
-      <View style={[styles.bottomArea, { paddingBottom: botPad + 12 }]}>
-        {showNameInput && !isTyping && (
-          <NameInput onSubmit={onNameSubmit} />
-        )}
-        {options && onSelect && !isTyping && !showNameInput && (
-          <OptionPanel
-            key={questionKey ?? 'options'}
-            options={options}
-            onSelect={onSelect}
-            disabled={optionsDisabled}
+          {/* Bottom: name input or option pills */}
+          <View style={[styles.bottomArea, { paddingBottom: botPad + 12 }]}>
+            {showNameInput && !isTyping && (
+              <NameInput onSubmit={onNameSubmit} />
+            )}
+            {options && !isTyping && !showNameInput && (
+              isMultiSelect && onMultiConfirm ? (
+                <MultiSelectPanel
+                  key={questionKey ?? 'multi-options'}
+                  options={options}
+                  onConfirm={onMultiConfirm}
+                  disabled={optionsDisabled}
+                />
+              ) : onSelect ? (
+                <OptionPanel
+                  key={questionKey ?? 'options'}
+                  options={options}
+                  onSelect={onSelect}
+                  disabled={optionsDisabled}
+                />
+              ) : null
+            )}
+          </View>
+        </ScrollView>
+
+        {/* Top scroll affordance gradient */}
+        <Animated.View
+          style={[styles.topScrollFade, { opacity: topFadeAnim, pointerEvents: 'none' }]}
+        >
+          <LinearGradient
+            colors={[BG_DARK, 'transparent']}
+            style={StyleSheet.absoluteFillObject}
           />
-        )}
+        </Animated.View>
       </View>
     </>
   );
@@ -602,20 +841,23 @@ export default function OnboardingScreen() {
     setOptionsDisabled(false);
   }
 
-  async function handleGoalSelect(value: string, label: string) {
+  async function handleGoalMultiConfirm(values: string[], labels: string[]) {
     setOptionsDisabled(true);
 
     const resolvedConsistency = consistency ?? 'some_weeks';
     const resolvedDuration = duration ?? '20-30';
     const resolvedEquipment = equipment ?? 'bodyweight';
-    const resolvedGoal = value as PrimaryGoalType;
+    const primaryGoal = (values[0] ?? 'wellness') as PrimaryGoalType;
     const name = userName;
 
     await delay(300);
     setActiveOptions(null);
-    await addScreenMessage(GOAL_REPLIES[resolvedGoal], 700);
 
-    await transitionScreen(() => setPrevAnswer(label));
+    const replyGoal = primaryGoal in GOAL_REPLIES ? primaryGoal : 'wellness';
+    await addScreenMessage(GOAL_REPLIES[replyGoal as PrimaryGoalType], 700);
+
+    const displayLabel = labels.join(', ');
+    await transitionScreen(() => setPrevAnswer(displayLabel));
 
     const writingMsg = name ? `Writing up your plan now, ${name}...` : 'Writing up your plan now...';
     await addScreenMessage(writingMsg, 1200);
@@ -627,14 +869,14 @@ export default function OnboardingScreen() {
 
     await saveProfile({
       level: mapTrainingConsistencyToLevel(resolvedConsistency),
-      goal: mapPrimaryGoalToGoal(resolvedGoal),
+      goal: mapPrimaryGoalToGoal(primaryGoal),
       equipment: mapEquipmentLevelToEquipment(resolvedEquipment),
       onboardingComplete: true,
       name: name || undefined,
       trainingConsistency: resolvedConsistency,
       sessionDuration: resolvedDuration,
       equipmentLevel: resolvedEquipment,
-      primaryGoal: resolvedGoal,
+      primaryGoal: primaryGoal,
       onboardingCompletedAt: Date.now(),
       onboardingSkipped: false,
     });
@@ -672,8 +914,9 @@ export default function OnboardingScreen() {
   const handleSelect =
     activeOptions === 'q1' ? handleConsistencySelect :
     activeOptions === 'q2' ? handleDurationSelect :
-    activeOptions === 'q3' ? handleEquipmentSelect :
-    activeOptions === 'q4' ? handleGoalSelect : null;
+    activeOptions === 'q3' ? handleEquipmentSelect : null;
+
+  const isMultiSelect = activeOptions === 'q4';
 
   return (
     <KeyboardAvoidingView
@@ -695,11 +938,13 @@ export default function OnboardingScreen() {
             isTyping={isTyping}
             options={currentOptions}
             onSelect={handleSelect}
+            onMultiConfirm={isMultiSelect ? handleGoalMultiConfirm : null}
             questionKey={activeOptions}
             showNameInput={showNameInput}
             onNameSubmit={handleNameSubmit}
             optionsDisabled={optionsDisabled}
             botPad={botPad}
+            isMultiSelect={isMultiSelect}
           />
         </Animated.View>
       </Animated.View>
@@ -754,12 +999,44 @@ const styles = StyleSheet.create({
     paddingTop: 16,
   },
 
+  // ── Scroll container with affordance ───────────────────────────────────────
+  scrollContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  topScrollFade: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 40,
+    overflow: 'hidden',
+  },
+
   // ── Coach header row ───────────────────────────────────────────────────────
   coachHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 28,
+  },
+  glowOrbRing: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: GOLD,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 2,
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 6,
   },
   glowOrb: {
     width: 20,
@@ -854,24 +1131,59 @@ const styles = StyleSheet.create({
 
   // ── Option Pills ────────────────────────────────────────────────────────────
   optionPanel: {
-    gap: 14,
-    alignItems: 'flex-end',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  pickAllLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    color: '#6A6A6A',
+    width: '100%',
+    marginBottom: 2,
   },
   optionPillWrap: {
-    alignSelf: 'flex-end',
+    alignSelf: 'flex-start',
   },
   optionPill: {
     borderRadius: 32,
-    paddingHorizontal: 28,
-    paddingVertical: 18,
+    paddingHorizontal: 22,
+    paddingVertical: 14,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 58,
+    gap: 8,
+    minHeight: 50,
   },
   optionPillText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 17,
+    fontSize: 16,
     color: TEXT_PRIMARY,
     textAlign: 'center',
+  },
+  checkmark: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 14,
+    lineHeight: 18,
+  },
+
+  // ── Confirm button ──────────────────────────────────────────────────────────
+  confirmBtnWrap: {
+    marginTop: 24,
+    width: '100%',
+  },
+  confirmBtn: {
+    height: 50,
+    backgroundColor: GOLD,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmBtnText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
+    color: '#0D0D0D',
+    letterSpacing: 1.2,
   },
 });
