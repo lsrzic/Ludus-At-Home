@@ -40,8 +40,8 @@ const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] =
 ];
 
 const CONSISTENCY_REPLIES: Record<TrainingConsistencyType, string> = {
-  starting: "No worries — everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together.",
-  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks, even on the crazy weeks.",
+  starting: "No worries, everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together.",
+  some_weeks: "Got it, life gets busy. Let's find a rhythm that sticks, even on the crazy weeks.",
   consistent: "Love that. Let's make sure we keep that momentum and take it up a level.",
 };
 
@@ -52,9 +52,9 @@ const DURATION_OPTIONS: { value: SessionDurationType; label: string }[] = [
 ];
 
 const DURATION_REPLIES: Record<SessionDurationType, string> = {
-  '10-15': "Short and sharp — I can work with that. You'll be surprised what we can do in 15 minutes.",
+  '10-15': "Short and sharp. I can work with that. You'll be surprised what we can do in 15 minutes.",
   '20-30': "Perfect. That's the sweet spot for a solid session without burning out your schedule.",
-  '30+': "Nice — we've got room to work. I'll make sure every minute counts.",
+  '30+': "Nice, we've got room to work. I'll make sure every minute counts.",
 };
 
 const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
@@ -64,7 +64,7 @@ const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
 ];
 
 const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
-  bodyweight: "Your body is all the equipment you need. Ancient gladiators trained with less — you've got this.",
+  bodyweight: "Your body is all the equipment you need. Ancient gladiators trained with less. You've got this.",
   basic: "Bands and dumbbells? That opens up a lot. We'll put them to good use.",
   full_gym: "Now we're talking. Let's make that investment work for you.",
 };
@@ -78,7 +78,7 @@ const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
 
 const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
   strength: "Strength it is. We're going to build you into a force.",
-  fat_loss: "Let's torch it. High intensity, smart recovery — you'll see results fast.",
+  fat_loss: "Let's torch it. High intensity, smart recovery. You'll see results fast.",
   endurance: "Endurance separates good from great. We'll build your engine.",
   wellness: "That's what it's all about. Move better, feel better, live better.",
 };
@@ -528,8 +528,8 @@ export default function OnboardingScreen() {
   }, [reduceMotion, contentFade]);
 
   async function runIntro() {
-    await addScreenMessage("Hey — I'm Coach Joe, your guide inside the arena.", 700);
-    await addScreenMessage("Before we get into it — what should I call you?", 600);
+    await addScreenMessage("Hey, I'm Coach Joe, your guide inside the arena.", 700);
+    await addScreenMessage("Before we get into it, what should I call you?", 600);
     await delay(380);
     setQuestionStep('name');
     setShowNameInput(true);
@@ -595,7 +595,7 @@ export default function OnboardingScreen() {
 
     await transitionScreen(() => setPrevAnswer(label));
 
-    await addScreenMessage("Last one — what's your main focus right now?", 500);
+    await addScreenMessage("Last one: what's your main focus right now?", 500);
     await delay(420);
     setQuestionStep('q4');
     setActiveOptions('q4');

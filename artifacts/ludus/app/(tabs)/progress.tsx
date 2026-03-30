@@ -137,7 +137,7 @@ export default function ProgressScreen() {
             <Text style={styles.insightText}>
               {readiness.score >= 85
                 ? 'Momentum is high. Attendance and recovery are both strong. Keep pushing your engine.'
-                : 'Consistency is building. Attendance is steady — keep the recovery window tight.'}
+                : 'Consistency is building. Attendance is steady. Keep the recovery window tight.'}
             </Text>
           </View>
         )}
