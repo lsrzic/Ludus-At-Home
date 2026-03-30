@@ -894,6 +894,7 @@ const styles = StyleSheet.create({
     color: TEXT_PRIMARY,
     paddingVertical: 10,
     minHeight: 44,
+    outlineStyle: 'none',
   },
   nameSendBtn: {
     width: 36,
