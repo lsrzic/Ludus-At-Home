@@ -169,7 +169,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
             accessibilityRole="button"
             accessibilityLabel="Skip onboarding"
           >
-            <Text style={styles.skipText}>SKIP</Text>
+            <Text style={styles.skipText}>skip</Text>
           </Pressable>
         )}
       </View>
@@ -281,6 +281,7 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
   const [value, setValue] = useState('');
   const fade = useRef(new Animated.Value(0)).current;
   const slideY = useRef(new Animated.Value(12)).current;
+  const glowAnim = useRef(new Animated.Value(0)).current;
   const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
@@ -294,6 +295,14 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
     }, 300);
   }, []);
 
+  const handleFocus = () => {
+    Animated.timing(glowAnim, { toValue: 1, duration: 200, useNativeDriver: false }).start();
+  };
+
+  const handleBlur = () => {
+    Animated.timing(glowAnim, { toValue: 0, duration: 200, useNativeDriver: false }).start();
+  };
+
   const handleSend = () => {
     const trimmed = value.trim();
     if (!trimmed) return;
@@ -303,33 +312,50 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
 
   const canSend = value.trim().length > 0;
 
+  const glowShadowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
+  const glowElevation = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 8] });
+  const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -1] });
+
   return (
-    <Animated.View
-      style={[styles.nameInputContainer, { opacity: fade, transform: [{ translateY: slideY }] }]}
-    >
-      <TextInput
-        ref={inputRef}
-        style={styles.nameInput}
-        placeholder="Your name..."
-        placeholderTextColor={TEXT_SECONDARY}
-        value={value}
-        onChangeText={setValue}
-        onSubmitEditing={handleSend}
-        returnKeyType="send"
-        autoCapitalize="words"
-        autoCorrect={false}
-        maxLength={30}
-        accessibilityLabel="Enter your name"
-      />
-      <Pressable
-        onPress={handleSend}
-        disabled={!canSend}
-        style={[styles.nameSendBtn, canSend && styles.nameSendBtnActive]}
-        accessibilityRole="button"
-        accessibilityLabel="Send name"
+    <Animated.View style={{ opacity: fade, transform: [{ translateY: slideY }] }}>
+      <Animated.View
+        style={[
+          styles.nameInputContainer,
+          {
+            shadowOpacity: glowShadowOpacity,
+            elevation: glowElevation,
+            transform: [{ translateY: glowTranslateY }],
+          },
+        ]}
       >
-        <Text style={[styles.nameSendIcon, canSend && styles.nameSendIconActive]}>→</Text>
-      </Pressable>
+        <TextInput
+          ref={inputRef}
+          style={styles.nameInput}
+          placeholder="Your name..."
+          placeholderTextColor="#555555"
+          value={value}
+          onChangeText={setValue}
+          onSubmitEditing={handleSend}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          returnKeyType="send"
+          autoCapitalize="words"
+          autoCorrect={false}
+          maxLength={30}
+          accessibilityLabel="Enter your name"
+        />
+        <Animated.View style={{ opacity: glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }) }}>
+          <Pressable
+            onPress={handleSend}
+            disabled={!canSend}
+            style={[styles.nameSendBtn, canSend && styles.nameSendBtnActive]}
+            accessibilityRole="button"
+            accessibilityLabel="Send name"
+          >
+            <Text style={[styles.nameSendIcon, canSend && styles.nameSendIconActive]}>→</Text>
+          </Pressable>
+        </Animated.View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -752,9 +778,9 @@ const styles = StyleSheet.create({
   },
   skipText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: TEXT_SECONDARY,
-    letterSpacing: 0.5,
+    fontSize: 11,
+    color: '#555555',
+    letterSpacing: 0.3,
   },
 
   // ── Chat ───────────────────────────────────────────────────────────────────
@@ -852,13 +878,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: COACH_BUBBLE_BG,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#3A3A3C',
-    paddingHorizontal: 16,
+    backgroundColor: '#2A2A2A',
+    borderRadius: 28,
+    paddingHorizontal: 18,
     paddingVertical: 4,
     gap: 8,
+    shadowColor: GOLD,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 12,
   },
   nameInput: {
     flex: 1,
@@ -872,7 +899,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#3A3A3C',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -881,7 +908,7 @@ const styles = StyleSheet.create({
   },
   nameSendIcon: {
     fontSize: 18,
-    color: TEXT_SECONDARY,
+    color: 'transparent',
     fontFamily: 'Inter_500Medium',
   },
   nameSendIconActive: {
