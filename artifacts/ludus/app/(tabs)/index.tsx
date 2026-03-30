@@ -16,8 +16,8 @@ import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
 
-const GOLD = '#D4A84B';
-const GOLD_MUTED = '#9A7A3A';
+const GOLD = '#ffc003';
+const GOLD_MUTED = '#cc9a00';
 const BLACK = '#0A0A0A';
 
 const LOGO_W = width * 0.64;
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
 
   particle: {
     position: 'absolute',
-    backgroundColor: '#D4A84B',
+    backgroundColor: '#ffc003',
   },
 
   forgeGlowOuter: {
@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
     width: width * 1.4,
     height: width * 1.4,
     borderRadius: width * 0.7,
-    backgroundColor: 'rgba(155, 65, 5, 0.10)',
+    backgroundColor: 'rgba(255, 192, 3, 0.05)',
     top: GLOW_Y - width * 0.7,
     left: -width * 0.2,
   },
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     width: width * 0.85,
     height: width * 0.85,
     borderRadius: width * 0.425,
-    backgroundColor: 'rgba(175, 78, 8, 0.12)',
+    backgroundColor: 'rgba(255, 192, 3, 0.06)',
     top: GLOW_Y - width * 0.425,
     left: width * 0.075,
   },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     width: width * 0.44,
     height: width * 0.44,
     borderRadius: width * 0.22,
-    backgroundColor: 'rgba(200, 105, 10, 0.10)',
+    backgroundColor: 'rgba(255, 192, 3, 0.05)',
     top: GLOW_Y - width * 0.22,
     left: width * 0.28,
   },
@@ -549,9 +549,9 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: '#D4A84B',
+    borderColor: '#ffc003',
     marginBottom: 12,
-    shadowColor: '#D4A84B',
+    shadowColor: '#ffc003',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.30,
     shadowRadius: 14,
@@ -575,12 +575,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Oswald_700Bold',
     fontSize: 17,
     letterSpacing: 5,
-    color: '#D4A84B',
+    color: '#ffc003',
   },
 
   pressOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(212,168,75,0.18)',
+    backgroundColor: 'rgba(255,192,3,0.15)',
   },
 
   shimmerWrap: {

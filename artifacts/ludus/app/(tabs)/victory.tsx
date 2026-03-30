@@ -83,7 +83,7 @@ export default function VictoryScreen() {
             transform: [{ scale: badgeAnim.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
           }]}
         >
-          <LinearGradient colors={['#C8983C', '#A07828']} style={styles.badgeInner}>
+          <LinearGradient colors={['#ffc003', '#ffc003']} style={styles.badgeInner}>
             <Text style={styles.badgeIcon}>⚔</Text>
           </LinearGradient>
         </Animated.View>

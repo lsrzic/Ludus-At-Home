@@ -99,7 +99,7 @@ export default function HomeScreen() {
               {readiness.delta !== 0 && (
                 <Text style={[
                   styles.statDelta,
-                  { color: readiness.delta > 0 ? '#5AAA7A' : Colors.forgeRed },
+                  { color: readiness.delta > 0 ? Colors.stoneGrey : Colors.forgeRed },
                 ]}>
                   {deltaSign}{readiness.delta}
                 </Text>
@@ -179,7 +179,7 @@ export default function HomeScreen() {
           style={({ pressed }) => [styles.ctaWrap, { transform: [{ scale: pressed ? 0.974 : 1 }] }]}
         >
           <LinearGradient
-            colors={['#C88A28', '#D4A84B', '#C48A25']}
+            colors={['#ffc003', '#ffc003', '#ffc003']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.ctaGradient}

@@ -285,7 +285,7 @@ export default function PlanReadyScreen() {
 
               <View style={styles.completeCircle}>
                 <LinearGradient
-                  colors={['#FFE08A', '#E8C870', '#C8983C']}
+                  colors={['#ffc003', '#ffc003', '#ffc003']}
                   style={styles.completeGradient}
                 >
                   <Text style={styles.checkmark}>✓</Text>
@@ -318,7 +318,7 @@ export default function PlanReadyScreen() {
                 style={({ pressed }) => [styles.ctaWrapper, { opacity: pressed ? 0.85 : 1 }]}
               >
                 <LinearGradient
-                  colors={['#FFE08A', '#E8C870', '#C8983C']}
+                  colors={['#ffc003', '#ffc003', '#ffc003']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.ctaGradient}

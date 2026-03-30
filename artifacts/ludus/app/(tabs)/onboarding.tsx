@@ -27,7 +27,7 @@ import {
   useUser,
 } from '@/context/UserContext';
 
-const GOLD = '#D4A84B';
+const GOLD = '#ffc003';
 const BG = '#1C1C1E';
 const BG_DARK = '#0D0D0D';
 const TEXT_PRIMARY = '#FFFFFF';

@@ -78,7 +78,7 @@ export default function TrialScreen() {
             <Animated.View style={[styles.badgeGlowRing, { opacity: glowOpacity }]} />
             <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
               <LinearGradient
-                colors={['#FFE999', '#E8C870', '#B8841C']}
+                colors={['#ffc003', '#ffc003', '#ffc003']}
                 start={{ x: 0.2, y: 0 }}
                 end={{ x: 0.8, y: 1 }}
                 style={styles.badgeInner}
@@ -190,8 +190,8 @@ const styles = StyleSheet.create({
     height: 158,
     borderRadius: 79,
     borderWidth: 1,
-    borderColor: '#E8C870',
-    shadowColor: '#E8C870',
+    borderColor: '#ffc003',
+    shadowColor: '#ffc003',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 18,
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
     height: 130,
     borderRadius: 65,
     overflow: 'hidden',
-    shadowColor: '#C8983C',
+    shadowColor: '#ffc003',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.6,
     shadowRadius: 16,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Oswald_700Bold',
     fontSize: 46,
     letterSpacing: 6,
-    color: '#E8C870',
+    color: '#ffc003',
     textAlign: 'center',
     lineHeight: 52,
   },
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#C8983C',
+    backgroundColor: '#ffc003',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   },
   pricingBorder: {
     borderWidth: 1.5,
-    borderColor: '#C8983C',
+    borderColor: '#ffc003',
     borderRadius: 10,
     paddingVertical: 22,
     paddingHorizontal: 24,
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Oswald_700Bold',
     fontSize: 22,
     letterSpacing: 4,
-    color: '#E8C870',
+    color: '#ffc003',
     marginBottom: 6,
   },
   pricingAmount: {
