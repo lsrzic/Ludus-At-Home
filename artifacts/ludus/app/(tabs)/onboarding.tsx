@@ -8,7 +8,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -28,19 +27,11 @@ import {
 
 const GOLD = '#D4A84B';
 const BG = '#1C1C1E';
-const COACH_BUBBLE_BG = '#2C2C2E';
-const USER_BUBBLE_BG = '#3A3A3C';
 const TEXT_PRIMARY = '#FFFFFF';
 const TEXT_SECONDARY = '#8E8E93';
 const PROGRESS_INACTIVE = '#3A3A3C';
 
 type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
-
-interface Message {
-  id: string;
-  role: 'coach' | 'user';
-  text: string;
-}
 
 const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] = [
   { value: 'starting', label: 'Starting from scratch' },
@@ -49,21 +40,21 @@ const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] =
 ];
 
 const CONSISTENCY_REPLIES: Record<TrainingConsistencyType, string> = {
-  starting: "No worries — everyone starts somewhere. That's exactly what I'm here for. We'll build your foundation together.",
-  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks, even on the crazy weeks.",
-  consistent: "Love that. Let's make sure we keep that momentum and take it up a level.",
+  starting: "No worries — everyone starts somewhere. We'll build your foundation together.",
+  some_weeks: "Got it — life gets busy. Let's find a rhythm that sticks.",
+  consistent: "Love that. Let's keep that momentum and take it up a level.",
 };
 
 const DURATION_OPTIONS: { value: SessionDurationType; label: string }[] = [
-  { value: '10-15', label: '10-15 mins' },
-  { value: '20-30', label: '20-30 mins' },
+  { value: '10-15', label: '10–15 mins' },
+  { value: '20-30', label: '20–30 mins' },
   { value: '30+', label: '30+ mins' },
 ];
 
 const DURATION_REPLIES: Record<SessionDurationType, string> = {
-  '10-15': "Short and sharp — I can work with that. You'll be surprised what we can do in 15 minutes.",
-  '20-30': "Perfect. That's the sweet spot for a solid session without burning out your schedule.",
-  '30+': "Nice — we've got room to work. I'll make sure every minute counts.",
+  '10-15': "Short and sharp — you'll be surprised what we can do in 15 minutes.",
+  '20-30': "Perfect. That's the sweet spot for a solid session.",
+  '30+': "Nice — we've got room to work. I'll make every minute count.",
 };
 
 const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
@@ -73,9 +64,9 @@ const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
 ];
 
 const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
-  bodyweight: "Your body is all the equipment you need. Ancient gladiators trained with less — you've got this.",
-  basic: "Bands and dumbbells? That opens up a lot. We'll put them to good use.",
-  full_gym: "Now we're talking. Let's make that investment work for you.",
+  bodyweight: "Your body is all you need. Gladiators trained with less — you've got this.",
+  basic: "Bands and dumbbells open up a lot. We'll put them to good use.",
+  full_gym: "Now we're talking. Let's make that investment work.",
 };
 
 const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
@@ -93,24 +84,12 @@ const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
 };
 
 const STEP_PROGRESS: Record<QuestionStep, number> = {
-  intro: 0,
-  name: 0,
-  q1: 1,
-  q2: 2,
-  q3: 3,
-  q4: 4,
-  done: 4,
+  intro: 0, name: 0, q1: 1, q2: 2, q3: 3, q4: 4, done: 4,
 };
 
 const STEP_LABEL: Partial<Record<QuestionStep, string>> = {
-  q1: '1 of 4',
-  q2: '2 of 4',
-  q3: '3 of 4',
-  q4: '4 of 4',
+  q1: '1 of 4', q2: '2 of 4', q3: '3 of 4', q4: '4 of 4',
 };
-
-let msgCounter = 0;
-function mkId() { return `msg_${++msgCounter}`; }
 
 // ─── Segmented Progress Bar ───────────────────────────────────────────────────
 function SegmentedProgressBar({ step, onSkip, showSkip }: {
@@ -177,102 +156,44 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
   );
 }
 
-// ─── Typing Dots ──────────────────────────────────────────────────────────────
-function TypingDot({ delay }: { delay: number }) {
-  const scale = useRef(new Animated.Value(1)).current;
+// ─── Glow Orb ─────────────────────────────────────────────────────────────────
+function GlowOrb({ isTyping }: { isTyping: boolean }) {
+  const pulse = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(0.7)).current;
+  const animRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.delay(delay),
-        Animated.timing(scale, { toValue: 1.3, duration: 150, useNativeDriver: true }),
-        Animated.timing(scale, { toValue: 1.0, duration: 150, useNativeDriver: true }),
-        Animated.delay(Math.max(0, 450 - delay)),
-      ])
-    ).start();
-  }, []);
-
-  return <Animated.View style={[styles.typingDot, { transform: [{ scale }] }]} />;
-}
-
-// ─── Coach Message Bubble ─────────────────────────────────────────────────────
-function CoachMessage({ text, showAvatar }: { text: string; showAvatar: boolean }) {
-  const fade = useRef(new Animated.Value(0)).current;
-  const slideX = useRef(new Animated.Value(-10)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 300, useNativeDriver: true }),
-      Animated.timing(slideX, { toValue: 0, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, []);
+    if (isTyping) {
+      animRef.current = Animated.loop(
+        Animated.sequence([
+          Animated.parallel([
+            Animated.timing(pulse, { toValue: 1.25, duration: 550, useNativeDriver: true }),
+            Animated.timing(opacity, { toValue: 1, duration: 550, useNativeDriver: true }),
+          ]),
+          Animated.parallel([
+            Animated.timing(pulse, { toValue: 1, duration: 550, useNativeDriver: true }),
+            Animated.timing(opacity, { toValue: 0.55, duration: 550, useNativeDriver: true }),
+          ]),
+        ])
+      );
+      animRef.current.start();
+    } else {
+      animRef.current?.stop();
+      Animated.parallel([
+        Animated.timing(pulse, { toValue: 1, duration: 250, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0.7, duration: 250, useNativeDriver: true }),
+      ]).start();
+    }
+    return () => { animRef.current?.stop(); };
+  }, [isTyping]);
 
   return (
     <Animated.View
-      style={[styles.coachRow, { opacity: fade, transform: [{ translateX: slideX }] }]}
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={`Coach L says: ${text}`}
-    >
-      {showAvatar ? (
-        <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>L</Text>
-          </View>
-        </View>
-      ) : (
-        <View style={styles.avatarSpacer} />
-      )}
-      <View style={styles.coachBubble}>
-        <Text style={styles.coachBubbleText}>{text}</Text>
-      </View>
-    </Animated.View>
-  );
-}
-
-// ─── User Message Bubble ──────────────────────────────────────────────────────
-function UserMessage({ text }: { text: string }) {
-  const fade = useRef(new Animated.Value(0)).current;
-  const slideX = useRef(new Animated.Value(10)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 300, useNativeDriver: true }),
-      Animated.timing(slideX, { toValue: 0, duration: 300, useNativeDriver: true }),
-    ]).start();
-  }, []);
-
-  return (
-    <Animated.View style={[styles.userRow, { opacity: fade, transform: [{ translateX: slideX }] }]}>
-      <View style={styles.userBubble}>
-        <Text style={styles.userBubbleText}>{text}</Text>
-      </View>
-    </Animated.View>
-  );
-}
-
-// ─── Typing Indicator ─────────────────────────────────────────────────────────
-function TypingIndicator() {
-  const fade = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.timing(fade, { toValue: 1, duration: 200, useNativeDriver: true }).start();
-  }, []);
-
-  return (
-    <Animated.View style={[styles.coachRow, { opacity: fade }]}>
-      <View style={styles.avatarContainer}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>L</Text>
-        </View>
-      </View>
-      <View style={styles.coachBubble}>
-        <View style={styles.typingRow}>
-          <TypingDot delay={0} />
-          <TypingDot delay={100} />
-          <TypingDot delay={200} />
-        </View>
-      </View>
-    </Animated.View>
+      style={[
+        styles.glowOrb,
+        { transform: [{ scale: pulse }], opacity },
+      ]}
+    />
   );
 }
 
@@ -311,7 +232,6 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
   };
 
   const canSend = value.trim().length > 0;
-
   const glowShadowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
   const glowElevation = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 8] });
   const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -1] });
@@ -360,8 +280,8 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
   );
 }
 
-// ─── Response Button ──────────────────────────────────────────────────────────
-function ResponseButton({
+// ─── Option Pill ──────────────────────────────────────────────────────────────
+function OptionPill({
   label,
   onPress,
   animDelay,
@@ -373,7 +293,7 @@ function ResponseButton({
   disabled: boolean;
 }) {
   const enterFade = useRef(new Animated.Value(0)).current;
-  const enterSlide = useRef(new Animated.Value(14)).current;
+  const enterX = useRef(new Animated.Value(18)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const bgAnim = useRef(new Animated.Value(0)).current;
   const [tapped, setTapped] = useState(false);
@@ -381,8 +301,8 @@ function ResponseButton({
   useEffect(() => {
     setTimeout(() => {
       Animated.parallel([
-        Animated.timing(enterFade, { toValue: 1, duration: 250, useNativeDriver: true }),
-        Animated.timing(enterSlide, { toValue: 0, duration: 250, useNativeDriver: true }),
+        Animated.timing(enterFade, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(enterX, { toValue: 0, duration: 220, useNativeDriver: true }),
       ]).start();
     }, animDelay);
   }, []);
@@ -396,35 +316,33 @@ function ResponseButton({
     }
 
     Animated.sequence([
-      Animated.timing(scale, { toValue: 0.95, duration: 100, useNativeDriver: true }),
-      Animated.timing(scale, { toValue: 1.0, duration: 100, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 0.96, duration: 80, useNativeDriver: true }),
+      Animated.timing(scale, { toValue: 1, duration: 80, useNativeDriver: true }),
     ]).start();
 
-    Animated.timing(bgAnim, { toValue: 1, duration: 150, useNativeDriver: false }).start();
-
-    setTimeout(onPress, 300);
+    Animated.timing(bgAnim, { toValue: 1, duration: 180, useNativeDriver: false }).start();
+    setTimeout(onPress, 260);
   };
 
-  const bgColor = bgAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['transparent', GOLD],
-  });
-  const textColor = bgAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [TEXT_PRIMARY, '#0D0D0D'],
-  });
+  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#272727', GOLD] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
 
   return (
-    <Animated.View style={{ opacity: enterFade, transform: [{ translateX: enterSlide }, { scale }] }}>
+    <Animated.View
+      style={[
+        styles.optionPillWrap,
+        { opacity: enterFade, transform: [{ translateX: enterX }, { scale }] },
+      ]}
+    >
       <Pressable
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={{ minHeight: 44 }}
+        style={{ minHeight: 44, justifyContent: 'center' }}
       >
-        <Animated.View style={[styles.responseButton, { backgroundColor: bgColor }]}>
-          <Animated.Text style={[styles.responseButtonText, { color: textColor }]}>
+        <Animated.View style={[styles.optionPill, { backgroundColor: bg }]}>
+          <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
         </Animated.View>
@@ -433,8 +351,8 @@ function ResponseButton({
   );
 }
 
-// ─── Response Options Panel ───────────────────────────────────────────────────
-function ResponsePanel({
+// ─── Option Panel ─────────────────────────────────────────────────────────────
+function OptionPanel({
   options,
   onSelect,
   disabled,
@@ -452,11 +370,7 @@ function ResponsePanel({
 
     options.forEach((_, i) => {
       if (i !== index) {
-        Animated.timing(otherFades[i], {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
+        Animated.timing(otherFades[i], { toValue: 0, duration: 180, useNativeDriver: true }).start();
       }
     });
 
@@ -464,13 +378,13 @@ function ResponsePanel({
   };
 
   return (
-    <View style={styles.responsePanel}>
+    <View style={styles.optionPanel}>
       {options.map((opt, i) => (
-        <Animated.View key={opt.value} style={{ opacity: otherFades[i] }}>
-          <ResponseButton
+        <Animated.View key={opt.value} style={{ opacity: otherFades[i], alignSelf: 'flex-end' }}>
+          <OptionPill
             label={opt.label}
             onPress={() => handleSelect(opt.value, opt.label, i)}
-            animDelay={i * 100}
+            animDelay={i * 70}
             disabled={!!selected || disabled}
           />
         </Animated.View>
@@ -485,20 +399,20 @@ export default function OnboardingScreen() {
   const { saveProfile } = useUser();
 
   const [questionStep, setQuestionStep] = useState<QuestionStep>('intro');
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [screenLines, setScreenLines] = useState<string[]>([]);
+  const [prevAnswer, setPrevAnswer] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
   const [showNameInput, setShowNameInput] = useState(false);
   const [activeOptions, setActiveOptions] = useState<QuestionStep | null>(null);
   const [optionsDisabled, setOptionsDisabled] = useState(false);
 
-  const [userName, setUserName] = useState<string>('');
+  const [userName, setUserName] = useState('');
   const [consistency, setConsistency] = useState<TrainingConsistencyType | null>(null);
   const [duration, setDuration] = useState<SessionDurationType | null>(null);
   const [equipment, setEquipment] = useState<EquipmentLevelType | null>(null);
-  const [goal, setGoal] = useState<PrimaryGoalType | null>(null);
 
-  const scrollRef = useRef<ScrollView>(null);
   const screenFade = useRef(new Animated.Value(0)).current;
+  const contentFade = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
   const topPad = Platform.OS === 'web' ? 20 : Math.max(insets.top + 12, 70);
@@ -506,40 +420,42 @@ export default function OnboardingScreen() {
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
-    Animated.timing(screenFade, {
-      toValue: 1,
-      duration: 400,
-      useNativeDriver: true,
-    }).start();
+    Animated.timing(screenFade, { toValue: 1, duration: 400, useNativeDriver: true }).start();
     runIntro();
   }, []);
 
   const delay = useCallback((ms: number) => new Promise<void>(r => setTimeout(r, ms)), []);
 
-  const addCoachMessage = useCallback((text: string, typingDuration = 900): Promise<void> => {
+  const addScreenMessage = useCallback((text: string, typingDuration = 900): Promise<void> => {
     return new Promise(resolve => {
       if (reduceMotion) {
-        setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: false }); resolve(); }, 50);
+        setScreenLines(prev => [...prev, text]);
+        setTimeout(resolve, 50);
         return;
       }
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
-        setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: true }); resolve(); }, 240);
+        setScreenLines(prev => [...prev, text]);
+        setTimeout(resolve, 200);
       }, typingDuration);
     });
   }, [reduceMotion]);
 
-  const addUserMessage = useCallback((text: string) => {
-    setMessages(prev => [...prev, { id: mkId(), role: 'user', text }]);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
-  }, []);
+  const transitionScreen = useCallback((onClear: () => void): Promise<void> => {
+    return new Promise(resolve => {
+      if (reduceMotion) { onClear(); resolve(); return; }
+      Animated.timing(contentFade, { toValue: 0, duration: 200, useNativeDriver: true }).start(() => {
+        setScreenLines([]);
+        onClear();
+        Animated.timing(contentFade, { toValue: 1, duration: 240, useNativeDriver: true }).start(() => resolve());
+      });
+    });
+  }, [reduceMotion, contentFade]);
 
   async function runIntro() {
-    await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.", 700);
-    await addCoachMessage("Before we get into it — what should I call you?", 600);
+    await addScreenMessage("Hey — I'm Coach L, your guide inside the arena.", 700);
+    await addScreenMessage("Before we get into it — what should I call you?", 600);
     await delay(380);
     setQuestionStep('name');
     setShowNameInput(true);
@@ -548,13 +464,14 @@ export default function OnboardingScreen() {
   async function handleNameSubmit(name: string) {
     setShowNameInput(false);
     setUserName(name);
-    addUserMessage(name);
 
-    await addCoachMessage(
-      `Good to meet you, ${name}. To build a plan that actually fits your life, I just need to ask a few quick questions. Takes about 30 seconds.`,
+    await transitionScreen(() => setPrevAnswer(name));
+
+    await addScreenMessage(
+      `Good to meet you, ${name}. A few quick questions and I'll build your plan. Takes about 30 seconds.`,
       800
     );
-    await addCoachMessage("Where are you at right now with training consistency?", 600);
+    await addScreenMessage('Where are you at right now with training consistency?', 600);
     await delay(420);
     setQuestionStep('q1');
     setActiveOptions('q1');
@@ -563,12 +480,14 @@ export default function OnboardingScreen() {
   async function handleConsistencySelect(value: string, label: string) {
     setOptionsDisabled(true);
     setConsistency(value as TrainingConsistencyType);
-    addUserMessage(label);
 
     await delay(300);
     setActiveOptions(null);
-    await addCoachMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
-    await addCoachMessage("How much time can you realistically give me per session?", 500);
+    await addScreenMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
+
+    await transitionScreen(() => setPrevAnswer(label));
+
+    await addScreenMessage('How much time can you realistically give me per session?', 500);
     await delay(420);
     setQuestionStep('q2');
     setActiveOptions('q2');
@@ -578,12 +497,14 @@ export default function OnboardingScreen() {
   async function handleDurationSelect(value: string, label: string) {
     setOptionsDisabled(true);
     setDuration(value as SessionDurationType);
-    addUserMessage(label);
 
     await delay(300);
     setActiveOptions(null);
-    await addCoachMessage(DURATION_REPLIES[value as SessionDurationType], 700);
-    await addCoachMessage("What equipment do you have access to?", 500);
+    await addScreenMessage(DURATION_REPLIES[value as SessionDurationType], 700);
+
+    await transitionScreen(() => setPrevAnswer(label));
+
+    await addScreenMessage('What equipment do you have access to?', 500);
     await delay(420);
     setQuestionStep('q3');
     setActiveOptions('q3');
@@ -593,12 +514,14 @@ export default function OnboardingScreen() {
   async function handleEquipmentSelect(value: string, label: string) {
     setOptionsDisabled(true);
     setEquipment(value as EquipmentLevelType);
-    addUserMessage(label);
 
     await delay(300);
     setActiveOptions(null);
-    await addCoachMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
-    await addCoachMessage("Last one — what's your main focus right now?", 500);
+    await addScreenMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
+
+    await transitionScreen(() => setPrevAnswer(label));
+
+    await addScreenMessage("Last one — what's your main focus right now?", 500);
     await delay(420);
     setQuestionStep('q4');
     setActiveOptions('q4');
@@ -607,8 +530,6 @@ export default function OnboardingScreen() {
 
   async function handleGoalSelect(value: string, label: string) {
     setOptionsDisabled(true);
-    setGoal(value as PrimaryGoalType);
-    addUserMessage(label);
 
     const resolvedConsistency = consistency ?? 'some_weeks';
     const resolvedDuration = duration ?? '20-30';
@@ -618,28 +539,22 @@ export default function OnboardingScreen() {
 
     await delay(300);
     setActiveOptions(null);
-    await addCoachMessage(GOAL_REPLIES[resolvedGoal], 700);
+    await addScreenMessage(GOAL_REPLIES[resolvedGoal], 700);
 
-    const writingMsg = name
-      ? `I'm just writing up your plan now, ${name}...`
-      : "I'm just writing up your plan now...";
-    await addCoachMessage(writingMsg, 1200);
+    await transitionScreen(() => setPrevAnswer(label));
 
-    const finalMsg = name
-      ? `We're locked in, ${name}. Your arena is ready.`
-      : "We're locked in. Your arena is ready.";
-    await addCoachMessage(finalMsg, 1000);
+    const writingMsg = name ? `Writing up your plan now, ${name}...` : 'Writing up your plan now...';
+    await addScreenMessage(writingMsg, 1200);
+
+    const finalMsg = name ? `We're locked in, ${name}. Your arena is ready.` : "We're locked in. Your arena is ready.";
+    await addScreenMessage(finalMsg, 1000);
 
     setQuestionStep('done');
 
-    const level = mapTrainingConsistencyToLevel(resolvedConsistency);
-    const mappedGoal = mapPrimaryGoalToGoal(resolvedGoal);
-    const mappedEquipment = mapEquipmentLevelToEquipment(resolvedEquipment);
-
     await saveProfile({
-      level,
-      goal: mappedGoal,
-      equipment: mappedEquipment,
+      level: mapTrainingConsistencyToLevel(resolvedConsistency),
+      goal: mapPrimaryGoalToGoal(resolvedGoal),
+      equipment: mapEquipmentLevelToEquipment(resolvedEquipment),
       onboardingComplete: true,
       name: name || undefined,
       trainingConsistency: resolvedConsistency,
@@ -671,17 +586,8 @@ export default function OnboardingScreen() {
       primaryGoal: 'wellness',
       onboardingCompletedAt: Date.now(),
       onboardingSkipped: true,
-    }).then(() => {
-      router.replace('/home');
-    });
+    }).then(() => router.replace('/home'));
   }
-
-  const messagesWithMeta = messages.map((msg, i) => {
-    const showAvatar =
-      msg.role === 'coach' &&
-      (i === 0 || messages[i - 1].role !== 'coach');
-    return { msg, showAvatar };
-  });
 
   const currentOptions =
     activeOptions === 'q1' ? CONSISTENCY_OPTIONS :
@@ -708,38 +614,47 @@ export default function OnboardingScreen() {
           showSkip={questionStep !== 'done'}
         />
 
-        <ScrollView
-          ref={scrollRef}
-          style={styles.scrollView}
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: botPad + 140 }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-        >
-          {messagesWithMeta.map(({ msg, showAvatar }) =>
-            msg.role === 'coach' ? (
-              <CoachMessage key={msg.id} text={msg.text} showAvatar={showAvatar} />
-            ) : (
-              <UserMessage key={msg.id} text={msg.text} />
-            )
-          )}
+        <Animated.View style={[styles.contentArea, { opacity: contentFade }]}>
+          {/* Header: orb + previous answer */}
+          <View style={styles.coachHeader}>
+            <GlowOrb isTyping={isTyping} />
+            {prevAnswer ? (
+              <View style={styles.prevAnswerPill}>
+                <Text style={styles.prevAnswerText} numberOfLines={1}>{prevAnswer}</Text>
+              </View>
+            ) : <View />}
+          </View>
 
-          {isTyping && <TypingIndicator />}
-        </ScrollView>
+          {/* Coach text — large typography */}
+          <View style={styles.textArea}>
+            {screenLines.map((line, i) => (
+              <Text
+                key={i}
+                style={[
+                  styles.coachText,
+                  i === screenLines.length - 1 && screenLines.length > 1 && styles.coachTextQuestion,
+                ]}
+              >
+                {line}
+              </Text>
+            ))}
+          </View>
 
-        {showNameInput && !isTyping && (
-          <NameInput onSubmit={handleNameSubmit} />
-        )}
-
-        {currentOptions && handleSelect && !isTyping && !showNameInput && (
-          <ResponsePanel
-            key={activeOptions}
-            options={currentOptions}
-            onSelect={handleSelect}
-            disabled={optionsDisabled}
-          />
-        )}
-
-        <View style={{ height: botPad }} />
+          {/* Bottom: input or options */}
+          <View style={[styles.bottomArea, { paddingBottom: botPad + 12 }]}>
+            {showNameInput && !isTyping && (
+              <NameInput onSubmit={handleNameSubmit} />
+            )}
+            {currentOptions && handleSelect && !isTyping && !showNameInput && (
+              <OptionPanel
+                key={activeOptions}
+                options={currentOptions}
+                onSelect={handleSelect}
+                disabled={optionsDisabled}
+              />
+            )}
+          </View>
+        </Animated.View>
       </Animated.View>
     </KeyboardAvoidingView>
   );
@@ -785,100 +700,73 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  // ── Chat ───────────────────────────────────────────────────────────────────
-  scrollView: {
+  // ── Content area ───────────────────────────────────────────────────────────
+  contentArea: {
     flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    gap: 16,
+    paddingHorizontal: 28,
+    paddingTop: 16,
   },
 
-  coachRow: {
+  // ── Coach header row ───────────────────────────────────────────────────────
+  coachHeader: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 10,
-    maxWidth: '75%',
-    alignSelf: 'flex-start',
-  },
-  avatarContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: GOLD,
     alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
+    justifyContent: 'space-between',
+    marginBottom: 28,
+  },
+  glowOrb: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: GOLD,
     shadowColor: GOLD,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 6,
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  avatarSpacer: {
-    width: 40,
-    flexShrink: 0,
+  prevAnswerPill: {
+    backgroundColor: '#2A2A2A',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    maxWidth: 180,
   },
-  avatarText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
-    color: '#0D0D0D',
-  },
-
-  coachBubble: {
-    backgroundColor: COACH_BUBBLE_BG,
-    borderRadius: 16,
-    borderTopLeftRadius: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexShrink: 1,
-  },
-  coachBubbleText: {
+  prevAnswerText: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 16,
-    color: TEXT_PRIMARY,
-    lineHeight: 24,
+    fontSize: 13,
+    color: TEXT_SECONDARY,
   },
 
-  userRow: {
-    alignSelf: 'flex-end',
-    maxWidth: '70%',
+  // ── Large coach text ───────────────────────────────────────────────────────
+  textArea: {
+    flex: 1,
+    gap: 20,
   },
-  userBubble: {
-    backgroundColor: USER_BUBBLE_BG,
-    borderRadius: 16,
-    borderTopRightRadius: 4,
-    borderWidth: 1,
-    borderColor: GOLD,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  userBubbleText: {
-    fontFamily: 'Inter_500Medium',
-    fontSize: 16,
+  coachText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 28,
     color: TEXT_PRIMARY,
-    lineHeight: 24,
+    lineHeight: 38,
+    letterSpacing: -0.3,
+  },
+  coachTextQuestion: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 26,
+    color: TEXT_PRIMARY,
+    lineHeight: 36,
+    marginTop: 4,
   },
 
-  // ── Typing ─────────────────────────────────────────────────────────────────
-  typingRow: {
-    flexDirection: 'row',
-    gap: 5,
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  typingDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-    backgroundColor: GOLD,
+  // ── Bottom area ────────────────────────────────────────────────────────────
+  bottomArea: {
+    paddingTop: 16,
   },
 
   // ── Name Input ─────────────────────────────────────────────────────────────
   nameInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 20,
     marginBottom: 12,
     backgroundColor: '#2A2A2A',
     borderRadius: 28,
@@ -896,7 +784,7 @@ const styles = StyleSheet.create({
     color: TEXT_PRIMARY,
     paddingVertical: 10,
     minHeight: 44,
-    outlineStyle: 'none',
+    outlineStyle: 'none' as 'solid',
   },
   nameSendBtn: {
     width: 36,
@@ -918,27 +806,22 @@ const styles = StyleSheet.create({
     color: '#0D0D0D',
   },
 
-  // ── Response Options ───────────────────────────────────────────────────────
-  responsePanel: {
+  // ── Option Pills ────────────────────────────────────────────────────────────
+  optionPanel: {
+    gap: 10,
+    alignItems: 'flex-end',
+  },
+  optionPillWrap: {
+    alignSelf: 'flex-end',
+  },
+  optionPill: {
+    borderRadius: 24,
     paddingHorizontal: 20,
-    paddingTop: 12,
-    gap: 12,
-    backgroundColor: BG,
+    paddingVertical: 13,
   },
-  responseButton: {
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: GOLD,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-  },
-  responseButtonText: {
+  optionPillText: {
     fontFamily: 'Inter_500Medium',
-    fontSize: 15,
+    fontSize: 16,
     color: TEXT_PRIMARY,
-    textAlign: 'center',
   },
 });
