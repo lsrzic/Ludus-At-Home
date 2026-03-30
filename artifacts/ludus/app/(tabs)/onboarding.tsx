@@ -514,6 +514,8 @@ export default function OnboardingScreen() {
     runIntro();
   }, []);
 
+  const delay = useCallback((ms: number) => new Promise<void>(r => setTimeout(r, ms)), []);
+
   const addCoachMessage = useCallback((text: string, typingDuration = 900): Promise<void> => {
     return new Promise(resolve => {
       if (reduceMotion) {
@@ -525,7 +527,7 @@ export default function OnboardingScreen() {
       setTimeout(() => {
         setIsTyping(false);
         setMessages(prev => [...prev, { id: mkId(), role: 'coach', text }]);
-        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: true }); resolve(); }, 80);
+        setTimeout(() => { scrollRef.current?.scrollToEnd({ animated: true }); resolve(); }, 240);
       }, typingDuration);
     });
   }, [reduceMotion]);
@@ -538,6 +540,7 @@ export default function OnboardingScreen() {
   async function runIntro() {
     await addCoachMessage("Hey — I'm Coach L, your guide inside the arena.", 700);
     await addCoachMessage("Before we get into it — what should I call you?", 600);
+    await delay(380);
     setQuestionStep('name');
     setShowNameInput(true);
   }
@@ -551,7 +554,8 @@ export default function OnboardingScreen() {
       `Good to meet you, ${name}. To build a plan that actually fits your life, I just need to ask a few quick questions. Takes about 30 seconds.`,
       800
     );
-    await addCoachMessage("Where are you at right now with training consistency?", 500);
+    await addCoachMessage("Where are you at right now with training consistency?", 600);
+    await delay(420);
     setQuestionStep('q1');
     setActiveOptions('q1');
   }
@@ -561,14 +565,14 @@ export default function OnboardingScreen() {
     setConsistency(value as TrainingConsistencyType);
     addUserMessage(label);
 
-    setTimeout(async () => {
-      setActiveOptions(null);
-      await addCoachMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
-      await addCoachMessage("How much time can you realistically give me per session?", 400);
-      setQuestionStep('q2');
-      setActiveOptions('q2');
-      setOptionsDisabled(false);
-    }, 300);
+    await delay(300);
+    setActiveOptions(null);
+    await addCoachMessage(CONSISTENCY_REPLIES[value as TrainingConsistencyType], 700);
+    await addCoachMessage("How much time can you realistically give me per session?", 500);
+    await delay(420);
+    setQuestionStep('q2');
+    setActiveOptions('q2');
+    setOptionsDisabled(false);
   }
 
   async function handleDurationSelect(value: string, label: string) {
@@ -576,14 +580,14 @@ export default function OnboardingScreen() {
     setDuration(value as SessionDurationType);
     addUserMessage(label);
 
-    setTimeout(async () => {
-      setActiveOptions(null);
-      await addCoachMessage(DURATION_REPLIES[value as SessionDurationType], 700);
-      await addCoachMessage("What equipment do you have access to?", 400);
-      setQuestionStep('q3');
-      setActiveOptions('q3');
-      setOptionsDisabled(false);
-    }, 300);
+    await delay(300);
+    setActiveOptions(null);
+    await addCoachMessage(DURATION_REPLIES[value as SessionDurationType], 700);
+    await addCoachMessage("What equipment do you have access to?", 500);
+    await delay(420);
+    setQuestionStep('q3');
+    setActiveOptions('q3');
+    setOptionsDisabled(false);
   }
 
   async function handleEquipmentSelect(value: string, label: string) {
@@ -591,14 +595,14 @@ export default function OnboardingScreen() {
     setEquipment(value as EquipmentLevelType);
     addUserMessage(label);
 
-    setTimeout(async () => {
-      setActiveOptions(null);
-      await addCoachMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
-      await addCoachMessage("Last one — what's your main focus right now?", 400);
-      setQuestionStep('q4');
-      setActiveOptions('q4');
-      setOptionsDisabled(false);
-    }, 300);
+    await delay(300);
+    setActiveOptions(null);
+    await addCoachMessage(EQUIPMENT_REPLIES[value as EquipmentLevelType], 700);
+    await addCoachMessage("Last one — what's your main focus right now?", 500);
+    await delay(420);
+    setQuestionStep('q4');
+    setActiveOptions('q4');
+    setOptionsDisabled(false);
   }
 
   async function handleGoalSelect(value: string, label: string) {
@@ -612,44 +616,42 @@ export default function OnboardingScreen() {
     const resolvedGoal = value as PrimaryGoalType;
     const name = userName;
 
-    setTimeout(async () => {
-      setActiveOptions(null);
-      await addCoachMessage(GOAL_REPLIES[resolvedGoal], 700);
+    await delay(300);
+    setActiveOptions(null);
+    await addCoachMessage(GOAL_REPLIES[resolvedGoal], 700);
 
-      const writingMsg = name
-        ? `I'm just writing up your plan now, ${name}...`
-        : "I'm just writing up your plan now...";
-      await addCoachMessage(writingMsg, 1200);
+    const writingMsg = name
+      ? `I'm just writing up your plan now, ${name}...`
+      : "I'm just writing up your plan now...";
+    await addCoachMessage(writingMsg, 1200);
 
-      const finalMsg = name
-        ? `We're locked in, ${name}. Your arena is ready.`
-        : "We're locked in. Your arena is ready.";
-      await addCoachMessage(finalMsg, 1000);
+    const finalMsg = name
+      ? `We're locked in, ${name}. Your arena is ready.`
+      : "We're locked in. Your arena is ready.";
+    await addCoachMessage(finalMsg, 1000);
 
-      setQuestionStep('done');
+    setQuestionStep('done');
 
-      const level = mapTrainingConsistencyToLevel(resolvedConsistency);
-      const mappedGoal = mapPrimaryGoalToGoal(resolvedGoal);
-      const mappedEquipment = mapEquipmentLevelToEquipment(resolvedEquipment);
+    const level = mapTrainingConsistencyToLevel(resolvedConsistency);
+    const mappedGoal = mapPrimaryGoalToGoal(resolvedGoal);
+    const mappedEquipment = mapEquipmentLevelToEquipment(resolvedEquipment);
 
-      await saveProfile({
-        level,
-        goal: mappedGoal,
-        equipment: mappedEquipment,
-        onboardingComplete: true,
-        name: name || undefined,
-        trainingConsistency: resolvedConsistency,
-        sessionDuration: resolvedDuration,
-        equipmentLevel: resolvedEquipment,
-        primaryGoal: resolvedGoal,
-        onboardingCompletedAt: Date.now(),
-        onboardingSkipped: false,
-      });
+    await saveProfile({
+      level,
+      goal: mappedGoal,
+      equipment: mappedEquipment,
+      onboardingComplete: true,
+      name: name || undefined,
+      trainingConsistency: resolvedConsistency,
+      sessionDuration: resolvedDuration,
+      equipmentLevel: resolvedEquipment,
+      primaryGoal: resolvedGoal,
+      onboardingCompletedAt: Date.now(),
+      onboardingSkipped: false,
+    });
 
-      setTimeout(() => {
-        router.replace('/home');
-      }, 1500);
-    }, 300);
+    await delay(1500);
+    router.replace('/home');
   }
 
   function handleSkip() {
