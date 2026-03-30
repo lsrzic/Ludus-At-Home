@@ -484,7 +484,7 @@ export default function OnboardingScreen() {
   const contentFade = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
-  const topPad = Platform.OS === 'web' ? 20 : Math.max(insets.top + 12, 70);
+  const topPad = Platform.OS === 'web' ? 67 : Math.max(insets.top + 16, 80);
   const botPad = Platform.OS === 'web' ? 24 : Math.max(insets.bottom, 16);
 
   useEffect(() => {
