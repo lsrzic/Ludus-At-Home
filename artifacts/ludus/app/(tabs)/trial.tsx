@@ -15,10 +15,10 @@ import { Colors } from '@/constants/colors';
 import { useUser } from '@/context/UserContext';
 
 const PERKS = [
-  { icon: '⚡', title: 'Unlimited Workouts', desc: 'Access every session, every day' },
-  { icon: '🎯', title: 'AI-Personalized Plans', desc: 'Adapts to your goals and progress' },
-  { icon: '📊', title: 'Performance Tracking', desc: 'Watch your stats climb week over week' },
-  { icon: '🏆', title: 'Champion Programs', desc: 'Elite training methods, zero fluff' },
+  { icon: '⚡', title: 'UNLIMITED WORKOUTS', desc: 'Access every session, every day' },
+  { icon: '🎯', title: 'AI-PERSONALIZED PLANS', desc: 'Adapts to your goals and progress' },
+  { icon: '📊', title: 'PERFORMANCE TRACKING', desc: 'Watch your stats climb week over week' },
+  { icon: '🏆', title: 'CHAMPION PROGRAMS', desc: 'Elite training methods, zero fluff' },
 ];
 
 export default function TrialScreen() {
@@ -26,31 +26,40 @@ export default function TrialScreen() {
   const { profile } = useUser();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(40)).current;
   const badgePulse = useRef(new Animated.Value(1)).current;
-  const glowAnim = useRef(new Animated.Value(0.4)).current;
+  const glowOpacity = useRef(new Animated.Value(0.3)).current;
+  const shimmerAnim = useRef(new Animated.Value(0)).current;
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
+  const topPad = Platform.OS === 'web' ? 60 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 500, useNativeDriver: true }),
-    ]).start();
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 700,
+      useNativeDriver: true,
+    }).start();
 
     Animated.loop(
       Animated.sequence([
-        Animated.timing(badgePulse, { toValue: 1.05, duration: 900, useNativeDriver: true }),
-        Animated.timing(badgePulse, { toValue: 1, duration: 900, useNativeDriver: true }),
+        Animated.timing(badgePulse, { toValue: 1.04, duration: 1000, useNativeDriver: true }),
+        Animated.timing(badgePulse, { toValue: 1, duration: 1000, useNativeDriver: true }),
       ])
     ).start();
 
     Animated.loop(
       Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1, duration: 1200, useNativeDriver: true }),
-        Animated.timing(glowAnim, { toValue: 0.4, duration: 1200, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 0.8, duration: 1500, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 0.3, duration: 1500, useNativeDriver: true }),
       ])
+    ).start();
+
+    Animated.loop(
+      Animated.timing(shimmerAnim, {
+        toValue: 1,
+        duration: 2200,
+        useNativeDriver: true,
+      })
     ).start();
   }, []);
 
@@ -58,39 +67,43 @@ export default function TrialScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
-      <View style={styles.cornerAccentTL} />
-      <View style={styles.cornerAccentBR} />
-
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-          <Animated.View style={[styles.trialBadge, { transform: [{ scale: badgePulse }] }]}>
-            <LinearGradient
-              colors={['#FFE08A', '#E8C870', '#C8983C']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.badgeGradient}
-            >
-              <Text style={styles.badgeDays}>7</Text>
-              <Text style={styles.badgeLabel}>DAYS FREE</Text>
-            </LinearGradient>
-          </Animated.View>
+        <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
 
-          <Animated.View style={[styles.glowRing, { opacity: glowAnim }]} />
+          {/* Badge */}
+          <View style={styles.badgeContainer}>
+            <Animated.View style={[styles.badgeGlowRing, { opacity: glowOpacity }]} />
+            <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
+              <LinearGradient
+                colors={['#FFE999', '#E8C870', '#B8841C']}
+                start={{ x: 0.2, y: 0 }}
+                end={{ x: 0.8, y: 1 }}
+                style={styles.badgeInner}
+              >
+                <Text style={styles.badgeNumber}>7</Text>
+                <Text style={styles.badgeLabel}>DAYS FREE</Text>
+              </LinearGradient>
+            </Animated.View>
+          </View>
 
-          <Text style={styles.headline}>
-            {name ? `${name}, enter` : 'Enter'}{'\n'}
-            <Text style={styles.headlineGold}>THE ARENA</Text>
-          </Text>
+          {/* Headline */}
+          <View style={styles.headlineBlock}>
+            <Text style={styles.headlineName}>
+              {name ? `${name.toUpperCase()}, ENTER` : 'ENTER'}
+            </Text>
+            <Text style={styles.headlineArena}>THE ARENA</Text>
+          </View>
 
           <Text style={styles.subHeadline}>
-            Start free. Train like a champion.{'\n'}Cancel anytime.
+            START FREE. TRAIN LIKE A CHAMPION.{'\n'}CANCEL ANYTIME.
           </Text>
 
-          <View style={styles.divider} />
+          <View style={styles.rule} />
 
+          {/* Perks */}
           <View style={styles.perksList}>
             {PERKS.map((p, i) => (
               <Animated.View
@@ -100,46 +113,38 @@ export default function TrialScreen() {
                   {
                     opacity: fadeAnim,
                     transform: [{
-                      translateX: fadeAnim.interpolate({
+                      translateY: fadeAnim.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [30 + i * 10, 0],
+                        outputRange: [24 + i * 8, 0],
                       }),
                     }],
                   },
                 ]}
               >
-                <View style={styles.perkIcon}>
+                <View style={styles.perkIconWrap}>
                   <Text style={styles.perkEmoji}>{p.icon}</Text>
                 </View>
                 <View style={styles.perkText}>
                   <Text style={styles.perkTitle}>{p.title}</Text>
                   <Text style={styles.perkDesc}>{p.desc}</Text>
                 </View>
-                <View style={styles.perkCheck}>
-                  <Text style={styles.checkTick}>✓</Text>
+                <View style={styles.checkCircle}>
+                  <Text style={styles.checkMark}>✓</Text>
                 </View>
               </Animated.View>
             ))}
           </View>
 
-          <View style={styles.pricingCard}>
-            <Text style={styles.pricingFree}>FREE for 7 days</Text>
-            <Text style={styles.pricingThen}>then $9.99 / month</Text>
-            <Text style={styles.pricingNote}>No charge until your trial ends</Text>
-          </View>
-
+          {/* Pricing + CTA */}
           <Pressable
             onPress={() => router.replace('/home')}
-            style={({ pressed }) => [styles.ctaWrapper, { opacity: pressed ? 0.85 : 1 }]}
+            style={({ pressed }) => [styles.pricingCta, { opacity: pressed ? 0.88 : 1 }]}
           >
-            <LinearGradient
-              colors={['#FFE08A', '#E8C870', '#C8983C']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.ctaGradient}
-            >
-              <Text style={styles.ctaText}>START MY FREE TRIAL</Text>
-            </LinearGradient>
+            <View style={styles.pricingBorder}>
+              <Text style={styles.pricingFree}>FREE FOR 7 DAYS</Text>
+              <Text style={styles.pricingAmount}>then $9.99 / month</Text>
+              <Text style={styles.pricingNote}>No charge until your trial ends</Text>
+            </View>
           </Pressable>
 
           <Pressable onPress={() => router.replace('/home')} style={styles.skipBtn}>
@@ -147,9 +152,9 @@ export default function TrialScreen() {
           </Pressable>
 
           <Text style={styles.legalText}>
-            By continuing, you agree to our Terms of Service.{'\n'}
-            Subscription renews automatically. Cancel anytime.
+            Subscription renews automatically. Cancel anytime.{'\n'}By continuing you agree to our Terms of Service.
           </Text>
+
         </Animated.View>
       </ScrollView>
     </View>
@@ -159,106 +164,131 @@ export default function TrialScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.arenaBlack,
+    backgroundColor: '#0A0A0A',
   },
   scroll: {
     flexGrow: 1,
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: 28,
-    paddingTop: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 32,
   },
-  trialBadge: {
+
+  /* Badge */
+  badgeContainer: {
+    width: 140,
+    height: 140,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 32,
+  },
+  badgeGlowRing: {
+    position: 'absolute',
+    width: 158,
+    height: 158,
+    borderRadius: 79,
+    borderWidth: 1,
+    borderColor: '#E8C870',
+    shadowColor: '#E8C870',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 18,
+  },
+  badgeOuter: {
     width: 130,
     height: 130,
     borderRadius: 65,
     overflow: 'hidden',
-    marginBottom: 28,
-    shadowColor: Colors.championGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 20,
-    elevation: 15,
+    shadowColor: '#C8983C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.6,
+    shadowRadius: 16,
+    elevation: 18,
   },
-  badgeGradient: {
+  badgeInner: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeDays: {
+  badgeNumber: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 52,
-    color: Colors.arenaBlack,
-    lineHeight: 54,
+    fontSize: 56,
+    color: '#0A0A0A',
+    lineHeight: 58,
   },
   badgeLabel: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 11,
-    letterSpacing: 3,
-    color: Colors.arenaBlack,
+    fontSize: 10,
+    letterSpacing: 3.5,
+    color: '#0A0A0A',
+    marginTop: -4,
   },
-  glowRing: {
-    position: 'absolute',
-    top: 12,
-    width: 154,
-    height: 154,
-    borderRadius: 77,
-    borderWidth: 1.5,
-    borderColor: Colors.championGold,
+
+  /* Headline */
+  headlineBlock: {
+    alignItems: 'center',
+    marginBottom: 14,
   },
-  headline: {
+  headlineName: {
     fontFamily: 'Oswald_400Regular',
-    fontSize: 28,
-    letterSpacing: 4,
-    color: Colors.white,
+    fontSize: 30,
+    letterSpacing: 5,
+    color: '#FFFFFF',
     textAlign: 'center',
-    marginBottom: 12,
-    textTransform: 'uppercase',
+    lineHeight: 36,
   },
-  headlineGold: {
+  headlineArena: {
     fontFamily: 'Oswald_700Bold',
-    color: Colors.championGold,
+    fontSize: 46,
+    letterSpacing: 6,
+    color: '#E8C870',
+    textAlign: 'center',
+    lineHeight: 52,
   },
   subHeadline: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 14,
-    letterSpacing: 1.5,
-    color: Colors.stoneGrey,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    letterSpacing: 2,
+    color: '#6B6B6B',
     textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 24,
-    textTransform: 'uppercase',
+    lineHeight: 20,
+    marginBottom: 28,
   },
-  divider: {
+  rule: {
     width: '100%',
     height: 1,
-    backgroundColor: Colors.border,
-    marginBottom: 24,
+    backgroundColor: '#2A2A2A',
+    marginBottom: 28,
   },
+
+  /* Perks */
   perksList: {
     width: '100%',
-    gap: 16,
-    marginBottom: 28,
+    gap: 12,
+    marginBottom: 32,
   },
   perkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.iron,
-    borderRadius: 8,
-    padding: 14,
+    backgroundColor: '#141414',
+    borderRadius: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: '#252525',
   },
-  perkIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.surface,
+  perkIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 8,
+    backgroundColor: '#1E1E1E',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
+    borderWidth: 1,
+    borderColor: '#2A2A2A',
   },
   perkEmoji: {
     fontSize: 20,
@@ -268,127 +298,82 @@ const styles = StyleSheet.create({
   },
   perkTitle: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 14,
-    letterSpacing: 1.5,
-    color: Colors.white,
-    marginBottom: 2,
-    textTransform: 'uppercase',
+    fontSize: 13,
+    letterSpacing: 1.8,
+    color: '#FFFFFF',
+    marginBottom: 3,
   },
   perkDesc: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    letterSpacing: 0.5,
-    color: Colors.stoneGrey,
+    color: '#6B6B6B',
+    lineHeight: 16,
   },
-  perkCheck: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.arenaGold,
+  checkCircle: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#C8983C',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
   },
-  checkTick: {
-    color: Colors.arenaBlack,
-    fontSize: 12,
+  checkMark: {
+    color: '#0A0A0A',
+    fontSize: 13,
     fontWeight: '900',
+    lineHeight: 16,
   },
-  pricingCard: {
+
+  /* Pricing CTA */
+  pricingCta: {
     width: '100%',
-    backgroundColor: Colors.iron,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.arenaGold,
-    padding: 20,
+    marginBottom: 16,
+  },
+  pricingBorder: {
+    borderWidth: 1.5,
+    borderColor: '#C8983C',
+    borderRadius: 10,
+    paddingVertical: 22,
+    paddingHorizontal: 24,
     alignItems: 'center',
-    marginBottom: 24,
+    backgroundColor: '#111111',
   },
   pricingFree: {
     fontFamily: 'Oswald_700Bold',
-    fontSize: 20,
-    letterSpacing: 3,
-    color: Colors.championGold,
-    textTransform: 'uppercase',
-    marginBottom: 4,
+    fontSize: 22,
+    letterSpacing: 4,
+    color: '#E8C870',
+    marginBottom: 6,
   },
-  pricingThen: {
-    fontFamily: 'Oswald_400Regular',
+  pricingAmount: {
+    fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
-    letterSpacing: 1,
-    color: Colors.white,
-    marginBottom: 8,
+    color: '#FFFFFF',
+    marginBottom: 6,
   },
   pricingNote: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    letterSpacing: 0.5,
-    color: Colors.stoneGrey,
+    color: '#6B6B6B',
   },
-  ctaWrapper: {
-    width: '100%',
-    borderRadius: 6,
-    overflow: 'hidden',
-    shadowColor: Colors.championGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 10,
-    marginBottom: 14,
-  },
-  ctaGradient: {
-    paddingVertical: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ctaText: {
-    fontFamily: 'Oswald_700Bold',
-    fontSize: 16,
-    letterSpacing: 3,
-    color: Colors.arenaBlack,
-  },
+
   skipBtn: {
-    paddingVertical: 8,
+    paddingVertical: 10,
     marginBottom: 20,
   },
   skipText: {
-    fontFamily: 'Oswald_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 13,
-    letterSpacing: 1,
-    color: Colors.stoneGrey,
+    color: '#4A4A4A',
     textDecorationLine: 'underline',
+    letterSpacing: 0.3,
   },
   legalText: {
-    fontFamily: 'Oswald_400Regular',
-    fontSize: 11,
-    letterSpacing: 0.5,
-    color: Colors.stoneGrey,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: '#3A3A3A',
     textAlign: 'center',
-    lineHeight: 18,
-    opacity: 0.6,
-  },
-  cornerAccentTL: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 50,
-    height: 50,
-    borderTopWidth: 2,
-    borderLeftWidth: 2,
-    borderColor: Colors.arenaGold,
-    opacity: 0.25,
-    zIndex: 1,
-  },
-  cornerAccentBR: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 50,
-    height: 50,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    borderColor: Colors.arenaGold,
-    opacity: 0.25,
-    zIndex: 1,
+    lineHeight: 16,
   },
 });
