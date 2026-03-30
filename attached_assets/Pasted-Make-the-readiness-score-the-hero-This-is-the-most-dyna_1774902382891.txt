@@ -1,0 +1,30 @@
+Make the readiness score the hero. This is the most dynamic, personal data point on the screen. What if it dominated the top half? Not as a circle (overdone) but as something more architectural — a vertical bar that feels like a power meter, or a horizontal band that spans the width like a vitals readout. The "-19" change should feel significant — that's a big drop, it should communicate "take it easier today" through color/form, not just a number.
+The workout card should feel like a mission briefing, not a menu item. What if it was full-width, more cinematic? The image should evoke intensity — not a stock kettlebell but something that feels like your arena (concrete texture, chalk dust, the Ludus logo subtly embossed). The "Tap to generate →" is weak — what if the card itself felt interactive, like pulling back a curtain?
+"ENTER THE ARENA" needs theatrical weight. Consider:
+
+Wider letterpress-style tracking
+A subtle inner shadow or pressed texture
+The faintest gold glow/halo on the edges
+Or go the opposite direction: stark, minimal, just the words with no button shape at all — confidence through restraint
+
+The streak tracker should tell a story. Instead of dots, what about something that builds? Stacked bars rising like a temple being constructed. Or a continuous line that grows across the week. The current version says "you did a thing 3 times." The new version should say "you're becoming someone."
+
+References to study:
+
+Peloton's pre-ride screen (anticipation, not information)
+Whoop's strain display (the data is the design)
+Nike Training Club's workout cards (photography-forward, not UI-forward)
+Apple Fitness+ closing your rings (satisfaction through animation)
+Rally app's bold typography choices
+
+
+Constraints:
+
+Stay within the existing color system (#141414 bg, #D4A84B gold, #1E1E1E cards)
+Must work on iPhone SE through Pro Max
+React Native / Expo — keep it buildable
+The hierarchy is: Readiness → Today's Workout → Enter the Arena → Streak. Design should reflect this.
+
+
+Deliverable:
+2-3 distinct concepts, not iterations of the same idea. Show me genuinely different approaches to solving "make someone want to train." Annotate what makes each one work.
