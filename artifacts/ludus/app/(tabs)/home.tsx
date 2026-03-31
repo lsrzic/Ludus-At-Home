@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useMemo } from 'react';
@@ -94,6 +95,13 @@ export default function HomeScreen() {
         {/* ── Stats Row ── */}
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
+            <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
+            <LinearGradient
+              colors={['rgba(255,255,255,0.09)', 'rgba(255,255,255,0.02)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{readiness.score}</Text>
               {readiness.delta !== 0 && (
@@ -110,6 +118,13 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.statCard}>
+            <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
+            <LinearGradient
+              colors={['rgba(255,255,255,0.09)', 'rgba(255,255,255,0.02)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{streak}</Text>
             </View>
@@ -118,6 +133,13 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.statCard}>
+            <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
+            <LinearGradient
+              colors={['rgba(255,255,255,0.09)', 'rgba(255,255,255,0.02)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
             <View style={styles.statTop}>
               <Text style={styles.statValue}>{weeklyVolume}</Text>
             </View>
@@ -277,10 +299,18 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#1E1E1E',
+    backgroundColor: 'transparent',
     borderRadius: 16,
     padding: 16,
     gap: 4,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    shadowColor: 'rgba(255,255,255,0.15)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 1,
+    shadowRadius: 8,
+    elevation: 4,
   },
   statTop: {
     flexDirection: 'row',
