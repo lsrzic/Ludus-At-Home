@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
@@ -11,7 +12,6 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors } from '@/constants/colors';
 import { useUser } from '@/context/UserContext';
 
 const PERKS = [
@@ -20,6 +20,8 @@ const PERKS = [
   { icon: '📊', title: 'PERFORMANCE TRACKING', desc: 'Watch your stats climb week over week' },
   { icon: '🏆', title: 'CHAMPION PROGRAMS', desc: 'Elite training methods, zero fluff' },
 ];
+
+const IS_WEB = Platform.OS === 'web';
 
 export default function TrialScreen() {
   const insets = useSafeAreaInsets();
@@ -30,34 +32,34 @@ export default function TrialScreen() {
   const glowOpacity = useRef(new Animated.Value(0.3)).current;
   const shimmerAnim = useRef(new Animated.Value(0)).current;
 
-  const topPad = Platform.OS === 'web' ? 60 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = IS_WEB ? 60 : insets.top;
+  const botPad = IS_WEB ? 34 : insets.bottom;
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 700,
+      duration: 800,
       useNativeDriver: true,
     }).start();
 
     Animated.loop(
       Animated.sequence([
-        Animated.timing(badgePulse, { toValue: 1.04, duration: 1000, useNativeDriver: true }),
-        Animated.timing(badgePulse, { toValue: 1, duration: 1000, useNativeDriver: true }),
+        Animated.timing(badgePulse, { toValue: 1.06, duration: 1200, useNativeDriver: true }),
+        Animated.timing(badgePulse, { toValue: 1, duration: 1200, useNativeDriver: true }),
       ])
     ).start();
 
     Animated.loop(
       Animated.sequence([
-        Animated.timing(glowOpacity, { toValue: 0.8, duration: 1500, useNativeDriver: true }),
-        Animated.timing(glowOpacity, { toValue: 0.3, duration: 1500, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 0.9, duration: 1600, useNativeDriver: true }),
+        Animated.timing(glowOpacity, { toValue: 0.25, duration: 1600, useNativeDriver: true }),
       ])
     ).start();
 
     Animated.loop(
       Animated.timing(shimmerAnim, {
         toValue: 1,
-        duration: 2200,
+        duration: 2400,
         useNativeDriver: true,
       })
     ).start();
@@ -65,8 +67,37 @@ export default function TrialScreen() {
 
   const name = profile?.name;
 
+  const shimmerTranslate = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-160, 160],
+  });
+
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
+
+      {/* Background gradient */}
+      <LinearGradient
+        colors={['#000000', '#08091A', '#0B0C1E', '#050505']}
+        locations={[0, 0.35, 0.65, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      {/* Ambient gold glow top */}
+      <Animated.View
+        style={[
+          styles.ambientBlob,
+          styles.ambientGold,
+          { opacity: glowOpacity, pointerEvents: 'none' },
+        ]}
+      />
+
+      {/* Ambient violet glow mid */}
+      <View
+        style={[styles.ambientBlob, styles.ambientViolet, { pointerEvents: 'none' }]}
+      />
+
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -75,14 +106,25 @@ export default function TrialScreen() {
 
           {/* Badge */}
           <View style={styles.badgeContainer}>
+            {/* Outer pulsing glow ring */}
             <Animated.View style={[styles.badgeGlowRing, { opacity: glowOpacity }]} />
+            <Animated.View style={[styles.badgeGlowRingOuter, { opacity: glowOpacity }]} />
+
             <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
+              {/* Frosted gold gradient shell */}
               <LinearGradient
-                colors={['#ffc003', '#ffc003', '#ffc003']}
-                start={{ x: 0.2, y: 0 }}
-                end={{ x: 0.8, y: 1 }}
-                style={styles.badgeInner}
+                colors={['rgba(255,200,0,0.55)', 'rgba(255,160,0,0.75)', 'rgba(200,110,0,0.65)']}
+                start={{ x: 0.1, y: 0 }}
+                end={{ x: 0.9, y: 1 }}
+                style={styles.badgeGradient}
               >
+                {/* Inner shimmer highlight */}
+                <Animated.View
+                  style={[
+                    styles.badgeShimmer,
+                    { transform: [{ translateX: shimmerTranslate }, { rotate: '35deg' }] },
+                  ]}
+                />
                 <Text style={styles.badgeNumber}>7</Text>
                 <Text style={styles.badgeLabel}>DAYS FREE</Text>
               </LinearGradient>
@@ -101,7 +143,13 @@ export default function TrialScreen() {
             START FREE. TRAIN LIKE A CHAMPION.{'\n'}CANCEL ANYTIME.
           </Text>
 
-          <View style={styles.rule} />
+          {/* Thin gold line divider */}
+          <LinearGradient
+            colors={['transparent', 'rgba(255,192,3,0.45)', 'transparent']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.rule}
+          />
 
           {/* Perks */}
           <View style={styles.perksList}>
@@ -109,43 +157,24 @@ export default function TrialScreen() {
               <Animated.View
                 key={i}
                 style={[
-                  styles.perkRow,
                   {
                     opacity: fadeAnim,
                     transform: [{
                       translateY: fadeAnim.interpolate({
                         inputRange: [0, 1],
-                        outputRange: [24 + i * 8, 0],
+                        outputRange: [28 + i * 10, 0],
                       }),
                     }],
                   },
                 ]}
               >
-                <View style={styles.perkIconWrap}>
-                  <Text style={styles.perkEmoji}>{p.icon}</Text>
-                </View>
-                <View style={styles.perkText}>
-                  <Text style={styles.perkTitle}>{p.title}</Text>
-                  <Text style={styles.perkDesc}>{p.desc}</Text>
-                </View>
-                <View style={styles.checkCircle}>
-                  <Text style={styles.checkMark}>✓</Text>
-                </View>
+                <PerkCard perk={p} />
               </Animated.View>
             ))}
           </View>
 
           {/* Pricing + CTA */}
-          <Pressable
-            onPress={() => router.replace('/home')}
-            style={({ pressed }) => [styles.pricingCta, { opacity: pressed ? 0.88 : 1 }]}
-          >
-            <View style={styles.pricingBorder}>
-              <Text style={styles.pricingFree}>FREE FOR 7 DAYS</Text>
-              <Text style={styles.pricingAmount}>then $9.99 / month</Text>
-              <Text style={styles.pricingNote}>No charge until your trial ends</Text>
-            </View>
-          </Pressable>
+          <PricingBlock onPress={() => router.replace('/home')} shimmerAnim={shimmerAnim} />
 
           <Pressable onPress={() => router.replace('/home')} style={styles.skipBtn}>
             <Text style={styles.skipText}>No thanks, continue without trial</Text>
@@ -161,68 +190,236 @@ export default function TrialScreen() {
   );
 }
 
+function PerkCard({ perk }: { perk: (typeof PERKS)[0] }) {
+  if (!IS_WEB) {
+    return (
+      <BlurView intensity={18} tint="dark" style={styles.perkRow}>
+        <LinearGradient
+          colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.01)']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+        <View style={styles.perkTopEdge} />
+        <PerkRowContent perk={perk} />
+      </BlurView>
+    );
+  }
+  return (
+    <View style={[styles.perkRow, styles.perkRowWeb]}>
+      <View style={styles.perkTopEdge} />
+      <PerkRowContent perk={perk} />
+    </View>
+  );
+}
+
+function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
+  return (
+    <>
+      <View style={styles.perkIconWrap}>
+        <Text style={styles.perkEmoji}>{perk.icon}</Text>
+      </View>
+      <View style={styles.perkText}>
+        <Text style={styles.perkTitle}>{perk.title}</Text>
+        <Text style={styles.perkDesc}>{perk.desc}</Text>
+      </View>
+      <View style={styles.checkCircle}>
+        <LinearGradient
+          colors={['#FFD700', '#FFA500']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.checkGradient}
+        >
+          <Text style={styles.checkMark}>✓</Text>
+        </LinearGradient>
+      </View>
+    </>
+  );
+}
+
+function PricingBlock({
+  onPress,
+  shimmerAnim,
+}: {
+  onPress: () => void;
+  shimmerAnim: Animated.Value;
+}) {
+  const shimmerTranslate = shimmerAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-300, 300],
+  });
+
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.pricingCta, { opacity: pressed ? 0.85 : 1 }]}
+    >
+      {/* Gold shimmer gradient border wrapper */}
+      <LinearGradient
+        colors={['#C8860A', '#FFD700', '#FFA500', '#C8860A', '#FFD700']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.pricingBorderWrapper}
+      >
+        {IS_WEB ? (
+          <View style={[styles.pricingInner, styles.pricingInnerWeb]}>
+            <PricingContent shimmerTranslate={shimmerTranslate} />
+          </View>
+        ) : (
+          <BlurView intensity={22} tint="dark" style={styles.pricingInner}>
+            <LinearGradient
+              colors={['rgba(255,255,255,0.06)', 'rgba(0,0,0,0.4)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            <PricingContent shimmerTranslate={shimmerTranslate} />
+          </BlurView>
+        )}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+function PricingContent({ shimmerTranslate }: { shimmerTranslate: Animated.AnimatedInterpolation<string | number> }) {
+  return (
+    <View style={styles.pricingContent}>
+      <Animated.View
+        style={[
+          styles.pricingShimmer,
+          { transform: [{ translateX: shimmerTranslate }, { rotate: '20deg' }] },
+        ]}
+      />
+      <Text style={styles.pricingFree}>FREE FOR 7 DAYS</Text>
+      <Text style={styles.pricingAmount}>then $9.99 / month</Text>
+      <Text style={styles.pricingNote}>No charge until your trial ends</Text>
+
+      <LinearGradient
+        colors={['#FFD700', '#FFA500']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.ctaButton}
+      >
+        <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
+      </LinearGradient>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0A',
+    backgroundColor: '#000000',
   },
   scroll: {
     flexGrow: 1,
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
     paddingTop: 12,
-    paddingBottom: 32,
+    paddingBottom: 36,
+  },
+
+  /* Ambient background blobs */
+  ambientBlob: {
+    position: 'absolute',
+    borderRadius: 9999,
+  },
+  ambientGold: {
+    width: 340,
+    height: 340,
+    top: -80,
+    alignSelf: 'center',
+    left: '50%',
+    marginLeft: -170,
+    backgroundColor: 'rgba(255,180,0,0.08)',
+    shadowColor: '#FFB800',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 90,
+  },
+  ambientViolet: {
+    width: 280,
+    height: 280,
+    top: '45%',
+    left: '50%',
+    marginLeft: -140,
+    backgroundColor: 'rgba(80,40,180,0.06)',
+    shadowColor: '#5028B4',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 80,
+    opacity: 0.7,
   },
 
   /* Badge */
   badgeContainer: {
-    width: 140,
-    height: 140,
+    width: 150,
+    height: 150,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 32,
+    marginBottom: 30,
   },
   badgeGlowRing: {
     position: 'absolute',
-    width: 158,
-    height: 158,
-    borderRadius: 79,
-    borderWidth: 1,
-    borderColor: '#ffc003',
-    shadowColor: '#ffc003',
+    width: 168,
+    height: 168,
+    borderRadius: 84,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,192,3,0.9)',
+    shadowColor: '#FFC003',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
-    shadowRadius: 18,
+    shadowRadius: 20,
+  },
+  badgeGlowRingOuter: {
+    position: 'absolute',
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    borderWidth: 0.5,
+    borderColor: 'rgba(255,192,3,0.3)',
+    shadowColor: '#FFC003',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 30,
   },
   badgeOuter: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
+    width: 138,
+    height: 138,
+    borderRadius: 69,
     overflow: 'hidden',
-    shadowColor: '#ffc003',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.6,
-    shadowRadius: 16,
-    elevation: 18,
+    shadowColor: '#FFC003',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.7,
+    shadowRadius: 20,
+    elevation: 20,
   },
-  badgeInner: {
+  badgeGradient: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  badgeShimmer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 60,
+    backgroundColor: 'rgba(255,255,255,0.25)',
   },
   badgeNumber: {
     fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 56,
-    color: '#0A0A0A',
-    lineHeight: 58,
+    fontSize: 60,
+    color: '#0A0600',
+    lineHeight: 62,
   },
   badgeLabel: {
     fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 3,
-    color: '#0A0A0A',
+    color: '#0A0600',
     marginTop: -4,
   },
 
@@ -233,62 +430,78 @@ const styles = StyleSheet.create({
   },
   headlineName: {
     fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 30,
-    letterSpacing: 4,
-    color: '#FFFFFF',
+    fontSize: 28,
+    letterSpacing: 5,
+    color: 'rgba(255,255,255,0.85)',
     textAlign: 'center',
-    lineHeight: 36,
+    lineHeight: 34,
   },
   headlineArena: {
     fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 46,
-    letterSpacing: 5,
-    color: '#ffc003',
+    fontSize: 52,
+    letterSpacing: 6,
+    color: '#FFC003',
     textAlign: 'center',
-    lineHeight: 52,
+    lineHeight: 56,
+    textShadowColor: 'rgba(255,192,3,0.45)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 18,
   },
   subHeadline: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
-    letterSpacing: 1.5,
-    color: '#6B6B6B',
+    fontFamily: 'Inter_400Regular',
+    fontSize: 11,
+    letterSpacing: 2,
+    color: 'rgba(255,255,255,0.35)',
     textAlign: 'center',
     lineHeight: 20,
-    marginBottom: 28,
+    marginBottom: 26,
+    textTransform: 'uppercase',
   },
   rule: {
-    width: '100%',
+    width: '90%',
     height: 1,
-    backgroundColor: '#2A2A2A',
-    marginBottom: 28,
+    marginBottom: 26,
   },
 
   /* Perks */
   perksList: {
     width: '100%',
-    gap: 12,
-    marginBottom: 32,
+    gap: 10,
+    marginBottom: 30,
   },
   perkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#141414',
-    borderRadius: 10,
+    borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#252525',
+    borderColor: 'rgba(255,255,255,0.08)',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  perkRowWeb: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  perkTopEdge: {
+    position: 'absolute',
+    top: 0,
+    left: 12,
+    right: 12,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: 1,
   },
   perkIconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 8,
-    backgroundColor: '#1E1E1E',
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,192,3,0.08)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
     borderWidth: 1,
-    borderColor: '#2A2A2A',
+    borderColor: 'rgba(255,192,3,0.18)',
   },
   perkEmoji: {
     fontSize: 20,
@@ -299,27 +512,34 @@ const styles = StyleSheet.create({
   perkTitle: {
     fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 13,
-    letterSpacing: 1.5,
+    letterSpacing: 2,
     color: '#FFFFFF',
     marginBottom: 3,
   },
   perkDesc: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 12,
-    color: '#6B6B6B',
-    lineHeight: 16,
+    color: 'rgba(255,255,255,0.45)',
+    lineHeight: 17,
   },
   checkCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#ffc003',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    overflow: 'hidden',
+    marginLeft: 10,
+    shadowColor: '#FFD700',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
+  },
+  checkGradient: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 10,
   },
   checkMark: {
-    color: '#0A0A0A',
+    color: '#0A0600',
     fontSize: 13,
     fontWeight: '900',
     lineHeight: 16,
@@ -329,51 +549,94 @@ const styles = StyleSheet.create({
   pricingCta: {
     width: '100%',
     marginBottom: 16,
+    shadowColor: '#FFD700',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+    elevation: 10,
   },
-  pricingBorder: {
-    borderWidth: 1.5,
-    borderColor: '#ffc003',
-    borderRadius: 10,
+  pricingBorderWrapper: {
+    borderRadius: 16,
+    padding: 1.5,
+  },
+  pricingInner: {
+    borderRadius: 15,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  pricingInnerWeb: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+  },
+  pricingShimmer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 80,
+    backgroundColor: 'rgba(255,215,0,0.07)',
+  },
+  pricingContent: {
     paddingVertical: 22,
     paddingHorizontal: 24,
     alignItems: 'center',
-    backgroundColor: '#111111',
   },
   pricingFree: {
     fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 22,
-    letterSpacing: 3.5,
-    color: '#ffc003',
+    fontSize: 26,
+    letterSpacing: 4,
+    color: '#FFD700',
     marginBottom: 6,
+    textShadowColor: 'rgba(255,215,0,0.5)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 12,
   },
   pricingAmount: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: 'Inter_600SemiBold',
     fontSize: 14,
-    color: '#FFFFFF',
-    marginBottom: 6,
-  },
-  pricingNote: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
-    color: '#6B6B6B',
-  },
-
-  skipBtn: {
-    paddingVertical: 10,
-    marginBottom: 20,
-  },
-  skipText: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: '#4A4A4A',
-    textDecorationLine: 'underline',
+    color: 'rgba(255,255,255,0.8)',
+    marginBottom: 5,
     letterSpacing: 0.3,
   },
+  pricingNote: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.35)',
+    marginBottom: 20,
+    letterSpacing: 0.2,
+  },
+  ctaButton: {
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  ctaButtonText: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 18,
+    letterSpacing: 3,
+    color: '#0A0600',
+  },
+
+  /* Skip */
+  skipBtn: {
+    paddingVertical: 10,
+    marginBottom: 18,
+  },
+  skipText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.25)',
+    letterSpacing: 0.3,
+    textDecorationLine: 'underline',
+    textDecorationColor: 'rgba(255,255,255,0.15)',
+  },
+
+  /* Legal */
   legalText: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: 'Inter_400Regular',
     fontSize: 10,
-    color: '#3A3A3A',
+    color: 'rgba(255,255,255,0.18)',
     textAlign: 'center',
     lineHeight: 16,
+    letterSpacing: 0.2,
   },
 });
