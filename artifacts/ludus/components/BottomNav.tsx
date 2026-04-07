@@ -1,4 +1,6 @@
 import { router, usePathname } from 'expo-router';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -107,6 +109,24 @@ export default function BottomNav() {
               onPress={() => router.push(tab.route as any)}
               style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}
             >
+              {active && (
+                <View style={styles.activeGlassWrap}>
+                  {Platform.OS !== 'web' ? (
+                    <BlurView intensity={16} tint="dark" style={StyleSheet.absoluteFillObject} />
+                  ) : (
+                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,0,0.72)' }]} />
+                  )}
+                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.10)', borderRadius: 12 }]} />
+                  <View style={styles.activeGlassHighlight} pointerEvents="none">
+                    <LinearGradient
+                      colors={['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.0)']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 0, y: 1 }}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  </View>
+                </View>
+              )}
               <Icon active={active} />
               <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
                 {tab.label}
@@ -137,6 +157,25 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingBottom: 4,
     paddingTop: 2,
+    position: 'relative',
+  },
+  activeGlassWrap: {
+    position: 'absolute',
+    top: -2,
+    left: 6,
+    right: 6,
+    bottom: 2,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,192,3,0.22)',
+    overflow: 'hidden',
+  },
+  activeGlassHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 10,
   },
   tabLabel: {
     fontFamily: FontFamily.dmSansMedium,

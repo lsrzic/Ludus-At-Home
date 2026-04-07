@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -334,9 +335,13 @@ function OptionPill({
     setTimeout(onPress, 300);
   };
 
-  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#2A2A2A', GOLD] });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', '#0D0D0D'] });
+  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] });
+  const borderColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(255,255,255,0.20)', 'rgba(255,192,3,0.70)'],
+  });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, GOLD] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', GOLD] });
 
   return (
     <Animated.View
@@ -352,7 +357,25 @@ function OptionPill({
         accessibilityLabel={label}
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
-        <Animated.View style={[styles.optionPill, { backgroundColor: bg }]}>
+        <Animated.View
+          style={[styles.optionPill, { borderColor }]}
+        >
+          {Platform.OS !== 'web' ? (
+            <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFillObject} />
+          ) : (
+            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,18,14,0.80)' }]} />
+          )}
+          <Animated.View
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: '#ffc003', opacity: tintOpacity, borderRadius: 32 }]}
+          />
+          <View style={styles.optionPillHighlight} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
@@ -421,9 +444,13 @@ function MultiOptionPill({
     onPress();
   };
 
-  const bg = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['#2A2A2A', GOLD] });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, '#0D0D0D'] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', '#0D0D0D'] });
+  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, GOLD] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', GOLD] });
+  const borderColor = bgAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(255,255,255,0.20)', 'rgba(255,192,3,0.70)'],
+  });
 
   return (
     <Animated.View
@@ -440,7 +467,23 @@ function MultiOptionPill({
         accessibilityLabel={label}
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
-        <Animated.View style={[styles.optionPill, { backgroundColor: bg }]}>
+        <Animated.View style={[styles.optionPill, { borderColor }]}>
+          {Platform.OS !== 'web' ? (
+            <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFillObject} />
+          ) : (
+            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,18,14,0.80)' }]} />
+          )}
+          <Animated.View
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: '#ffc003', opacity: tintOpacity, borderRadius: 32 }]}
+          />
+          <View style={styles.optionPillHighlight} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
@@ -575,6 +618,20 @@ function MultiSelectPanel({
           accessibilityRole="button"
           accessibilityLabel="Confirm selections"
         >
+          {Platform.OS !== 'web' ? (
+            <BlurView intensity={22} tint="dark" style={StyleSheet.absoluteFillObject} />
+          ) : (
+            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(18,12,0,0.88)', borderRadius: 28 }]} />
+          )}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.22)', borderRadius: 28 }]} />
+          <View style={styles.confirmBtnHighlight} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
           <Text style={styles.confirmBtnText}>CONFIRM</Text>
         </Pressable>
       </Animated.View>
@@ -1149,6 +1206,8 @@ const styles = StyleSheet.create({
   },
   optionPill: {
     borderRadius: 32,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.20)',
     paddingHorizontal: 22,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -1156,6 +1215,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     minHeight: 50,
+    overflow: 'hidden',
+  },
+  optionPillHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 14,
   },
   optionPillText: {
     fontFamily: FontFamily.dmSansMedium,
@@ -1176,15 +1243,28 @@ const styles = StyleSheet.create({
   },
   confirmBtn: {
     height: 50,
-    backgroundColor: GOLD,
     borderRadius: 28,
+    borderWidth: 1,
+    borderColor: 'rgba(255,192,3,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    shadowColor: 'rgba(255,192,3,0.45)',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 1,
+    shadowRadius: 14,
+  },
+  confirmBtnHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 14,
   },
   confirmBtnText: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 15,
-    color: '#0D0D0D',
+    color: GOLD,
     letterSpacing: 1.2,
   },
 });

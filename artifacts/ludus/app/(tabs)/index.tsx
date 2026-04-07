@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -6,6 +7,7 @@ import {
   Animated,
   Dimensions,
   Easing,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -211,14 +213,14 @@ export default function SplashScreen() {
   function handlePressIn() {
     Animated.parallel([
       Animated.spring(pressScale, {
-        toValue: 1.02,
+        toValue: 0.97,
         useNativeDriver: true,
-        speed: 30,
-        bounciness: 4,
+        speed: 40,
+        bounciness: 0,
       }),
       Animated.timing(pressOverlayAlpha, {
-        toValue: 0.14,
-        duration: 100,
+        toValue: 0.4,
+        duration: 80,
         easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       }),
@@ -231,7 +233,7 @@ export default function SplashScreen() {
         toValue: 1.0,
         useNativeDriver: true,
         speed: 20,
-        bounciness: 6,
+        bounciness: 4,
       }),
       Animated.timing(pressOverlayAlpha, {
         toValue: 0,
@@ -393,7 +395,9 @@ export default function SplashScreen() {
           }}
         >
           <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-            {/* Beveled metallic border wrapper */}
+            {/* Glow shadow behind the button */}
+            <View style={styles.ctaGlowShadow} pointerEvents="none" />
+            {/* Beveled glass border wrapper */}
             <View style={styles.ctaButtonBorder}>
               <Pressable
                 onPress={handleStart}
@@ -401,23 +405,38 @@ export default function SplashScreen() {
                 onPressOut={handlePressOut}
                 style={styles.ctaButton}
               >
-                {/* Dark base with subtle warm depth */}
-                <LinearGradient
-                  colors={['rgba(28,14,2,0.97)', 'rgba(10,5,0,0.99)']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.ctaGradient}
-                >
-                  <Text style={styles.ctaLabel}>GET STARTED</Text>
-                </LinearGradient>
+                {/* Frosted glass base */}
+                {Platform.OS !== 'web' ? (
+                  <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFillObject} />
+                ) : (
+                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(18,12,0,0.90)' }]} />
+                )}
 
-                {/* Brightness overlay: appears on press */}
+                {/* Gold tint layer */}
+                <View
+                  pointerEvents="none"
+                  style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.16)' }]}
+                />
+
+                {/* Inner top-edge highlight stripe */}
+                <View style={styles.ctaTopHighlight} pointerEvents="none">
+                  <LinearGradient
+                    colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0.0)']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0, y: 1 }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                </View>
+
+                <Text style={styles.ctaLabel}>GET STARTED</Text>
+
+                {/* Brightness dim overlay: appears on press (sinking effect) */}
                 <Animated.View
                   pointerEvents="none"
                   style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
                 />
 
-                {/* Shimmer sweep: gold tint */}
+                {/* Shimmer sweep: gold tint (preserved from original) */}
                 <Animated.View
                   style={[styles.shimmerWrap, { transform: [{ translateX: shimmerX }] }]}
                   pointerEvents="none"
@@ -546,17 +565,26 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
 
+  ctaGlowShadow: {
+    position: 'absolute',
+    top: 4,
+    left: 0,
+    right: 0,
+    bottom: -8,
+    borderRadius: 6,
+    shadowColor: '#ffc003',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    elevation: 12,
+  },
+
   ctaButtonBorder: {
     width: '100%',
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: '#ffc003',
+    borderColor: 'rgba(255,192,3,0.60)',
     marginBottom: 12,
-    shadowColor: '#ffc003',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.30,
-    shadowRadius: 14,
-    elevation: 10,
   },
 
   ctaButton: {
@@ -564,12 +592,16 @@ const styles = StyleSheet.create({
     height: BTN_H,
     overflow: 'hidden',
     borderRadius: 5,
-  },
-
-  ctaGradient: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  ctaTopHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 16,
   },
 
   ctaLabel: {
@@ -581,7 +613,7 @@ const styles = StyleSheet.create({
 
   pressOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,192,3,0.15)',
+    backgroundColor: 'rgba(0,0,0,0.22)',
   },
 
   shimmerWrap: {
