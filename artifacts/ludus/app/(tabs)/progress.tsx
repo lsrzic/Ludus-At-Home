@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import RadarChart from '@/components/RadarChart';
 import { useUser } from '@/context/UserContext';
 import { calculatePerformanceArc, calculateReadiness } from '@/utils/readiness';
@@ -58,7 +59,7 @@ const arcStyles = StyleSheet.create({
     gap: 12,
   },
   label: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 11,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
@@ -82,12 +83,12 @@ const arcStyles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   value: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 13,
     color: Colors.white,
   },
   diff: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 10,
     letterSpacing: 0.5,
   },
@@ -236,16 +237,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 22,
     color: Colors.white,
     letterSpacing: 2.5,
   },
   subtitle: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: Colors.stoneGrey,
-    lineHeight: 18,
   },
 
   radarWrapper: {
@@ -258,13 +257,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   totalScore: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 32,
+    ...Typography.statLarge,
     color: Colors.white,
-    lineHeight: 36,
   },
   scoreLabel: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 14,
     color: Colors.stoneGrey,
     letterSpacing: 1,
@@ -286,10 +283,8 @@ const styles = StyleSheet.create({
   },
   insightText: {
     flex: 1,
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
+    ...Typography.bodyMedium,
     color: Colors.stoneGrey,
-    lineHeight: 21,
   },
 
   /* Edge section */
@@ -298,9 +293,7 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   edgeSectionLabel: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: Colors.stoneGrey,
   },
   edgeLayout: {
@@ -328,16 +321,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   edgePrimaryLabel: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 8,
-    letterSpacing: 1.8,
+    ...Typography.labelSmall,
     color: Colors.stoneGrey,
   },
   edgePrimaryValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 20,
+    ...Typography.statSmall,
     color: Colors.white,
-    letterSpacing: 1,
   },
   /* Subordinate edge — smaller */
   edgeSecondary: {
@@ -351,13 +340,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   edgeSecondaryLabel: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 8,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
   },
   edgeSecondaryValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 14,
     color: Colors.stoneGrey,
     letterSpacing: 0.5,
@@ -369,9 +358,7 @@ const styles = StyleSheet.create({
     marginBottom: 28,
   },
   sectionTitle: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: Colors.stoneGrey,
   },
   bars: {
@@ -401,15 +388,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   totalNum: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 26,
     color: Colors.white,
     lineHeight: 26,
   },
   totalLbl: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 8,
-    letterSpacing: 1.8,
+    ...Typography.labelSmall,
     color: Colors.stoneGrey,
   },
 });

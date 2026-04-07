@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Colors } from '@/constants/colors';
+import { FontFamily } from '@/constants/typography';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -87,18 +88,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   score: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 52,
     color: Colors.white,
     lineHeight: 56,
   },
   delta: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 16,
     letterSpacing: 1,
   },
   status: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 13,
     letterSpacing: 2.5,
     textTransform: 'uppercase',

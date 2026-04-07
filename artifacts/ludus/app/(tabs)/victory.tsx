@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 
@@ -168,22 +169,16 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   heroEyebrow: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 10,
+    ...Typography.label,
     color: Colors.stoneGrey,
-    letterSpacing: 2.5,
   },
   heroTitle: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 48,
+    ...Typography.heroTitle,
     color: Colors.white,
-    letterSpacing: 1,
-    lineHeight: 50,
     textTransform: 'uppercase',
   },
   heroSub: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: Colors.stoneGrey,
     marginTop: 2,
   },
@@ -197,17 +192,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   primaryStatValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 64,
+    ...Typography.heroNumber,
     color: Colors.white,
     letterSpacing: -2,
-    lineHeight: 64,
   },
   primaryStatLabel: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
+    ...Typography.label,
     color: Colors.stoneGrey,
-    letterSpacing: 2.5,
   },
 
   /* Secondary stats */
@@ -226,13 +217,13 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
   },
   secondaryValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 30,
     color: Colors.white,
     lineHeight: 30,
   },
   secondaryLabel: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 2,
@@ -243,9 +234,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   feedbackTitle: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: Colors.stoneGrey,
   },
   feedbackRow: {
@@ -268,7 +257,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   feedbackLabel: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 11,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
@@ -284,7 +273,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   doneBtnText: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 13,
     letterSpacing: 3.5,
     color: Colors.stoneGrey,

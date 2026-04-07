@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   iconBtnText: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 22,
     color: Colors.stoneGrey,
   },
@@ -244,18 +245,15 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   greetingSub: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 13,
     color: Colors.stoneGrey,
     letterSpacing: 0.1,
     marginBottom: 2,
   },
   greetingMain: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 58,
+    ...Typography.heading,
     color: Colors.white,
-    letterSpacing: 0.5,
-    lineHeight: 58,
     textTransform: 'uppercase',
   },
 
@@ -296,14 +294,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryStatValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 64,
+    ...Typography.heroNumber,
     color: Colors.white,
-    lineHeight: 64,
-    letterSpacing: -1,
   },
   primaryStatDelta: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 16,
     paddingBottom: 8,
   },
@@ -313,13 +308,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   primaryStatLabel: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
+    ...Typography.label,
     color: Colors.stoneGrey,
     letterSpacing: 2,
   },
   primaryStatStatus: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 13,
     color: Colors.arenaGold,
     letterSpacing: 2,
@@ -343,16 +337,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   secondaryValue: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 28,
+    ...Typography.statMedium,
     color: Colors.white,
-    lineHeight: 28,
   },
   secondaryLabel: {
-    fontFamily: 'DMSans_600SemiBold',
-    fontSize: 9,
+    ...Typography.labelSmall,
     color: Colors.stoneGrey,
-    letterSpacing: 1.8,
   },
 
   /* Section */
@@ -366,14 +356,12 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   sectionTitle: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 18,
+    ...Typography.sectionTitle,
     color: Colors.white,
-    letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
   sectionMeta: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 12,
     color: Colors.stoneGrey,
     letterSpacing: 1.5,
@@ -405,7 +393,7 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   statusChipText: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 10,
     color: Colors.white,
     letterSpacing: 1.2,
@@ -419,21 +407,16 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   workoutTag: {
-    fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 11,
+    ...Typography.tag,
     color: Colors.arenaGold,
-    letterSpacing: 3,
     textTransform: 'uppercase',
   },
   workoutName: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 26,
+    ...Typography.cardTitle,
     color: Colors.white,
-    letterSpacing: 0.3,
-    lineHeight: 30,
   },
   workoutCta: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 12,
     color: 'rgba(255,255,255,0.45)',
     marginTop: 4,
@@ -460,9 +443,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ctaText: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 14,
-    letterSpacing: 5,
+    ...Typography.buttonLabelSmall,
     color: Colors.arenaBlack,
   },
 
@@ -477,13 +458,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weekLabel: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 10,
     color: Colors.stoneGrey,
     letterSpacing: 2,
   },
   weekStreak: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 10,
     color: Colors.arenaGold,
     letterSpacing: 0.5,
@@ -512,7 +493,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   dayLabel: {
-    fontFamily: 'DMSans_500Medium',
+    fontFamily: FontFamily.dmSansMedium,
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 0.5,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
 import { Colors } from '@/constants/colors';
+import { FontFamily } from '@/constants/typography';
 
 interface Props {
   label: string;
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   primaryText: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 16,
     letterSpacing: 2.5,
     color: Colors.arenaBlack,
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ghostText: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 14,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dangerText: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 16,
     letterSpacing: 2.5,
     color: Colors.white,

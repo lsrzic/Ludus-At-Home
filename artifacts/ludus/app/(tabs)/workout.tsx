@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
@@ -240,24 +241,21 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   phaseLabel: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 10,
     letterSpacing: 3,
     color: Colors.arenaGold,
     marginBottom: 2,
   },
   timer: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 84,
+    ...Typography.heroTimer,
     color: Colors.white,
-    letterSpacing: -3,
-    lineHeight: 84,
   },
   timerWarning: {
     color: '#E84040',
   },
   timerHint: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 11,
     color: Colors.stoneGrey,
     marginTop: 6,
@@ -293,19 +291,17 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   exerciseName: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 15,
+    ...Typography.exerciseName,
     color: Colors.white,
-    letterSpacing: 0.8,
   },
   exerciseCat: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 1.5,
   },
   exerciseReps: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 18,
     color: Colors.arenaGold,
     letterSpacing: 0.5,

@@ -3,6 +3,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
+import { FontFamily } from '@/constants/typography';
 
 const TABS = [
   { label: 'Home',     route: '/home',     icon: HomeIcon },
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     paddingTop: 2,
   },
   tabLabel: {
-    fontFamily: 'DMSans_500Medium',
+    fontFamily: FontFamily.dmSansMedium,
     fontSize: 10,
     color: Colors.stoneGrey,
     letterSpacing: 0.3,

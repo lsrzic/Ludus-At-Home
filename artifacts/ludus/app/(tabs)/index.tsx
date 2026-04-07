@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
+import { FontFamily } from '@/constants/typography';
 
 const { width, height } = Dimensions.get('window');
 
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   headline: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 74,
     color: '#FFFFFF',
     letterSpacing: 1.2,
@@ -572,7 +573,7 @@ const styles = StyleSheet.create({
   },
 
   ctaLabel: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 17,
     letterSpacing: 4,
     color: '#ffc003',
@@ -600,7 +601,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginLabel: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 14,
     color: GOLD_MUTED,
     letterSpacing: 0.5,

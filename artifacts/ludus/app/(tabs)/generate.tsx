@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryColor, Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
@@ -158,14 +159,14 @@ const styles = StyleSheet.create({
     borderTopColor: 'transparent',
   },
   forgingText: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 22,
     color: Colors.arenaGold,
     letterSpacing: 2.5,
     textAlign: 'center',
   },
   forgingSub: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 13,
     color: Colors.stoneGrey,
     textAlign: 'center',
@@ -179,19 +180,18 @@ const styles = StyleSheet.create({
     paddingTop: 56,
   },
   workoutName: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 36,
     color: Colors.white,
     letterSpacing: 2.5,
   },
   workoutMeta: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
+    ...Typography.bodyMedium,
     color: Colors.stoneGrey,
     letterSpacing: 0.5,
   },
   sectionHeader: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 11,
     letterSpacing: 2.5,
     color: Colors.arenaGold,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   exerciseNum: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 24,
     color: Colors.arenaGold + '55',
     width: 32,
@@ -221,13 +221,11 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   exerciseName: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 15,
+    ...Typography.exerciseName,
     color: Colors.white,
-    letterSpacing: 0.8,
   },
   exerciseReps: {
-    fontFamily: 'DMSans_500Medium',
+    fontFamily: FontFamily.dmSansMedium,
     fontSize: 13,
     color: Colors.arenaGold,
   },
@@ -237,9 +235,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   categoryText: {
-    fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 10,
-    letterSpacing: 1,
+    ...Typography.tagSmall,
   },
   actions: {
     gap: 12,

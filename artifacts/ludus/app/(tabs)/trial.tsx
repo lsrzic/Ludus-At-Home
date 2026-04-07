@@ -12,6 +12,8 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 
 const PERKS = [
@@ -410,14 +412,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.25)',
   },
   badgeNumber: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 60,
-    color: '#0A0600',
-    lineHeight: 62,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 56,
+    color: '#0A0A0A',
+    lineHeight: 58,
   },
   badgeLabel: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 11,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 10,
     letterSpacing: 3,
     color: '#0A0600',
     marginTop: -4,
@@ -429,18 +431,18 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   headlineName: {
-    fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 28,
-    letterSpacing: 5,
-    color: 'rgba(255,255,255,0.85)',
+    fontFamily: FontFamily.barlowRegular,
+    fontSize: 30,
+    letterSpacing: 4,
+    color: '#FFFFFF',
     textAlign: 'center',
     lineHeight: 34,
   },
   headlineArena: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 52,
-    letterSpacing: 6,
-    color: '#FFC003',
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 46,
+    letterSpacing: 5,
+    color: '#ffc003',
     textAlign: 'center',
     lineHeight: 56,
     textShadowColor: 'rgba(255,192,3,0.45)',
@@ -448,10 +450,10 @@ const styles = StyleSheet.create({
     textShadowRadius: 18,
   },
   subHeadline: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 11,
-    letterSpacing: 2,
-    color: 'rgba(255,255,255,0.35)',
+    fontFamily: FontFamily.dmSansRegular,
+    fontSize: 12,
+    letterSpacing: 1.5,
+    color: '#6B6B6B',
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 26,
@@ -510,14 +512,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   perkTitle: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 13,
     letterSpacing: 2,
     color: '#FFFFFF',
     marginBottom: 3,
   },
   perkDesc: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 12,
     color: 'rgba(255,255,255,0.45)',
     lineHeight: 17,
@@ -539,9 +541,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkMark: {
-    color: '#0A0600',
+    fontFamily: FontFamily.barlowBold,
+    color: '#0A0A0A',
     fontSize: 13,
-    fontWeight: '900',
     lineHeight: 16,
   },
 
@@ -580,37 +582,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pricingFree: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 26,
-    letterSpacing: 4,
-    color: '#FFD700',
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 22,
+    letterSpacing: 3.5,
+    color: '#ffc003',
     marginBottom: 6,
     textShadowColor: 'rgba(255,215,0,0.5)',
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 12,
   },
   pricingAmount: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
-    marginBottom: 5,
-    letterSpacing: 0.3,
+    color: '#FFFFFF',
+    marginBottom: 6,
   },
   pricingNote: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.35)',
-    marginBottom: 20,
-    letterSpacing: 0.2,
+    color: '#6B6B6B',
   },
   ctaButton: {
     width: '100%',
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
+    marginTop: 16,
   },
   ctaButtonText: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 18,
     letterSpacing: 3,
     color: '#0A0600',
@@ -619,20 +619,19 @@ const styles = StyleSheet.create({
   /* Skip */
   skipBtn: {
     paddingVertical: 10,
-    marginBottom: 18,
+    marginBottom: 20,
   },
   skipText: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.25)',
-    letterSpacing: 0.3,
+    fontFamily: FontFamily.dmSansRegular,
+    fontSize: 13,
+    color: '#4A4A4A',
     textDecorationLine: 'underline',
-    textDecorationColor: 'rgba(255,255,255,0.15)',
+    letterSpacing: 0.3,
   },
 
   /* Legal */
   legalText: {
-    fontFamily: 'Inter_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 10,
     color: 'rgba(255,255,255,0.18)',
     textAlign: 'center',

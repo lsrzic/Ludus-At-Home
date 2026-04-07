@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, GoldGradient } from '@/constants/colors';
+import { FontFamily, Typography } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   writingLabel: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 22,
     letterSpacing: 4,
     color: Colors.championGold,
@@ -455,7 +456,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.arenaGold,
   },
   writingSub: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 13,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
@@ -516,9 +517,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkmark: {
+    fontFamily: FontFamily.barlowBold,
     fontSize: 70,
     color: Colors.arenaBlack,
-    fontWeight: '900',
   },
   burstOrigin: {
     position: 'absolute',
@@ -530,21 +531,21 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   completeLabel: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 24,
     letterSpacing: 6,
     color: Colors.white,
     textAlign: 'center',
   },
   completeLabelBold: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 36,
     letterSpacing: 6,
     color: Colors.championGold,
     textAlign: 'center',
   },
   completeSub: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 14,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,
@@ -573,16 +574,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ctaText: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 16,
-    letterSpacing: 2.5,
+    ...Typography.buttonLabel,
     color: Colors.arenaBlack,
   },
   skipBtn: {
     paddingVertical: 8,
   },
   skipText: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 13,
     letterSpacing: 1.5,
     color: Colors.stoneGrey,

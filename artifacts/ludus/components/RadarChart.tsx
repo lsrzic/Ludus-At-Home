@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Polygon, G, Line, Circle as SvgCircle } from 'react-native-svg';
 import { Colors } from '@/constants/colors';
+import { FontFamily } from '@/constants/typography';
 
 const AnimatedPolygon = Animated.createAnimatedComponent(Polygon);
 
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontFamily: 'BarlowCondensed_400Regular',
+    fontFamily: FontFamily.barlowRegular,
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 1,
