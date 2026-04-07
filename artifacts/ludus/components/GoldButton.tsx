@@ -1,7 +1,6 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from 'react-native';
-import { GoldGradient, Colors } from '@/constants/colors';
+import { Colors } from '@/constants/colors';
 
 interface Props {
   label: string;
@@ -18,7 +17,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
       <Pressable
         onPress={onPress}
         disabled={disabled || loading}
-        style={({ pressed }) => [styles.ghost, { opacity: pressed ? 0.6 : 1 }, style]}
+        style={({ pressed }) => [styles.ghost, { opacity: pressed ? 0.55 : 1 }, style]}
       >
         <Text style={styles.ghostText}>{label}</Text>
       </Pressable>
@@ -30,7 +29,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
       <Pressable
         onPress={onPress}
         disabled={disabled || loading}
-        style={({ pressed }) => [styles.danger, { opacity: pressed ? 0.8 : 1 }, style]}
+        style={({ pressed }) => [styles.danger, { opacity: pressed ? 0.75 : 1 }, style]}
       >
         <Text style={styles.dangerText}>{label}</Text>
       </Pressable>
@@ -41,36 +40,35 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      style={({ pressed }) => [styles.wrapper, { opacity: pressed ? 0.85 : 1 }, style]}
+      style={({ pressed }) => [
+        styles.primary,
+        disabled && styles.primaryDisabled,
+        { opacity: pressed ? 0.82 : 1 },
+        style,
+      ]}
     >
-      <LinearGradient
-        colors={[...(disabled ? [Colors.stoneGrey, '#444'] : GoldGradient)] as readonly [string, string]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.gradient}
-      >
-        {loading ? (
-          <ActivityIndicator color={Colors.arenaBlack} />
-        ) : (
-          <Text style={styles.label}>{label}</Text>
-        )}
-      </LinearGradient>
+      {loading ? (
+        <ActivityIndicator color={Colors.arenaBlack} />
+      ) : (
+        <Text style={styles.primaryText}>{label}</Text>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  gradient: {
+  primary: {
+    borderRadius: 4,
+    backgroundColor: Colors.arenaGold,
     paddingVertical: 16,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: {
+  primaryDisabled: {
+    backgroundColor: Colors.border,
+  },
+  primaryText: {
     fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 16,
     letterSpacing: 2.5,
@@ -79,8 +77,8 @@ const styles = StyleSheet.create({
   },
   ghost: {
     borderWidth: 1,
-    borderColor: Colors.arenaGold,
-    borderRadius: 6,
+    borderColor: Colors.border,
+    borderRadius: 4,
     paddingVertical: 14,
     paddingHorizontal: 24,
     alignItems: 'center',
@@ -90,12 +88,12 @@ const styles = StyleSheet.create({
     fontFamily: 'BarlowCondensed_400Regular',
     fontSize: 14,
     letterSpacing: 1.5,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
     textTransform: 'uppercase',
   },
   danger: {
-    backgroundColor: Colors.forgeRed,
-    borderRadius: 6,
+    backgroundColor: '#E84040',
+    borderRadius: 4,
     paddingVertical: 16,
     paddingHorizontal: 24,
     alignItems: 'center',

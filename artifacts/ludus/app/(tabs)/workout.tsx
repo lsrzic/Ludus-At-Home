@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CategoryColor, Colors } from '@/constants/colors';
+import { Colors } from '@/constants/colors';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
@@ -133,7 +133,9 @@ export default function WorkoutScreen() {
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
   return (
-    <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
+    <View style={[styles.container, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+
+      {/* Round tracker */}
       <View style={styles.progressArea}>
         <RoundProgressBar
           totalRounds={totalRounds}
@@ -142,33 +144,41 @@ export default function WorkoutScreen() {
         />
       </View>
 
+      {/* Timer — dominant focal point */}
       <View style={styles.timerArea}>
+        {phase === 'rest' && (
+          <Text style={styles.phaseLabel}>REST</Text>
+        )}
+        {phase === 'ready' && (
+          <Text style={styles.phaseLabel}>READY</Text>
+        )}
+        {phase === 'work' && (
+          <Text style={styles.phaseLabel}>ROUND {currentRound}</Text>
+        )}
         <Text style={[styles.timer, isWarning && styles.timerWarning]}>
           {phase === 'ready' ? `${Math.floor(workSecs / 60)}:00` : timerStr}
         </Text>
-        {phase === 'rest' && (
-          <Text style={styles.restLabel}>REST</Text>
-        )}
         {phase === 'ready' && (
-          <Text style={styles.readyLabel}>TAP START TO BEGIN</Text>
+          <Text style={styles.timerHint}>tap start to begin</Text>
         )}
       </View>
 
+      {/* Exercise list — no card containers, just raw list items */}
       <ScrollView
         style={styles.exerciseArea}
         contentContainerStyle={styles.exerciseContent}
         showsVerticalScrollIndicator={false}
         scrollEnabled={currentExercises.length > 3}
       >
-        {(phase === 'rest' ? (workout?.rounds[currentRound]?.exercises ?? currentExercises) : currentExercises).map((ex, i) => (
-          <View key={ex.id} style={styles.exerciseCard}>
+        {(phase === 'rest'
+          ? (workout?.rounds[currentRound]?.exercises ?? currentExercises)
+          : currentExercises
+        ).map((ex, i) => (
+          <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
+            <View style={styles.exerciseAccent} />
             <View style={styles.exerciseInfo}>
               <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
-              <View style={[styles.catTag, { backgroundColor: CategoryColor[ex.category] + '22' }]}>
-                <Text style={[styles.catText, { color: CategoryColor[ex.category] }]}>
-                  {ex.category.toUpperCase()}
-                </Text>
-              </View>
+              <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
             </View>
             <Text style={styles.exerciseReps}>
               {profile?.level === 'beginner'
@@ -181,6 +191,7 @@ export default function WorkoutScreen() {
         ))}
       </ScrollView>
 
+      {/* Controls */}
       <View style={styles.controls}>
         {phase === 'ready' && (
           <GoldButton label="START" onPress={handleStart} style={styles.primaryControl} />
@@ -218,56 +229,68 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.arenaBlack,
-    padding: 20,
+    paddingHorizontal: 22,
     gap: 16,
   },
   progressArea: {},
+
+  /* Timer */
   timerArea: {
-    alignItems: 'center',
-    paddingVertical: 8,
+    alignItems: 'flex-start',
+    paddingVertical: 4,
+  },
+  phaseLabel: {
+    fontFamily: 'DMSans_600SemiBold',
+    fontSize: 10,
+    letterSpacing: 3,
+    color: Colors.arenaGold,
+    marginBottom: 2,
   },
   timer: {
     fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 80,
+    fontSize: 84,
     color: Colors.white,
-    letterSpacing: -2,
-    lineHeight: 90,
+    letterSpacing: -3,
+    lineHeight: 84,
   },
   timerWarning: {
-    color: Colors.forgeRed,
+    color: '#E84040',
   },
-  restLabel: {
-    fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 14,
-    letterSpacing: 4,
-    color: Colors.steelBlue,
-    marginTop: 4,
-  },
-  readyLabel: {
-    fontFamily: 'BarlowCondensed_400Regular',
-    fontSize: 12,
-    letterSpacing: 2.5,
+  timerHint: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 11,
     color: Colors.stoneGrey,
-    marginTop: 4,
+    marginTop: 6,
+    letterSpacing: 0.3,
   },
+
+  /* Exercises — flat list, no card boxes */
   exerciseArea: {
     flex: 1,
   },
   exerciseContent: {
-    gap: 10,
+    gap: 0,
   },
-  exerciseCard: {
+  exerciseRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.iron,
-    borderRadius: 10,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    gap: 12,
+  },
+  exerciseRowFirst: {
+    borderTopColor: 'transparent',
+  },
+  exerciseAccent: {
+    width: 2,
+    height: 28,
+    backgroundColor: Colors.border,
+    borderRadius: 1,
   },
   exerciseInfo: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
   exerciseName: {
     fontFamily: 'BarlowCondensed_700Bold',
@@ -275,31 +298,30 @@ const styles = StyleSheet.create({
     color: Colors.white,
     letterSpacing: 0.8,
   },
-  catTag: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-  },
-  catText: {
-    fontFamily: 'BarlowCondensed_400Regular',
+  exerciseCat: {
+    fontFamily: 'DMSans_400Regular',
     fontSize: 9,
-    letterSpacing: 1,
+    color: Colors.stoneGrey,
+    letterSpacing: 1.5,
   },
   exerciseReps: {
     fontFamily: 'BarlowCondensed_700Bold',
     fontSize: 18,
     color: Colors.arenaGold,
+    letterSpacing: 0.5,
   },
+
+  /* Controls */
   controls: {
-    gap: 12,
+    gap: 10,
+    paddingBottom: 8,
   },
   primaryControl: {
     width: '100%',
   },
   controlRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
   },
   pauseBtn: {
     flex: 2,
