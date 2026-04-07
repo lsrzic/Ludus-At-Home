@@ -24,7 +24,6 @@ const GOLD_MUTED = '#cc9a00';
 const BLACK = '#0A0A0A';
 
 const LOGO_W = width * 0.64;
-const GLOW_Y = height * 0.65;
 const BTN_H = 60;
 
 const PARTICLES = [
@@ -45,8 +44,6 @@ export default function SplashScreen() {
 
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const logoScale = useRef(new Animated.Value(0.95)).current;
-  const logoGlowAlpha = useRef(new Animated.Value(0)).current;
-
   const headlineOpacity = useRef(new Animated.Value(0)).current;
   const headlineX = useRef(new Animated.Value(-22)).current;
   // Headline sheen: starts off-screen left, sweeps right once via translateX
@@ -65,7 +62,6 @@ export default function SplashScreen() {
   const particleAlpha = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
 
   const shimmerLoopRef = useRef<Animated.CompositeAnimation | null>(null);
-  const logoGlowLoopRef = useRef<Animated.CompositeAnimation | null>(null);
   const particleLoopRefs = useRef<(Animated.CompositeAnimation | null)[]>([null, null, null]);
   const particleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -88,9 +84,7 @@ export default function SplashScreen() {
         toValue: 1, duration: 600, delay: 200,
         easing: Easing.out(Easing.back(1.04)), useNativeDriver: true,
       }),
-    ]).start(() => {
-      startLogoGlowPulse();
-    });
+    ]).start();
 
     // Headline: 600–1200ms
     Animated.parallel([
@@ -123,7 +117,6 @@ export default function SplashScreen() {
 
     return () => {
       shimmerLoopRef.current?.stop();
-      logoGlowLoopRef.current?.stop();
       particleLoopRefs.current.forEach(r => r?.stop());
       if (particleTimerRef.current) clearTimeout(particleTimerRef.current);
     };
@@ -153,24 +146,6 @@ export default function SplashScreen() {
       ])
     );
     shimmerLoopRef.current = loop;
-    loop.start();
-  }
-
-  function startLogoGlowPulse() {
-    // Faint amber oscillation: 2–4% opacity range as specified in brief
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(logoGlowAlpha, {
-          toValue: 0.04, duration: 1800,
-          easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-        }),
-        Animated.timing(logoGlowAlpha, {
-          toValue: 0.02, duration: 1800,
-          easing: Easing.inOut(Easing.sin), useNativeDriver: true,
-        }),
-      ])
-    );
-    logoGlowLoopRef.current = loop;
     loop.start();
   }
 
@@ -293,10 +268,6 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-      {/* Forge-fire radial ambient glow centered at ~65% height */}
-      <View style={styles.forgeGlowOuter} pointerEvents="none" />
-      <View style={styles.forgeGlowMid} pointerEvents="none" />
-      <View style={styles.forgeGlowCore} pointerEvents="none" />
 
       {/* Bottom forge-fire gradient */}
       <LinearGradient
@@ -337,11 +308,6 @@ export default function SplashScreen() {
           },
         ]}
       >
-        {/* Faint golden glow pulse behind logo — 2–4% opacity oscillation */}
-        <Animated.View
-          style={[styles.logoGlow, { opacity: logoGlowAlpha }]}
-          pointerEvents="none"
-        />
         <Image
           source={require('@/assets/images/ludus-logo.png')}
           style={styles.logoImage}
@@ -395,8 +361,6 @@ export default function SplashScreen() {
           }}
         >
           <Animated.View style={{ transform: [{ scale: pressScale }] }}>
-            {/* Glow shadow behind the button */}
-            <View style={styles.ctaGlowShadow} pointerEvents="none" />
             {/* Beveled glass border wrapper */}
             <View style={styles.ctaButtonBorder}>
               <Pressable
@@ -474,48 +438,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffc003',
   },
 
-  forgeGlowOuter: {
-    position: 'absolute',
-    width: width * 1.4,
-    height: width * 1.4,
-    borderRadius: width * 0.7,
-    backgroundColor: 'rgba(255, 192, 3, 0.05)',
-    top: GLOW_Y - width * 0.7,
-    left: -width * 0.2,
-  },
-  forgeGlowMid: {
-    position: 'absolute',
-    width: width * 0.85,
-    height: width * 0.85,
-    borderRadius: width * 0.425,
-    backgroundColor: 'rgba(255, 192, 3, 0.06)',
-    top: GLOW_Y - width * 0.425,
-    left: width * 0.075,
-  },
-  forgeGlowCore: {
-    position: 'absolute',
-    width: width * 0.44,
-    height: width * 0.44,
-    borderRadius: width * 0.22,
-    backgroundColor: 'rgba(255, 192, 3, 0.05)',
-    top: GLOW_Y - width * 0.22,
-    left: width * 0.28,
-  },
-
   logoBlock: {
     position: 'absolute',
     left: 0,
     right: 0,
     alignItems: 'center',
-  },
-  logoGlow: {
-    position: 'absolute',
-    width: LOGO_W * 0.85,
-    height: LOGO_W * 0.85,
-    borderRadius: LOGO_W * 0.425,
-    backgroundColor: '#C8841A',
-    alignSelf: 'center',
-    top: LOGO_W * 0.075,
   },
   logoImage: {
     width: LOGO_W,
@@ -557,20 +484,6 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: GOLD,
     opacity: 0.5,
-  },
-
-  ctaGlowShadow: {
-    position: 'absolute',
-    top: 4,
-    left: 0,
-    right: 0,
-    bottom: -8,
-    borderRadius: 6,
-    shadowColor: '#ffc003',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
-    elevation: 12,
   },
 
   ctaButtonBorder: {

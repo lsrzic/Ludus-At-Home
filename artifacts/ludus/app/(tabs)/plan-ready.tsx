@@ -130,7 +130,6 @@ export default function PlanReadyScreen() {
 
   const spinAnim = useRef(new Animated.Value(0)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
-  const glowAnim = useRef(new Animated.Value(0)).current;
   const ringScaleAnim = useRef(new Animated.Value(1)).current;
   const flashAnim = useRef(new Animated.Value(0)).current;
   const titleAnim = useRef(new Animated.Value(0)).current;
@@ -155,13 +154,6 @@ export default function PlanReadyScreen() {
       Animated.sequence([
         Animated.timing(pulseAnim, { toValue: 1.06, duration: 700, useNativeDriver: true }),
         Animated.timing(pulseAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
-      ])
-    ).start();
-
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowAnim, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(glowAnim, { toValue: 0.3, duration: 900, useNativeDriver: true }),
       ])
     ).start();
 
@@ -238,9 +230,6 @@ export default function PlanReadyScreen() {
               </Animated.View>
 
               <View style={styles.ringCenter}>
-                <Animated.View
-                  style={[styles.innerGlowCircle, { opacity: glowAnim }]}
-                />
                 <View style={styles.iconInner}>
                   <Text style={styles.iconText}>⚡</Text>
                 </View>
@@ -417,14 +406,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  innerGlowCircle: {
-    position: 'absolute',
-    width: RING_SIZE - 40,
-    height: RING_SIZE - 40,
-    borderRadius: (RING_SIZE - 40) / 2,
-    backgroundColor: Colors.arenaGold,
-    opacity: 0.12,
-  },
   iconInner: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -505,11 +486,7 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING,
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
-    shadowColor: Colors.championGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 24,
-    elevation: 20,
+    elevation: 4,
   },
   completeGradient: {
     flex: 1,
@@ -562,11 +539,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
     overflow: 'hidden',
-    shadowColor: Colors.championGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 10,
+    elevation: 4,
   },
   ctaGradient: {
     paddingVertical: 18,

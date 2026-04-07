@@ -31,7 +31,6 @@ export default function TrialScreen() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const badgePulse = useRef(new Animated.Value(1)).current;
-  const glowOpacity = useRef(new Animated.Value(0.3)).current;
   const shimmerAnim = useRef(new Animated.Value(0)).current;
 
   const topPad = IS_WEB ? 60 : insets.top;
@@ -48,13 +47,6 @@ export default function TrialScreen() {
       Animated.sequence([
         Animated.timing(badgePulse, { toValue: 1.06, duration: 1200, useNativeDriver: true }),
         Animated.timing(badgePulse, { toValue: 1, duration: 1200, useNativeDriver: true }),
-      ])
-    ).start();
-
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(glowOpacity, { toValue: 0.9, duration: 1600, useNativeDriver: true }),
-        Animated.timing(glowOpacity, { toValue: 0.25, duration: 1600, useNativeDriver: true }),
       ])
     ).start();
 
@@ -86,20 +78,6 @@ export default function TrialScreen() {
         style={StyleSheet.absoluteFillObject}
       />
 
-      {/* Ambient gold glow top */}
-      <Animated.View
-        style={[
-          styles.ambientBlob,
-          styles.ambientGold,
-          { opacity: glowOpacity, pointerEvents: 'none' },
-        ]}
-      />
-
-      {/* Ambient violet glow mid */}
-      <View
-        style={[styles.ambientBlob, styles.ambientViolet, { pointerEvents: 'none' }]}
-      />
-
       <ScrollView
         contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
@@ -108,10 +86,6 @@ export default function TrialScreen() {
 
           {/* Badge */}
           <View style={styles.badgeContainer}>
-            {/* Outer pulsing glow ring */}
-            <Animated.View style={[styles.badgeGlowRing, { opacity: glowOpacity }]} />
-            <Animated.View style={[styles.badgeGlowRingOuter, { opacity: glowOpacity }]} />
-
             <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
               {/* Frosted gold gradient shell */}
               <LinearGradient
@@ -323,38 +297,6 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
 
-  /* Ambient background blobs */
-  ambientBlob: {
-    position: 'absolute',
-    borderRadius: 9999,
-  },
-  ambientGold: {
-    width: 340,
-    height: 340,
-    top: -80,
-    alignSelf: 'center',
-    left: '50%',
-    marginLeft: -170,
-    backgroundColor: 'rgba(255,180,0,0.08)',
-    shadowColor: '#FFB800',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 90,
-  },
-  ambientViolet: {
-    width: 280,
-    height: 280,
-    top: '45%',
-    left: '50%',
-    marginLeft: -140,
-    backgroundColor: 'rgba(80,40,180,0.06)',
-    shadowColor: '#5028B4',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 80,
-    opacity: 0.7,
-  },
-
   /* Badge */
   badgeContainer: {
     width: 150,
@@ -363,40 +305,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 30,
   },
-  badgeGlowRing: {
-    position: 'absolute',
-    width: 168,
-    height: 168,
-    borderRadius: 84,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,192,3,0.9)',
-    shadowColor: '#FFC003',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 20,
-  },
-  badgeGlowRingOuter: {
-    position: 'absolute',
-    width: 190,
-    height: 190,
-    borderRadius: 95,
-    borderWidth: 0.5,
-    borderColor: 'rgba(255,192,3,0.3)',
-    shadowColor: '#FFC003',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 30,
-  },
   badgeOuter: {
     width: 138,
     height: 138,
     borderRadius: 69,
     overflow: 'hidden',
-    shadowColor: '#FFC003',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.7,
-    shadowRadius: 20,
-    elevation: 20,
+    elevation: 4,
   },
   badgeGradient: {
     flex: 1,
@@ -445,9 +359,6 @@ const styles = StyleSheet.create({
     color: '#ffc003',
     textAlign: 'center',
     lineHeight: 56,
-    textShadowColor: 'rgba(255,192,3,0.45)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 18,
   },
   subHeadline: {
     fontFamily: FontFamily.dmSansRegular,
@@ -530,10 +441,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: 'hidden',
     marginLeft: 10,
-    shadowColor: '#FFD700',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
   },
   checkGradient: {
     flex: 1,
@@ -551,11 +458,7 @@ const styles = StyleSheet.create({
   pricingCta: {
     width: '100%',
     marginBottom: 16,
-    shadowColor: '#FFD700',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    elevation: 10,
+    elevation: 4,
   },
   pricingBorderWrapper: {
     borderRadius: 16,
@@ -587,9 +490,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3.5,
     color: '#ffc003',
     marginBottom: 6,
-    textShadowColor: 'rgba(255,215,0,0.5)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
   },
   pricingAmount: {
     fontFamily: FontFamily.dmSansSemiBold,

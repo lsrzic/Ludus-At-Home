@@ -193,14 +193,12 @@ function GlowOrb({ isTyping }: { isTyping: boolean }) {
   }, [isTyping]);
 
   return (
-    <View style={styles.glowOrbRing}>
-      <Animated.View
-        style={[
-          styles.glowOrb,
-          { transform: [{ scale: pulse }], opacity },
-        ]}
-      />
-    </View>
+    <Animated.View
+      style={[
+        styles.glowOrb,
+        { transform: [{ scale: pulse }], opacity },
+      ]}
+    />
   );
 }
 
@@ -1081,31 +1079,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 28,
   },
-  glowOrbRing: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: GOLD,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 2,
-    shadowColor: GOLD,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 6,
-  },
   glowOrb: {
     width: 20,
     height: 20,
     borderRadius: 10,
     backgroundColor: GOLD,
-    shadowColor: GOLD,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 10,
-    elevation: 8,
   },
   prevAnswerPill: {
     backgroundColor: '#2A2A2A',
@@ -1154,9 +1132,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 4,
     gap: 8,
-    shadowColor: GOLD,
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 12,
+    shadowRadius: 6,
   },
   nameInput: {
     flex: 1,
@@ -1249,10 +1227,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: 'rgba(255,192,3,0.45)',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 1,
-    shadowRadius: 14,
   },
   confirmBtnHighlight: {
     position: 'absolute',
