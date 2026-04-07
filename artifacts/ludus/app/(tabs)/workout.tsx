@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { FontFamily, Typography } from '@/constants/typography';
@@ -21,6 +22,7 @@ export default function WorkoutScreen() {
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [currentRound, setCurrentRound] = useState(1);
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(workout?.workSeconds ?? 240);
   const [paused, setPaused] = useState(false);
   const [totalReps, setTotalReps] = useState(0);
@@ -31,6 +33,9 @@ export default function WorkoutScreen() {
   const currentExercises = workout?.rounds[currentRound - 1]?.exercises ?? [];
   const workSecs = workout?.workSeconds ?? 240;
   const restSecs = workout?.restSeconds ?? 60;
+
+  const activeExercise = currentExercises[currentExerciseIndex] ?? currentExercises[0];
+  const nextRoundFirstExercise = workout?.rounds[currentRound]?.exercises?.[0];
 
   const stopTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -70,6 +75,7 @@ export default function WorkoutScreen() {
       return;
     }
     setCurrentRound(r => r + 1);
+    setCurrentExerciseIndex(0);
     setPhase('rest');
     setTimeLeft(restSecs);
   }, [currentRound, totalRounds, restSecs, finishWorkout]);
@@ -89,6 +95,7 @@ export default function WorkoutScreen() {
           } else if (phase === 'rest') {
             haptic('medium');
             setPhase('work');
+            setCurrentExerciseIndex(0);
             setTimeLeft(workSecs);
             return workSecs;
           }
@@ -116,8 +123,19 @@ export default function WorkoutScreen() {
   const handleStart = () => {
     startTimeRef.current = Date.now();
     setPhase('work');
+    setCurrentExerciseIndex(0);
     setTimeLeft(workSecs);
     haptic('medium');
+  };
+
+  const handleNextMove = () => {
+    haptic('light');
+    if (currentExerciseIndex < currentExercises.length - 1) {
+      setCurrentExerciseIndex(i => i + 1);
+    } else {
+      countExerciseReps();
+      advanceRound();
+    }
   };
 
   const handleNextRound = () => {
@@ -133,6 +151,17 @@ export default function WorkoutScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
+  const getRepCount = (ex: typeof activeExercise) => {
+    if (!ex) return '';
+    return profile?.level === 'beginner'
+      ? ex.reps.beginner
+      : profile?.level === 'advanced'
+      ? ex.reps.advanced
+      : ex.reps.intermediate;
+  };
+
+  const isLastExercise = currentExerciseIndex === currentExercises.length - 1;
+
   return (
     <View style={[styles.container, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
 
@@ -145,83 +174,152 @@ export default function WorkoutScreen() {
         />
       </View>
 
-      {/* Timer — dominant focal point */}
-      <View style={styles.timerArea}>
-        {phase === 'rest' && (
-          <Text style={styles.phaseLabel}>REST</Text>
-        )}
-        {phase === 'ready' && (
-          <Text style={styles.phaseLabel}>READY</Text>
-        )}
-        {phase === 'work' && (
-          <Text style={styles.phaseLabel}>ROUND {currentRound}</Text>
-        )}
-        <Text style={[styles.timer, isWarning && styles.timerWarning]}>
-          {phase === 'ready' ? `${Math.floor(workSecs / 60)}:00` : timerStr}
-        </Text>
-        {phase === 'ready' && (
-          <Text style={styles.timerHint}>tap start to begin</Text>
-        )}
-      </View>
-
-      {/* Exercise list — no card containers, just raw list items */}
-      <ScrollView
-        style={styles.exerciseArea}
-        contentContainerStyle={styles.exerciseContent}
-        showsVerticalScrollIndicator={false}
-        scrollEnabled={currentExercises.length > 3}
-      >
-        {(phase === 'rest'
-          ? (workout?.rounds[currentRound]?.exercises ?? currentExercises)
-          : currentExercises
-        ).map((ex, i) => (
-          <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
-            <View style={styles.exerciseAccent} />
-            <View style={styles.exerciseInfo}>
-              <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
-              <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
-            </View>
-            <Text style={styles.exerciseReps}>
-              {profile?.level === 'beginner'
-                ? ex.reps.beginner
-                : profile?.level === 'advanced'
-                ? ex.reps.advanced
-                : ex.reps.intermediate}
+      {/* READY PHASE */}
+      {phase === 'ready' && (
+        <>
+          <View style={styles.timerArea}>
+            <Text style={styles.phaseLabel}>READY</Text>
+            <Text style={styles.timer}>
+              {`${Math.floor(workSecs / 60)}:00`}
             </Text>
+            <Text style={styles.timerHint}>tap start to begin</Text>
           </View>
-        ))}
-      </ScrollView>
 
-      {/* Controls */}
-      <View style={styles.controls}>
-        {phase === 'ready' && (
-          <GoldButton label="START" onPress={handleStart} style={styles.primaryControl} />
-        )}
-        {(phase === 'work' || phase === 'rest') && (
-          <View style={styles.controlRow}>
-            <GoldButton
-              label={paused ? 'RESUME' : 'PAUSE'}
-              onPress={() => setPaused(p => !p)}
-              style={styles.pauseBtn}
+          <ScrollView
+            style={styles.exerciseArea}
+            contentContainerStyle={styles.exerciseContent}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={currentExercises.length > 3}
+          >
+            {currentExercises.map((ex, i) => (
+              <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
+                <View style={styles.exerciseAccent} />
+                <View style={styles.exerciseInfo}>
+                  <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
+                  <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
+                </View>
+                <Text style={styles.exerciseReps}>{getRepCount(ex)}</Text>
+              </View>
+            ))}
+          </ScrollView>
+
+          <View style={styles.controls}>
+            <GoldButton label="START" onPress={handleStart} style={styles.primaryControl} />
+          </View>
+        </>
+      )}
+
+      {/* WORK PHASE — immersive hero layout */}
+      {phase === 'work' && activeExercise && (
+        <>
+          <View style={styles.heroContainer}>
+            <Image
+              source={{ uri: activeExercise.imageUrl ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80' }}
+              style={styles.heroImage}
+              resizeMode="cover"
             />
-            {currentRound < totalRounds ? (
+            <LinearGradient
+              colors={['transparent', 'rgba(10,10,10,0.7)', Colors.arenaBlack]}
+              style={styles.heroGradient}
+              locations={[0, 0.55, 1]}
+            />
+            <View style={styles.heroOverlay}>
+              <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
+                {timerStr}
+              </Text>
+              <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
+              <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
+              {activeExercise.scaler ? (
+                <Text style={styles.heroScaler}>{activeExercise.scaler}</Text>
+              ) : null}
+            </View>
+          </View>
+
+          {/* Pagination dots */}
+          {currentExercises.length > 1 && (
+            <View style={styles.dotsRow}>
+              {currentExercises.map((_, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.dot,
+                    i === currentExerciseIndex && styles.dotActive,
+                    i < currentExerciseIndex && styles.dotDone,
+                  ]}
+                />
+              ))}
+            </View>
+          )}
+
+          {/* Controls */}
+          <View style={styles.controls}>
+            <View style={styles.controlRow}>
               <GoldButton
-                label="NEXT ROUND"
-                variant="ghost"
-                onPress={handleNextRound}
-                style={styles.nextBtn}
+                label={paused ? 'RESUME' : 'PAUSE'}
+                onPress={() => setPaused(p => !p)}
+                style={styles.pauseBtn}
               />
-            ) : (
-              <GoldButton
-                label="FINISH"
-                variant="danger"
-                onPress={finishWorkout}
-                style={styles.nextBtn}
-              />
+              {isLastExercise && currentRound >= totalRounds ? (
+                <GoldButton
+                  label="FINISH"
+                  variant="danger"
+                  onPress={finishWorkout}
+                  style={styles.nextBtn}
+                />
+              ) : (
+                <GoldButton
+                  label="NEXT MOVE"
+                  variant="ghost"
+                  onPress={handleNextMove}
+                  style={styles.nextBtn}
+                />
+              )}
+            </View>
+          </View>
+        </>
+      )}
+
+      {/* REST PHASE */}
+      {phase === 'rest' && (
+        <>
+          <View style={styles.restArea}>
+            <Text style={styles.phaseLabel}>REST</Text>
+            <Text style={styles.timer}>{timerStr}</Text>
+            {nextRoundFirstExercise && (
+              <View style={styles.nextUpRow}>
+                <Text style={styles.nextUpLabel}>NEXT UP</Text>
+                <Text style={styles.nextUpName}>{nextRoundFirstExercise.name.toUpperCase()}</Text>
+                <Text style={styles.nextUpReps}>{getRepCount(nextRoundFirstExercise)}</Text>
+              </View>
             )}
           </View>
-        )}
-      </View>
+
+          <View style={styles.controls}>
+            <View style={styles.controlRow}>
+              <GoldButton
+                label={paused ? 'RESUME' : 'PAUSE'}
+                onPress={() => setPaused(p => !p)}
+                style={styles.pauseBtn}
+              />
+              {currentRound < totalRounds ? (
+                <GoldButton
+                  label="NEXT ROUND"
+                  variant="ghost"
+                  onPress={handleNextRound}
+                  style={styles.nextBtn}
+                />
+              ) : (
+                <GoldButton
+                  label="FINISH"
+                  variant="danger"
+                  onPress={finishWorkout}
+                  style={styles.nextBtn}
+                />
+              )}
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -235,7 +333,7 @@ const styles = StyleSheet.create({
   },
   progressArea: {},
 
-  /* Timer */
+  /* Timer (ready/rest phases) */
   timerArea: {
     alignItems: 'flex-start',
     paddingVertical: 4,
@@ -260,6 +358,113 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
     marginTop: 6,
     letterSpacing: 0.3,
+  },
+
+  /* Hero image for work phase */
+  heroContainer: {
+    flex: 1,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  heroGradient: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: '65%',
+  },
+  heroOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 20,
+    gap: 4,
+  },
+  heroTimer: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 52,
+    color: Colors.white,
+    letterSpacing: -2,
+    lineHeight: 52,
+    opacity: 0.9,
+  },
+  heroExerciseName: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 34,
+    color: Colors.white,
+    letterSpacing: 1,
+    lineHeight: 36,
+  },
+  heroReps: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 22,
+    color: Colors.arenaGold,
+    letterSpacing: 1,
+  },
+  heroScaler: {
+    fontFamily: 'DMSans_400Regular',
+    fontSize: 11,
+    color: Colors.stoneGrey,
+    letterSpacing: 0.3,
+    marginTop: 2,
+  },
+
+  /* Pagination dots */
+  dotsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
+    paddingVertical: 2,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.border,
+  },
+  dotActive: {
+    backgroundColor: Colors.arenaGold,
+    width: 18,
+  },
+  dotDone: {
+    backgroundColor: Colors.stoneGrey,
+  },
+
+  /* Rest phase area */
+  restArea: {
+    flex: 1,
+    alignItems: 'flex-start',
+    paddingVertical: 4,
+  },
+
+  /* Next up (rest phase) */
+  nextUpRow: {
+    marginTop: 16,
+    gap: 4,
+  },
+  nextUpLabel: {
+    fontFamily: 'DMSans_600SemiBold',
+    fontSize: 9,
+    letterSpacing: 2.5,
+    color: Colors.stoneGrey,
+  },
+  nextUpName: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 28,
+    color: Colors.white,
+    letterSpacing: 0.8,
+  },
+  nextUpReps: {
+    fontFamily: 'BarlowCondensed_700Bold',
+    fontSize: 18,
+    color: Colors.arenaGold,
+    letterSpacing: 0.5,
   },
 
   /* Exercises — flat list, no card boxes */
