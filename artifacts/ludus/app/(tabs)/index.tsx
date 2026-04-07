@@ -407,21 +407,15 @@ export default function SplashScreen() {
               >
                 {/* Frosted glass base */}
                 {Platform.OS !== 'web' ? (
-                  <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFillObject} />
+                  <BlurView intensity={32} tint="dark" style={StyleSheet.absoluteFillObject} />
                 ) : (
-                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(18,12,0,0.90)' }]} />
+                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,20,22,0.92)' }]} />
                 )}
-
-                {/* Gold tint layer */}
-                <View
-                  pointerEvents="none"
-                  style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.16)' }]}
-                />
 
                 {/* Inner top-edge highlight stripe */}
                 <View style={styles.ctaTopHighlight} pointerEvents="none">
                   <LinearGradient
-                    colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0.0)']}
+                    colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.0)']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 0, y: 1 }}
                     style={StyleSheet.absoluteFillObject}
@@ -436,16 +430,16 @@ export default function SplashScreen() {
                   style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
                 />
 
-                {/* Shimmer sweep: gold tint (preserved from original) */}
+                {/* Shimmer sweep: soft white/silver */}
                 <Animated.View
                   style={[styles.shimmerWrap, { transform: [{ translateX: shimmerX }] }]}
                   pointerEvents="none"
                 >
                   <LinearGradient
                     colors={[
-                      'rgba(212,168,75,0)',
-                      'rgba(212,168,75,0.22)',
-                      'rgba(212,168,75,0)',
+                      'rgba(255,255,255,0)',
+                      'rgba(255,255,255,0.12)',
+                      'rgba(255,255,255,0)',
                     ]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
@@ -583,7 +577,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,192,3,0.60)',
+    borderColor: 'rgba(255,255,255,0.22)',
     marginBottom: 12,
   },
 
@@ -608,7 +602,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 17,
     letterSpacing: 4,
-    color: '#ffc003',
+    color: '#FFFFFF',
   },
 
   pressOverlay: {
