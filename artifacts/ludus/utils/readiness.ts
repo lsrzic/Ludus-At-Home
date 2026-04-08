@@ -9,7 +9,7 @@ export interface ReadinessResult {
 
 export function calculateReadiness(history: WorkoutHistoryEntry[]): ReadinessResult {
   if (history.length === 0) {
-    return { score: 72, status: 'READY TO BEGIN', statusColor: '#ffc003', delta: 0 };
+    return { score: 72, status: 'READY TO BEGIN', statusColor: '#9B1D20', delta: 0 };
   }
 
   const now = Date.now();
@@ -47,9 +47,9 @@ export function calculateReadiness(history: WorkoutHistoryEntry[]): ReadinessRes
 
   let status: string;
   let statusColor: string;
-  if (score >= 85) { status = 'PRIME BUT NOT PEAKED'; statusColor = '#ffc003'; }
-  else if (score >= 70) { status = 'PUSH HARD TODAY'; statusColor = '#ffc003'; }
-  else if (score >= 55) { status = 'STEADY PROGRESS'; statusColor = '#ffc003'; }
+  if (score >= 85) { status = 'PRIME BUT NOT PEAKED'; statusColor = '#9B1D20'; }
+  else if (score >= 70) { status = 'PUSH HARD TODAY'; statusColor = '#9B1D20'; }
+  else if (score >= 55) { status = 'STEADY PROGRESS'; statusColor = '#9B1D20'; }
   else { status = 'RECOVER TODAY'; statusColor = '#888888'; }
 
   return { score, status, statusColor, delta };

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -115,7 +114,7 @@ function BurstParticle({ index, total }: { index: number; total: number }) {
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: index % 2 === 0 ? Colors.championGold : Colors.arenaGold,
+        backgroundColor: Colors.crimson,
         opacity,
         transform: [{ translateX: x }, { translateY: y }, { scale }],
       }}
@@ -225,15 +224,7 @@ export default function PlanReadyScreen() {
                   { transform: [{ rotate: spin }, { scale: ringScaleAnim }] },
                 ]}
               >
-                <View style={styles.arcOuter}>
-                  <LinearGradient
-                    colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, 'transparent']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFillObject}
-                  />
-                  <View style={styles.arcInner} />
-                </View>
+                <View style={styles.arcOuter} />
               </Animated.View>
 
               <View style={styles.ringCenter}>
@@ -247,7 +238,7 @@ export default function PlanReadyScreen() {
                   <Particle
                     key={i}
                     delay={i * 180}
-                    color={i % 3 === 0 ? Colors.championGold : i % 3 === 1 ? Colors.arenaGold : '#FFF5D0'}
+                    color={i % 2 === 0 ? Colors.crimson : '#7A1518'}
                   />
                 ))}
               </View>
@@ -280,19 +271,15 @@ export default function PlanReadyScreen() {
               <Animated.View style={[styles.completeRingOuter, { opacity: innerGlowAnim }]} />
               <Animated.View style={[styles.completeRingMiddle, { opacity: innerGlowAnim }]} />
 
-              {/* Ludus logo circle instead of checkmark */}
+              {/* Crimson circle with logo */}
               <View style={styles.completeCircle}>
-                <LinearGradient
-                  colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
-                  locations={[0, 0.5, 1]}
-                  style={styles.completeGradient}
-                >
+                <View style={styles.completeCircleFill}>
                   <Image
                     source={require('@/assets/images/ludus-logo.png')}
                     style={styles.logoImage}
                     contentFit="contain"
                   />
-                </LinearGradient>
+                </View>
               </View>
 
               {showBurst && (
@@ -316,29 +303,14 @@ export default function PlanReadyScreen() {
             </Animated.Text>
 
             <Animated.View style={[styles.ctaBlock, { opacity: ctaAnim, transform: [{ translateY: ctaAnim.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
-              {/* 3D gold CTA button */}
+              {/* Solid crimson CTA button */}
               <Pressable
                 onPress={() => router.replace('/trial')}
                 style={({ pressed }) => [styles.ctaWrap, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
               >
-                <View style={styles.ctaBottomEdge} />
-                <LinearGradient
-                  colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
-                  locations={[0, 0.35, 0.72, 1]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.ctaGradient}
-                >
-                  <View style={styles.ctaSpecular} pointerEvents="none">
-                    <LinearGradient
-                      colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  </View>
+                <View style={styles.ctaBody}>
                   <Text style={styles.ctaText}>CLAIM YOUR 7 DAYS FREE</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
 
               <Pressable onPress={() => router.replace('/home')} style={styles.skipBtn}>
@@ -367,7 +339,7 @@ const styles = StyleSheet.create({
   },
   flash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.championGold,
+    backgroundColor: Colors.crimson,
     zIndex: 10,
     pointerEvents: 'none',
   },
@@ -390,9 +362,9 @@ const styles = StyleSheet.create({
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: Colors.arenaGold,
+    borderColor: Colors.border,
     borderStyle: 'dashed',
-    opacity: 0.3,
+    opacity: 0.5,
   },
   ringWrapper: {
     width: RING_SIZE,
@@ -405,22 +377,10 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    overflow: 'hidden',
     borderWidth: 4,
-    borderColor: 'transparent',
-  },
-  arcInner: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    right: 6,
-    bottom: 6,
-    borderRadius: (RING_SIZE - 12) / 2,
-    borderWidth: 2,
-    borderColor: Colors.arenaGold,
-    borderBottomColor: 'transparent',
-    borderLeftColor: 'transparent',
-    backgroundColor: Colors.arenaBlack,
+    borderColor: Colors.crimson,
+    borderTopColor: 'transparent',
+    borderRightColor: 'transparent',
   },
   ringCenter: {
     position: 'absolute',
@@ -446,12 +406,9 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 22,
     letterSpacing: 4,
-    color: Colors.championGold,
+    color: Colors.crimson,
     textAlign: 'center',
     marginBottom: 12,
-    textShadowColor: 'rgba(255,192,3,0.35)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
   },
   dotsRow: {
     flexDirection: 'row',
@@ -462,7 +419,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.arenaGold,
+    backgroundColor: Colors.crimson,
   },
   writingSub: {
     fontFamily: FontFamily.barlowRegular,
@@ -497,8 +454,8 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 80,
     borderRadius: (COMPLETE_RING + 80) / 2,
     borderWidth: 1,
-    borderColor: Colors.arenaGold,
-    opacity: 0.25,
+    borderColor: Colors.border,
+    opacity: 0.4,
   },
   completeRingMiddle: {
     position: 'absolute',
@@ -506,18 +463,18 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 40,
     borderRadius: (COMPLETE_RING + 40) / 2,
     borderWidth: 1.5,
-    borderColor: Colors.championGold,
-    opacity: 0.4,
+    borderColor: Colors.crimson,
+    opacity: 0.5,
   },
   completeCircle: {
     width: COMPLETE_RING,
     height: COMPLETE_RING,
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
-    elevation: 4,
   },
-  completeGradient: {
+  completeCircleFill: {
     flex: 1,
+    backgroundColor: Colors.crimson,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -546,11 +503,8 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 36,
     letterSpacing: 6,
-    color: Colors.championGold,
+    color: Colors.crimson,
     textAlign: 'center',
-    textShadowColor: 'rgba(255,192,3,0.25)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 10,
   },
   completeSub: {
     fontFamily: FontFamily.barlowRegular,
@@ -567,42 +521,24 @@ const styles = StyleSheet.create({
     gap: 16,
   },
 
-  /* 3D gold CTA */
+  /* Solid crimson CTA */
   ctaWrap: {
     width: '100%',
     borderRadius: 5,
-    overflow: 'visible',
-    position: 'relative',
+    overflow: 'hidden',
   },
-  ctaBottomEdge: {
-    position: 'absolute',
-    bottom: -3,
-    left: 2,
-    right: 2,
-    height: 8,
-    borderRadius: 5,
-    backgroundColor: Colors.shadowBronze,
-    opacity: 0.7,
-  },
-  ctaGradient: {
+  ctaBody: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: Colors.crimson,
     borderRadius: 5,
-    overflow: 'hidden',
-  },
-  ctaSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 28,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 14,
     letterSpacing: 3,
-    color: Colors.arenaBlack,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
   skipBtn: {
@@ -623,7 +559,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderTopWidth: 2,
     borderLeftWidth: 2,
-    borderColor: Colors.arenaGold,
+    borderColor: Colors.crimson,
     opacity: 0.3,
   },
   cornerAccentBR: {
@@ -634,7 +570,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderBottomWidth: 2,
     borderRightWidth: 2,
-    borderColor: Colors.arenaGold,
+    borderColor: Colors.crimson,
     opacity: 0.3,
   },
 });

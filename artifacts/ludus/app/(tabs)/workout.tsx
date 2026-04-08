@@ -164,10 +164,8 @@ export default function WorkoutScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
-      {/* Atmospheric warm radial behind timer area */}
-      <View style={styles.atmosphericGlow} pointerEvents="none" />
 
-      {/* Round tracker — glass panel */}
+      {/* Round tracker */}
       <View style={styles.progressArea}>
         <RoundProgressBar
           totalRounds={totalRounds}
@@ -197,12 +195,7 @@ export default function WorkoutScreen() {
           >
             {currentExercises.map((ex, i) => (
               <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
-                <LinearGradient
-                  colors={[Colors.championGold, Colors.arenaGold]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.exerciseAccent}
-                />
+                <View style={styles.exerciseAccent} />
                 <View style={styles.exerciseInfo}>
                   <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
                   <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
@@ -218,7 +211,7 @@ export default function WorkoutScreen() {
         </>
       )}
 
-      {/* WORK PHASE — cinematic hero layout */}
+      {/* WORK PHASE */}
       {phase === 'work' && activeExercise && (
         <>
           <View style={styles.heroContainer}>
@@ -232,8 +225,6 @@ export default function WorkoutScreen() {
               style={styles.heroGradient}
               locations={[0, 0.5, 1]}
             />
-            {/* Warm radial glow behind timer area */}
-            <View style={styles.heroRadialGlow} pointerEvents="none" />
 
             <View style={styles.heroOverlay}>
               {/* Phase badge */}
@@ -246,7 +237,7 @@ export default function WorkoutScreen() {
               <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
                 {timerStr}
               </Text>
-              {/* Exercise name — commanding */}
+              {/* Exercise name */}
               <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
               <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
               {activeExercise.scaler ? (
@@ -353,23 +344,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     gap: 16,
   },
-  atmosphericGlow: {
-    position: 'absolute',
-    top: 60,
-    left: -40,
-    right: -40,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: 'rgba(200,134,10,0.06)',
-  },
   progressArea: {},
 
-  /* Phase badge — oversized capsule */
+  /* Phase badge */
   phaseBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,192,3,0.12)',
+    backgroundColor: 'rgba(155,29,32,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.30)',
+    borderColor: 'rgba(155,29,32,0.30)',
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 5,
@@ -383,7 +365,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 12,
     letterSpacing: 3,
-    color: Colors.arenaGold,
+    color: Colors.crimson,
     textTransform: 'uppercase',
   },
   phaseBadgeWarning: {
@@ -398,17 +380,12 @@ const styles = StyleSheet.create({
   timer: {
     ...Typography.heroTimer,
     color: Colors.white,
-    textShadowColor: 'rgba(255,192,3,0.20)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 16,
   },
   restTimer: {
     color: Colors.stoneGrey,
-    textShadowColor: 'transparent',
   },
   timerWarning: {
     color: '#E84040',
-    textShadowColor: 'rgba(232,64,64,0.35)',
   },
   timerHint: {
     fontFamily: FontFamily.dmSansRegular,
@@ -425,7 +402,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: Colors.border,
   },
   heroImage: {
     width: '100%',
@@ -437,15 +414,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: '70%',
-  },
-  heroRadialGlow: {
-    position: 'absolute',
-    bottom: 80,
-    left: '20%',
-    right: '20%',
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: 'rgba(200,134,10,0.07)',
   },
   heroOverlay: {
     position: 'absolute',
@@ -461,9 +429,6 @@ const styles = StyleSheet.create({
     color: Colors.white,
     letterSpacing: -3,
     lineHeight: 70,
-    textShadowColor: 'rgba(255,192,3,0.30)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 20,
   },
   heroExerciseName: {
     fontFamily: FontFamily.barlowBold,
@@ -471,18 +436,12 @@ const styles = StyleSheet.create({
     color: Colors.white,
     letterSpacing: 1.5,
     lineHeight: 42,
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 6,
   },
   heroReps: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 24,
-    color: Colors.championGold,
+    color: Colors.crimson,
     letterSpacing: 1,
-    textShadowColor: 'rgba(255,192,3,0.35)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
   },
   heroScaler: {
     fontFamily: FontFamily.dmSansRegular,
@@ -506,12 +465,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   dotActive: {
-    backgroundColor: Colors.arenaGold,
+    backgroundColor: Colors.crimson,
     width: 20,
-    shadowColor: Colors.arenaGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 4,
   },
   dotDone: {
     backgroundColor: Colors.stoneGrey,
@@ -547,11 +502,11 @@ const styles = StyleSheet.create({
   nextUpReps: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 18,
-    color: Colors.arenaGold,
+    color: Colors.crimson,
     letterSpacing: 0.5,
   },
 
-  /* Exercises — glass card rows */
+  /* Exercises — flat card rows */
   exerciseArea: {
     flex: 1,
   },
@@ -573,6 +528,7 @@ const styles = StyleSheet.create({
     width: 2,
     height: 28,
     borderRadius: 1,
+    backgroundColor: Colors.crimson,
   },
   exerciseInfo: {
     flex: 1,
@@ -593,7 +549,7 @@ const styles = StyleSheet.create({
   exerciseReps: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 14,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
     letterSpacing: 1,
   },
 

@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Colors as AppColors } from '@/constants/colors';
@@ -30,12 +29,12 @@ import {
 } from '@/context/UserContext';
 import { FontFamily } from '@/constants/typography';
 
-const GOLD = '#ffc003';
-const BG = '#1C1C1E';
-const BG_DARK = '#0D0D0D';
+const CRIMSON = '#9B1D20';
+const BG = '#0E0E0E';
+const BG_DARK = '#0E0E0E';
 const TEXT_PRIMARY = '#FFFFFF';
-const TEXT_SECONDARY = '#8E8E93';
-const PROGRESS_INACTIVE = '#3A3A3C';
+const TEXT_SECONDARY = '#888888';
+const PROGRESS_INACTIVE = '#2C2C2C';
 
 type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
@@ -128,9 +127,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
       <View style={styles.progressBarRow}>
         {[0, 1, 2, 3].map(i => (
           <View key={i} style={styles.progressSegmentWrap}>
-            {/* Inactive background */}
             <View style={[styles.progressSegment, { backgroundColor: PROGRESS_INACTIVE }]} />
-            {/* Animated gold fill with gradient */}
             <Animated.View
               style={[
                 StyleSheet.absoluteFillObject,
@@ -141,14 +138,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
                 },
               ]}
             >
-              <LinearGradient
-                colors={[AppColors.highlightGold, AppColors.arenaGold, AppColors.deepAmber]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={StyleSheet.absoluteFillObject}
-              />
-              {/* Glowing leading edge */}
-              <View style={styles.progressGlowEdge} />
+              <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: 2 }]} />
             </Animated.View>
           </View>
         ))}
@@ -346,13 +336,13 @@ function OptionPill({
     setTimeout(onPress, 300);
   };
 
-  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] });
+  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(255,255,255,0.20)', 'rgba(255,192,3,0.70)'],
+    outputRange: ['rgba(255,255,255,0.20)', 'rgba(155,29,32,0.80)'],
   });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, GOLD] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', GOLD] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, CRIMSON] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
 
   return (
     <Animated.View
@@ -371,22 +361,10 @@ function OptionPill({
         <Animated.View
           style={[styles.optionPill, { borderColor }]}
         >
-          {Platform.OS !== 'web' ? (
-            <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFillObject} />
-          ) : (
-            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,18,14,0.80)' }]} />
-          )}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: '#1A1A1A', borderRadius: 32 }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: '#ffc003', opacity: tintOpacity, borderRadius: 32 }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: 32 }]}
           />
-          <View style={styles.optionPillHighlight} pointerEvents="none">
-            <LinearGradient
-              colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.0)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
@@ -455,12 +433,12 @@ function MultiOptionPill({
     onPress();
   };
 
-  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, GOLD] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', GOLD] });
+  const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, CRIMSON] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(255,255,255,0.20)', 'rgba(255,192,3,0.70)'],
+    outputRange: ['rgba(255,255,255,0.20)', 'rgba(155,29,32,0.80)'],
   });
 
   return (
@@ -479,22 +457,10 @@ function MultiOptionPill({
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
         <Animated.View style={[styles.optionPill, { borderColor }]}>
-          {Platform.OS !== 'web' ? (
-            <BlurView intensity={18} tint="dark" style={StyleSheet.absoluteFillObject} />
-          ) : (
-            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,18,14,0.80)' }]} />
-          )}
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: '#1A1A1A', borderRadius: 32 }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: '#ffc003', opacity: tintOpacity, borderRadius: 32 }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: 32 }]}
           />
-          <View style={styles.optionPillHighlight} pointerEvents="none">
-            <LinearGradient
-              colors={['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.0)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
           </Animated.Text>
@@ -629,20 +595,7 @@ function MultiSelectPanel({
           accessibilityRole="button"
           accessibilityLabel="Confirm selections"
         >
-          {Platform.OS !== 'web' ? (
-            <BlurView intensity={22} tint="dark" style={StyleSheet.absoluteFillObject} />
-          ) : (
-            <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(18,12,0,0.88)', borderRadius: 28 }]} />
-          )}
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.22)', borderRadius: 28 }]} />
-          <View style={styles.confirmBtnHighlight} pointerEvents="none">
-            <LinearGradient
-              colors={['rgba(255,255,255,0.28)', 'rgba(255,255,255,0.0)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: 28 }]} />
           <Text style={styles.confirmBtnText}>CONFIRM</Text>
         </Pressable>
       </Animated.View>
@@ -756,7 +709,7 @@ function FullScreenQuestion({
           </View>
         </ScrollView>
 
-        {/* Top scroll affordance gradient */}
+        {/* Top scroll affordance */}
         <Animated.View
           style={[styles.topScrollFade, { opacity: topFadeAnim, pointerEvents: 'none' }]}
         >
@@ -1060,7 +1013,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 8,
     borderRadius: 3,
-    backgroundColor: 'rgba(255,228,130,0.8)',
+    backgroundColor: 'rgba(155,29,32,0.8)',
   },
   progressMeta: {
     flexDirection: 'row',
@@ -1115,10 +1068,10 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: GOLD,
+    backgroundColor: CRIMSON,
   },
   prevAnswerPill: {
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#2C2C2C',
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
@@ -1160,11 +1113,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: '#1A1A1A',
     borderRadius: 28,
     paddingHorizontal: 18,
     paddingVertical: 4,
     gap: 8,
+    borderWidth: 1,
+    borderColor: '#2C2C2C',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
@@ -1187,7 +1142,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nameSendBtnActive: {
-    backgroundColor: GOLD,
+    backgroundColor: CRIMSON,
   },
   nameSendIcon: {
     fontSize: 18,
@@ -1195,7 +1150,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.dmSansMedium,
   },
   nameSendIconActive: {
-    color: '#0D0D0D',
+    color: '#FFFFFF',
   },
 
   // ── Option Pills ────────────────────────────────────────────────────────────
@@ -1258,8 +1213,6 @@ const styles = StyleSheet.create({
   confirmBtn: {
     height: 50,
     borderRadius: 28,
-    borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -1274,7 +1227,7 @@ const styles = StyleSheet.create({
   confirmBtnText: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 15,
-    color: GOLD,
+    color: '#FFFFFF',
     letterSpacing: 1.2,
   },
 });

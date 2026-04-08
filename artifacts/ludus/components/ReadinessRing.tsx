@@ -49,7 +49,7 @@ export default function ReadinessRing({ score, status, statusColor, delta }: Pro
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={RADIUS}
-          stroke={Colors.arenaGold}
+          stroke={Colors.crimson}
           strokeWidth={STROKE}
           fill="none"
           strokeDasharray={CIRCUMFERENCE}
@@ -62,7 +62,7 @@ export default function ReadinessRing({ score, status, statusColor, delta }: Pro
       <View style={styles.center}>
         <Text style={styles.score}>{score}</Text>
         {delta !== 0 && (
-          <Text style={[styles.delta, { color: delta > 0 ? Colors.successGreen : Colors.forgeRed }]}>
+          <Text style={[styles.delta, { color: delta > 0 ? Colors.crimson : Colors.stoneGrey }]}>
             {delta > 0 ? '↑' : '↓'} {Math.abs(delta)}
           </Text>
         )}

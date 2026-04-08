@@ -63,32 +63,14 @@ export default function HomeScreen() {
   const deltaSign = readiness.delta > 0 ? '+' : '';
 
   const ctaScale = useRef(new Animated.Value(1)).current;
-  const ctaShadow = useRef(new Animated.Value(1)).current;
-  const ctaElevation = useRef(new Animated.Value(12)).current;
-  const ctaTranslateY = useRef(new Animated.Value(0)).current;
 
   const handleCtaPressIn = () => {
-    Animated.parallel([
-      Animated.spring(ctaScale, { toValue: 0.97, useNativeDriver: false, speed: 40, bounciness: 0 }),
-      Animated.timing(ctaShadow, { toValue: 0, useNativeDriver: false, duration: 100 }),
-      Animated.timing(ctaElevation, { toValue: 2, useNativeDriver: false, duration: 100 }),
-      Animated.timing(ctaTranslateY, { toValue: 2, useNativeDriver: false, duration: 100 }),
-    ]).start();
+    Animated.spring(ctaScale, { toValue: 0.97, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
   };
 
   const handleCtaPressOut = () => {
-    Animated.parallel([
-      Animated.spring(ctaScale, { toValue: 1, useNativeDriver: false, speed: 30, bounciness: 4 }),
-      Animated.timing(ctaShadow, { toValue: 1, useNativeDriver: false, duration: 180 }),
-      Animated.timing(ctaElevation, { toValue: 12, useNativeDriver: false, duration: 180 }),
-      Animated.timing(ctaTranslateY, { toValue: 0, useNativeDriver: false, duration: 180 }),
-    ]).start();
+    Animated.spring(ctaScale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
   };
-
-  const shadowOpacity = ctaShadow.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, 0.55],
-  });
 
   return (
     <View style={styles.root}>
@@ -122,42 +104,10 @@ export default function HomeScreen() {
 
         {/* ── Readiness Hero + Secondary Stats ── */}
         <View style={styles.statsBlock}>
-          {/* Ambient radial glow behind the stats block */}
-          <View style={styles.statsAmbientGlow} pointerEvents="none" />
-
-          {/* Primary: Readiness — glass card */}
+          {/* Primary: Readiness — flat dark card */}
           <View style={styles.primaryStat}>
-            {/* Glass base */}
-            <LinearGradient
-              colors={['rgba(30,26,10,0.82)', 'rgba(14,12,4,0.94)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-            {/* Top-edge specular shimmer */}
-            <LinearGradient
-              colors={['rgba(255,192,3,0.22)', 'rgba(255,255,255,0.07)', 'transparent']}
-              locations={[0, 0.3, 1]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={styles.glassShimmerTop}
-              pointerEvents="none"
-            />
-            {/* Inner frosted glow */}
-            <LinearGradient
-              colors={['rgba(255,192,3,0.06)', 'transparent']}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-              pointerEvents="none"
-            />
-            {/* Gold left accent — gradient */}
-            <LinearGradient
-              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={styles.primaryStatAccent}
-            />
+            {/* Crimson left accent */}
+            <View style={styles.primaryStatAccent} />
 
             <View style={styles.primaryStatInner}>
               <View style={styles.primaryStatLeft}>
@@ -165,7 +115,7 @@ export default function HomeScreen() {
                 {readiness.delta !== 0 && (
                   <Text style={[
                     styles.primaryStatDelta,
-                    { color: readiness.delta > 0 ? Colors.championGold : Colors.stoneGrey },
+                    { color: readiness.delta > 0 ? Colors.crimson : Colors.stoneGrey },
                   ]}>
                     {deltaSign}{readiness.delta}
                   </Text>
@@ -178,31 +128,15 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Secondary stats — individual glass cards */}
+          {/* Secondary stats — flat dark cards */}
           <View style={styles.secondaryRow}>
             {/* Streak card */}
-            <View style={[styles.secondaryStat, styles.glassCard]}>
-              <View style={styles.glassCardShimmer} pointerEvents="none">
-                <LinearGradient
-                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={StyleSheet.absoluteFillObject}
-                />
-              </View>
+            <View style={[styles.secondaryStat, styles.flatCard]}>
               <Text style={styles.secondaryValue}>{streak}</Text>
               <Text style={styles.secondaryLabel}>DAY STREAK</Text>
             </View>
             {/* Week card */}
-            <View style={[styles.secondaryStat, styles.glassCard]}>
-              <View style={styles.glassCardShimmer} pointerEvents="none">
-                <LinearGradient
-                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={StyleSheet.absoluteFillObject}
-                />
-              </View>
+            <View style={[styles.secondaryStat, styles.flatCard]}>
               <Text style={styles.secondaryValue}>{weeklyVolume}</Text>
               <Text style={styles.secondaryLabel}>THIS WEEK</Text>
             </View>
@@ -226,23 +160,16 @@ export default function HomeScreen() {
               contentFit="cover"
               contentPosition="center"
             />
-            {/* Deeper cinematic gradient overlay — Task #21's 4-stop richer version */}
             <LinearGradient
               colors={['transparent', 'rgba(5,3,0,0.5)', 'rgba(5,3,0,0.72)', 'rgba(3,2,0,0.97)']}
               locations={[0.15, 0.5, 0.72, 1]}
               style={StyleSheet.absoluteFillObject}
             />
 
-            {/* Status chip — glassy capsule */}
+            {/* Status chip — clean capsule */}
             <View style={styles.statusChip}>
-              <LinearGradient
-                colors={['rgba(255,255,255,0.14)', 'rgba(0,0,0,0.45)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
-                style={StyleSheet.absoluteFillObject}
-              />
               <View style={[styles.statusDot, {
-                backgroundColor: readiness.score >= 70 ? Colors.arenaGold : Colors.stoneGrey,
+                backgroundColor: readiness.score >= 70 ? Colors.crimson : Colors.stoneGrey,
               }]} />
               <Text style={styles.statusChipText}>{getStatusShort(readiness.score)}</Text>
             </View>
@@ -255,48 +182,16 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Enter the Arena CTA — 3D liquid gold button (Task #21 animation + Task #22 colors) ── */}
+        {/* ── Enter the Arena CTA — solid crimson button ── */}
         <Pressable
           onPress={() => router.push('/generate')}
           onPressIn={handleCtaPressIn}
           onPressOut={handleCtaPressOut}
         >
-          <Animated.View style={[
-            styles.ctaOuter,
-            {
-              shadowOpacity,
-              elevation: ctaElevation,
-              transform: [{ scale: ctaScale }, { translateY: ctaTranslateY }],
-            },
-          ]}>
-            {/* Bottom dark shadow edge */}
-            <View style={styles.ctaBottomEdge} />
-            {/* Body gradient: bright gold → deep amber using Task #22 color constants */}
-            <LinearGradient
-              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
-              locations={[0, 0.35, 0.72, 1]}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={styles.ctaBody}
-            >
-              {/* Top-edge specular highlight stripe */}
-              <LinearGradient
-                colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0.0)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
-                style={styles.ctaSpecular}
-                pointerEvents="none"
-              />
-              {/* Inner depth layer — subtle dark at bottom */}
-              <LinearGradient
-                colors={['transparent', 'rgba(0,0,0,0.18)']}
-                start={{ x: 0, y: 0.4 }}
-                end={{ x: 0, y: 1 }}
-                style={StyleSheet.absoluteFillObject}
-                pointerEvents="none"
-              />
+          <Animated.View style={[styles.ctaOuter, { transform: [{ scale: ctaScale }] }]}>
+            <View style={styles.ctaBody}>
               <Text style={styles.ctaText}>ENTER THE ARENA</Text>
-            </LinearGradient>
+            </View>
           </Animated.View>
         </Pressable>
 
@@ -311,21 +206,11 @@ export default function HomeScreen() {
           <View style={styles.weekRow}>
             {streakDays.map((d, i) => (
               <View key={i} style={styles.dayCol}>
-                {/* Glassy diamond tick */}
                 <View style={[
                   styles.dayDiamond,
                   d.done && styles.dayDiamondDone,
                   d.isToday && !d.done && styles.dayDiamondToday,
-                ]}>
-                  {d.done && (
-                    <LinearGradient
-                      colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  )}
-                </View>
+                ]} />
                 <Text style={[styles.dayLabel, d.isToday && styles.dayLabelToday]}>
                   {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
                 </Text>
@@ -344,7 +229,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.iron,
+    backgroundColor: Colors.arenaBlack,
   },
   scroll: {
     paddingHorizontal: H_PAD,
@@ -384,9 +269,6 @@ const styles = StyleSheet.create({
     ...Typography.heading,
     color: Colors.white,
     textTransform: 'uppercase',
-    textShadowColor: 'rgba(255,192,3,0.18)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 12,
   },
 
   /* Stats block */
@@ -395,34 +277,16 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
 
-  statsAmbientGlow: {
-    position: 'absolute',
-    left: '50%',
-    top: '30%',
-    width: width * 1.2,
-    height: width * 0.8,
-    marginLeft: -(width * 0.6),
-    borderRadius: width * 0.6,
-    backgroundColor: 'rgba(255,192,3,0.038)',
-  },
-
-  /* Primary stat — glass */
+  /* Primary stat — flat dark card */
   primaryStat: {
     borderWidth: 1,
-    borderColor: Colors.glass.borderGlow,
+    borderColor: Colors.border,
     paddingHorizontal: 20,
     paddingVertical: 18,
     flexDirection: 'row',
     overflow: 'hidden',
     borderRadius: 6,
-    backgroundColor: 'rgba(12,8,2,0.92)',
-  },
-  glassShimmerTop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 36,
+    backgroundColor: Colors.surface,
   },
   primaryStatAccent: {
     position: 'absolute',
@@ -432,6 +296,7 @@ const styles = StyleSheet.create({
     width: 3,
     borderTopLeftRadius: 6,
     borderBottomLeftRadius: 6,
+    backgroundColor: Colors.crimson,
   },
   primaryStatInner: {
     flex: 1,
@@ -466,14 +331,11 @@ const styles = StyleSheet.create({
   primaryStatStatus: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 13,
-    color: Colors.championGold,
+    color: Colors.crimson,
     letterSpacing: 2,
-    textShadowColor: 'rgba(255,192,3,0.4)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 6,
   },
 
-  /* Secondary stats row — individual glass cards */
+  /* Secondary stats row — flat dark cards */
   secondaryRow: {
     flexDirection: 'row',
     gap: 6,
@@ -484,19 +346,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 3,
   },
-  glassCard: {
-    backgroundColor: 'rgba(10,7,2,0.90)',
+  flatCard: {
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
+    borderColor: Colors.border,
     borderRadius: 6,
-    overflow: 'hidden',
-  },
-  glassCardShimmer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 20,
   },
   secondaryValue: {
     ...Typography.statMedium,
@@ -521,9 +375,6 @@ const styles = StyleSheet.create({
     ...Typography.sectionTitle,
     color: Colors.white,
     textTransform: 'uppercase',
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
   },
   sectionMeta: {
     fontFamily: FontFamily.barlowRegular,
@@ -540,7 +391,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#1A1A1A',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
+    borderColor: Colors.border,
   },
   statusChip: {
     position: 'absolute',
@@ -554,7 +405,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.18)',
-    overflow: 'hidden',
+    backgroundColor: 'rgba(0,0,0,0.45)',
   },
   statusDot: {
     width: 5,
@@ -577,7 +428,7 @@ const styles = StyleSheet.create({
   },
   workoutTag: {
     ...Typography.tag,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
     textTransform: 'uppercase',
   },
   workoutName: {
@@ -591,49 +442,24 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  /* CTA — 3D liquid gold button (Task #21 animation logic + Task #22 colors) */
+  /* CTA — solid crimson button */
   ctaOuter: {
     borderRadius: 6,
-    overflow: 'hidden',
     marginBottom: 22,
-    shadowColor: Colors.shadowBronze,
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 16,
-    elevation: 12,
-  },
-  ctaBottomEdge: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 4,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    zIndex: 2,
+    overflow: 'hidden',
   },
   ctaBody: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
+    backgroundColor: Colors.crimson,
     borderRadius: 6,
-  },
-  ctaSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 28,
-    zIndex: 1,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.arenaBlack,
-    zIndex: 2,
-    textShadowColor: 'rgba(255,255,255,0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
 
@@ -656,7 +482,7 @@ const styles = StyleSheet.create({
   weekStreak: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 10,
-    color: Colors.arenaGold,
+    color: Colors.crimson,
     letterSpacing: 0.5,
   },
   weekRow: {
@@ -668,28 +494,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
   },
-  /* Glassy diamond shape */
   dayDiamond: {
     width: 10,
     height: 10,
     borderRadius: 2,
     backgroundColor: Colors.border,
     transform: [{ rotate: '45deg' }],
-    overflow: 'hidden',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
   dayDiamondDone: {
-    borderColor: 'rgba(255,192,3,0.5)',
-    shadowColor: Colors.arenaGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: Colors.crimson,
+    borderColor: Colors.crimson,
   },
   dayDiamondToday: {
     borderWidth: 1.5,
-    borderColor: Colors.arenaGold,
+    borderColor: Colors.crimson,
     backgroundColor: 'transparent',
   },
   dayLabel: {
@@ -699,6 +519,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   dayLabelToday: {
-    color: Colors.arenaGold,
+    color: Colors.crimson,
   },
 });

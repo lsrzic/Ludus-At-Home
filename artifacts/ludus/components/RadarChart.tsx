@@ -82,8 +82,8 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
         })}
         <Polygon
           points={dataPoints(cx, cy, maxR, values)}
-          fill={Colors.arenaGold + '33'}
-          stroke={Colors.arenaGold}
+          fill={Colors.crimson + '33'}
+          stroke={Colors.crimson}
           strokeWidth={2}
         />
         {values.map((v, i) => {
@@ -95,7 +95,7 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
               cx={cx + r * Math.cos(angle)}
               cy={cy + r * Math.sin(angle)}
               r={4}
-              fill={Colors.arenaGold}
+              fill={Colors.crimson}
             />
           );
         })}

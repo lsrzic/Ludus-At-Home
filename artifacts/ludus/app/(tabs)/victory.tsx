@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,7 +37,6 @@ export default function VictoryScreen() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
-  const glowAnim = useRef(new Animated.Value(0)).current;
 
   const last = history[history.length - 1];
   const totalReps = last?.totalReps ?? 0;
@@ -55,9 +53,7 @@ export default function VictoryScreen() {
     Animated.parallel([
       Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
-    ]).start(() => {
-      Animated.timing(glowAnim, { toValue: 1, duration: 800, useNativeDriver: true }).start();
-    });
+    ]).start();
   }, []);
 
   const handleFeedback = async (f: Feedback) => {
@@ -71,22 +67,11 @@ export default function VictoryScreen() {
   return (
     <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
 
-      {/* Radial gold glow from center */}
-      <View style={styles.centralGlow} pointerEvents="none" />
-      <View style={styles.centralGlowInner} pointerEvents="none" />
-
       <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
         {/* Header */}
-        <Animated.View style={[styles.hero, { opacity: glowAnim }]}>
-          <View style={styles.heroAccent}>
-            <LinearGradient
-              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
+        <View style={styles.hero}>
+          <View style={styles.heroAccent} />
           <View style={styles.heroText}>
             <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
             <Text style={styles.heroTitle}>
@@ -96,31 +81,18 @@ export default function VictoryScreen() {
               <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
             )}
           </View>
-        </Animated.View>
+        </View>
 
-        {/* Duration — primary glass card */}
+        {/* Duration — primary flat card */}
         <View style={styles.primaryStatCard}>
-          <View style={styles.glassShimmer} pointerEvents="none">
-            <LinearGradient
-              colors={['rgba(255,213,79,0.18)', 'rgba(255,213,79,0.0)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-          </View>
-          <LinearGradient
-            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.primaryStatTopBorder}
-          />
+          <View style={styles.primaryStatTopBorder} />
           <Text style={styles.primaryStatValue}>
             {durationMins}:{String(durationSecs).padStart(2, '0')}
           </Text>
           <Text style={styles.primaryStatLabel}>DURATION</Text>
         </View>
 
-        {/* Secondary stats — glass cards in a row */}
+        {/* Secondary stats — flat cards in a row */}
         <View style={styles.secondaryStats}>
           {[
             { value: String(repsDisplay), label: 'REPS' },
@@ -128,14 +100,6 @@ export default function VictoryScreen() {
             { value: `${rounds}/${workout?.rounds.length ?? 8}`, label: 'ROUNDS' },
           ].map((stat, idx) => (
             <View key={idx} style={styles.secondaryCard}>
-              <View style={styles.glassShimmerSmall} pointerEvents="none">
-                <LinearGradient
-                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={StyleSheet.absoluteFillObject}
-                />
-              </View>
               <View style={styles.secondaryCardTopBorder} />
               <Text style={styles.secondaryValue}>{stat.value}</Text>
               <Text style={styles.secondaryLabel}>{stat.label}</Text>
@@ -143,7 +107,7 @@ export default function VictoryScreen() {
           ))}
         </View>
 
-        {/* Feedback — premium glass pills */}
+        {/* Feedback */}
         <View style={styles.feedbackSection}>
           <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
           <View style={styles.feedbackRow}>
@@ -157,16 +121,6 @@ export default function VictoryScreen() {
                   pressed && { opacity: 0.65 },
                 ]}
               >
-                {feedback === f.value && (
-                  <View style={styles.feedbackActiveGlow}>
-                    <LinearGradient
-                      colors={['rgba(255,213,79,0.20)', 'rgba(255,213,79,0.0)']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  </View>
-                )}
                 <Text style={[
                   styles.feedbackLabel,
                   feedback === f.value && styles.feedbackLabelSelected,
@@ -178,29 +132,14 @@ export default function VictoryScreen() {
           </View>
         </View>
 
-        {/* Done — 3D gold button */}
+        {/* Done — solid crimson button */}
         <Pressable
           onPress={() => router.replace('/home')}
           style={({ pressed }) => [styles.doneBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
         >
-          <View style={styles.doneBtnBottomEdge} />
-          <LinearGradient
-            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
-            locations={[0, 0.35, 0.72, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
-            style={styles.doneBtnGradient}
-          >
-            <View style={styles.doneBtnSpecular} pointerEvents="none">
-              <LinearGradient
-                colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
-                style={StyleSheet.absoluteFillObject}
-              />
-            </View>
+          <View style={styles.doneBtnBody}>
             <Text style={styles.doneBtnText}>DONE</Text>
-          </LinearGradient>
+          </View>
         </Pressable>
 
       </Animated.View>
@@ -213,26 +152,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.arenaBlack,
     paddingHorizontal: 24,
-  },
-
-  /* Ambient glow */
-  centralGlow: {
-    position: 'absolute',
-    top: '20%',
-    left: -80,
-    right: -80,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: 'rgba(200,134,10,0.06)',
-  },
-  centralGlowInner: {
-    position: 'absolute',
-    top: '30%',
-    left: '10%',
-    right: '10%',
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(255,192,3,0.04)',
   },
 
   content: {
@@ -250,7 +169,7 @@ const styles = StyleSheet.create({
   heroAccent: {
     width: 3,
     borderRadius: 1,
-    overflow: 'hidden',
+    backgroundColor: Colors.crimson,
   },
   heroText: {
     flex: 1,
@@ -264,9 +183,6 @@ const styles = StyleSheet.create({
     ...Typography.heroTitle,
     color: Colors.white,
     textTransform: 'uppercase',
-    textShadowColor: 'rgba(255,192,3,0.15)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 12,
   },
   heroSub: {
     ...Typography.bodySmall,
@@ -276,9 +192,9 @@ const styles = StyleSheet.create({
 
   /* Primary stat card */
   primaryStatCard: {
-    backgroundColor: 'rgba(10,7,2,0.92)',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.glass.borderGlow,
+    borderColor: Colors.border,
     borderRadius: 6,
     paddingVertical: 18,
     paddingHorizontal: 20,
@@ -286,27 +202,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  glassShimmer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 40,
-  },
   primaryStatTopBorder: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     height: 2,
+    backgroundColor: Colors.crimson,
   },
   primaryStatValue: {
     ...Typography.heroNumber,
     color: Colors.white,
     letterSpacing: -2,
-    textShadowColor: 'rgba(255,192,3,0.20)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 12,
   },
   primaryStatLabel: {
     ...Typography.label,
@@ -320,9 +227,9 @@ const styles = StyleSheet.create({
   },
   secondaryCard: {
     flex: 1,
-    backgroundColor: 'rgba(10,7,2,0.88)',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
+    borderColor: Colors.border,
     borderRadius: 6,
     paddingVertical: 14,
     paddingHorizontal: 12,
@@ -330,21 +237,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
   },
-  glassShimmerSmall: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 20,
-  },
   secondaryCardTopBorder: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: Colors.arenaGold,
-    opacity: 0.5,
+    backgroundColor: Colors.crimson,
+    opacity: 0.6,
   },
   secondaryValue: {
     fontFamily: FontFamily.barlowBold,
@@ -379,20 +279,11 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     borderRadius: 4,
     alignItems: 'center',
-    backgroundColor: 'rgba(10,7,2,0.85)',
-    overflow: 'hidden',
-    position: 'relative',
+    backgroundColor: Colors.surface,
   },
   feedbackSelected: {
-    borderColor: Colors.arenaGold,
+    borderColor: Colors.crimson,
     borderWidth: 1,
-  },
-  feedbackActiveGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   feedbackLabel: {
     fontFamily: FontFamily.barlowBold,
@@ -401,47 +292,26 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
   },
   feedbackLabelSelected: {
-    color: Colors.championGold,
-    textShadowColor: 'rgba(255,192,3,0.4)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 6,
+    color: Colors.crimson,
   },
 
-  /* Done button — 3D gold */
+  /* Done button — solid crimson */
   doneBtn: {
-    borderRadius: 5,
-    overflow: 'visible',
-    position: 'relative',
-  },
-  doneBtnBottomEdge: {
-    position: 'absolute',
-    bottom: -3,
-    left: 2,
-    right: 2,
-    height: 8,
-    borderRadius: 5,
-    backgroundColor: Colors.shadowBronze,
-    opacity: 0.7,
-  },
-  doneBtnGradient: {
-    height: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: 5,
     overflow: 'hidden',
   },
-  doneBtnSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 28,
+  doneBtnBody: {
+    height: 54,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.crimson,
+    borderRadius: 5,
   },
   doneBtnText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.arenaBlack,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
 });

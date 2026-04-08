@@ -51,19 +51,19 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   done: {
-    backgroundColor: Colors.arenaGold,
+    backgroundColor: Colors.crimson,
   },
   active: {
-    backgroundColor: Colors.championGold,
+    backgroundColor: Colors.crimson,
   },
   rest: {
-    backgroundColor: Colors.steelBlue,
+    backgroundColor: Colors.stoneGrey,
   },
   label: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 11,
     letterSpacing: 1.5,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
     textAlign: 'center',
   },
 });

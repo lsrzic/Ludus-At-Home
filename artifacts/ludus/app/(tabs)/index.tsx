@@ -19,9 +19,8 @@ import { FontFamily } from '@/constants/typography';
 
 const { width, height } = Dimensions.get('window');
 
-const GOLD = '#ffc003';
-const GOLD_MUTED = '#cc9a00';
-const BLACK = '#0A0A0A';
+const CRIMSON = '#9B1D20';
+const BLACK = '#0E0E0E';
 
 const LOGO_W = width * 0.64;
 const BTN_H = 60;
@@ -252,7 +251,7 @@ export default function SplashScreen() {
 
       {/* Top vignette: black → transparent */}
       <LinearGradient
-        colors={[BLACK, 'rgba(10,10,10,0.88)', 'rgba(10,10,10,0.28)', 'transparent']}
+        colors={['rgba(14,14,14,1)', 'rgba(14,14,14,0.88)', 'rgba(14,14,14,0.28)', 'transparent']}
         locations={[0, 0.16, 0.32, 0.52]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
@@ -260,7 +259,7 @@ export default function SplashScreen() {
 
       {/* Side vignette: cinematic edge darkening */}
       <LinearGradient
-        colors={['rgba(10,10,10,0.60)', 'transparent', 'transparent', 'rgba(10,10,10,0.60)']}
+        colors={['rgba(14,14,14,0.60)', 'transparent', 'transparent', 'rgba(14,14,14,0.60)']}
         locations={[0, 0.22, 0.78, 1.0]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
@@ -269,9 +268,9 @@ export default function SplashScreen() {
       />
 
 
-      {/* Bottom forge-fire gradient */}
+      {/* Bottom dark gradient */}
       <LinearGradient
-        colors={['transparent', 'rgba(38,17,2,0.52)', 'rgba(14,5,0,0.91)', BLACK]}
+        colors={['transparent', 'rgba(10,10,10,0.55)', 'rgba(10,10,10,0.92)', BLACK]}
         locations={[0.38, 0.58, 0.76, 1.0]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
@@ -339,11 +338,11 @@ export default function SplashScreen() {
           >
             <LinearGradient
               colors={[
-                'rgba(255,230,140,0)',
-                'rgba(255,230,140,0.18)',
-                'rgba(255,255,255,0.28)',
-                'rgba(255,230,140,0.18)',
-                'rgba(255,230,140,0)',
+                'rgba(255,255,255,0)',
+                'rgba(255,255,255,0.12)',
+                'rgba(255,255,255,0.22)',
+                'rgba(255,255,255,0.12)',
+                'rgba(255,255,255,0)',
               ]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
@@ -435,7 +434,7 @@ const styles = StyleSheet.create({
 
   particle: {
     position: 'absolute',
-    backgroundColor: '#ffc003',
+    backgroundColor: CRIMSON,
   },
 
   logoBlock: {
@@ -482,8 +481,8 @@ const styles = StyleSheet.create({
 
   goldRule: {
     height: 1,
-    backgroundColor: GOLD,
-    opacity: 0.5,
+    backgroundColor: CRIMSON,
+    opacity: 0.6,
   },
 
   ctaButtonBorder: {
@@ -542,7 +541,7 @@ const styles = StyleSheet.create({
   loginLabel: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 14,
-    color: GOLD_MUTED,
+    color: 'rgba(255,255,255,0.45)',
     letterSpacing: 0.5,
   },
 });

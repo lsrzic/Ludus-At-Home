@@ -56,7 +56,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
         style={[styles.pressable, { paddingVertical: paddingV }]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? Colors.arenaGold : Colors.stoneGrey} />
+          <ActivityIndicator color={variant === 'primary' ? '#FFFFFF' : Colors.stoneGrey} />
         ) : (
           <Text style={textStyle}>{label}</Text>
         )}
@@ -76,11 +76,8 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 16,
     letterSpacing: 3,
-    color: Colors.championGold,
+    color: '#FFFFFF',
     textTransform: 'uppercase',
-    textShadowColor: 'rgba(255,192,3,0.45)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
   },
   ghostText: {
     fontFamily: FontFamily.barlowRegular,

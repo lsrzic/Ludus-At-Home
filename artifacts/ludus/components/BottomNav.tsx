@@ -1,6 +1,4 @@
 import { router, usePathname } from 'expo-router';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +12,7 @@ const TABS = [
 ];
 
 function HomeIcon({ active }: { active: boolean }) {
-  const c = active ? Colors.arenaGold : Colors.stoneGrey;
+  const c = active ? Colors.crimson : Colors.stoneGrey;
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: 24, height: 24 }}>
       <View style={[navIcon.roof, { borderBottomColor: c }]} />
@@ -24,7 +22,7 @@ function HomeIcon({ active }: { active: boolean }) {
 }
 
 function TrainIcon({ active }: { active: boolean }) {
-  const c = active ? Colors.arenaGold : Colors.stoneGrey;
+  const c = active ? Colors.crimson : Colors.stoneGrey;
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', width: 24, height: 24 }}>
       <View style={[navIcon.bolt, { borderLeftColor: c }]} />
@@ -34,7 +32,7 @@ function TrainIcon({ active }: { active: boolean }) {
 }
 
 function ProgressIcon({ active }: { active: boolean }) {
-  const c = active ? Colors.arenaGold : Colors.stoneGrey;
+  const c = active ? Colors.crimson : Colors.stoneGrey;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, width: 24, height: 24, justifyContent: 'center' }}>
       <View style={[navIcon.bar, { height: 10, backgroundColor: c, opacity: active ? 1 : 0.5 }]} />
@@ -110,22 +108,7 @@ export default function BottomNav() {
               style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}
             >
               {active && (
-                <View style={styles.activeGlassWrap}>
-                  {Platform.OS !== 'web' ? (
-                    <BlurView intensity={16} tint="dark" style={StyleSheet.absoluteFillObject} />
-                  ) : (
-                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,16,0,0.72)' }]} />
-                  )}
-                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(255,192,3,0.10)', borderRadius: 12 }]} />
-                  <View style={styles.activeGlassHighlight} pointerEvents="none">
-                    <LinearGradient
-                      colors={['rgba(255,255,255,0.12)', 'rgba(255,255,255,0.0)']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  </View>
-                </View>
+                <View style={styles.activeHighlight} />
               )}
               <Icon active={active} />
               <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
@@ -142,9 +125,9 @@ export default function BottomNav() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#1A1A1A',
+    backgroundColor: Colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: Colors.border,
   },
   inner: {
     flexDirection: 'row',
@@ -159,23 +142,16 @@ const styles = StyleSheet.create({
     paddingTop: 2,
     position: 'relative',
   },
-  activeGlassWrap: {
+  activeHighlight: {
     position: 'absolute',
     top: -2,
     left: 6,
     right: 6,
     bottom: 2,
-    borderRadius: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.22)',
-    overflow: 'hidden',
-  },
-  activeGlassHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 10,
+    borderColor: 'rgba(155,29,32,0.30)',
+    backgroundColor: 'rgba(155,29,32,0.06)',
   },
   tabLabel: {
     fontFamily: FontFamily.dmSansMedium,
@@ -184,13 +160,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   tabLabelActive: {
-    color: Colors.arenaGold,
+    color: Colors.crimson,
   },
   activeDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.arenaGold,
+    backgroundColor: Colors.crimson,
     marginTop: -2,
   },
 });

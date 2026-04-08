@@ -1,6 +1,5 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -22,7 +21,7 @@ import { generateWorkout } from '@/utils/workoutAlgorithm';
 const CATEGORY_ACCENT: Record<string, string> = {
   cardio:   '#888888',
   strength: '#aaaaaa',
-  hybrid:   '#FFC003',
+  hybrid:   Colors.crimson,
 };
 
 export default function GenerateScreen() {
@@ -98,8 +97,6 @@ export default function GenerateScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
-      {/* Atmospheric background glow */}
-      <View style={styles.atmosphericGlow} pointerEvents="none" />
 
       <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 8 }]}>
         <Feather name="x" size={24} color={Colors.stoneGrey} />
@@ -117,21 +114,14 @@ export default function GenerateScreen() {
           {/* Outer rotating dashed ring */}
           <Animated.View style={[styles.outerRing, { transform: [{ rotate: outerSpin }] }]} />
 
-          {/* Inner spinning gradient ring */}
+          {/* Inner spinning ring */}
           <Animated.View style={[styles.spinRingWrap, { transform: [{ rotate: spin }] }]}>
-            <View style={styles.spinRing}>
-              <LinearGradient
-                colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, 'transparent']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.spinRingGradient}
-              />
-            </View>
+            <View style={styles.spinRing} />
           </Animated.View>
 
-          {/* Center glow */}
+          {/* Center dot */}
           <View style={styles.ringCenter}>
-            <View style={styles.ringCenterGlow} />
+            <View style={styles.ringCenterDot} />
           </View>
 
           <Animated.Text style={[styles.forgingText, { transform: [{ scale: pulseAnim }] }]}>
@@ -160,15 +150,6 @@ export default function GenerateScreen() {
             <View style={styles.exerciseList}>
               {workout.rounds[0].exercises.map((ex, i) => (
                 <View key={ex.id} style={styles.exerciseCard}>
-                  {/* Top shimmer */}
-                  <View style={styles.exerciseCardShimmer} pointerEvents="none">
-                    <LinearGradient
-                      colors={['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.0)']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  </View>
                   {/* Category left border accent */}
                   <View style={[styles.exerciseCardAccent, { backgroundColor: CATEGORY_ACCENT[ex.category] ?? Colors.stoneGrey }]} />
 
@@ -193,29 +174,14 @@ export default function GenerateScreen() {
             </View>
 
             <View style={styles.actions}>
-              {/* 3D gold CTA */}
+              {/* Solid crimson CTA */}
               <Pressable
                 onPress={() => router.push('/workout')}
                 style={({ pressed }) => [styles.goBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
               >
-                <View style={styles.goBtnBottomEdge} />
-                <LinearGradient
-                  colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
-                  locations={[0, 0.35, 0.72, 1]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 0, y: 1 }}
-                  style={styles.goBtnGradient}
-                >
-                  <View style={styles.goBtnSpecular} pointerEvents="none">
-                    <LinearGradient
-                      colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 0, y: 1 }}
-                      style={StyleSheet.absoluteFillObject}
-                    />
-                  </View>
+                <View style={styles.goBtnBody}>
                   <Text style={styles.goBtnText}>BEGIN SESSION</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
 
               <GoldButton
@@ -241,15 +207,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.arenaBlack,
-  },
-  atmosphericGlow: {
-    position: 'absolute',
-    top: '25%',
-    left: -60,
-    right: -60,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: 'rgba(200,134,10,0.055)',
   },
   backBtn: {
     position: 'absolute',
@@ -278,17 +235,17 @@ const styles = StyleSheet.create({
   ember1: {
     width: 4,
     height: 8,
-    backgroundColor: Colors.championGold,
+    backgroundColor: Colors.crimson,
   },
   ember2: {
     width: 3,
     height: 6,
-    backgroundColor: Colors.arenaGold,
+    backgroundColor: Colors.crimson,
   },
   ember3: {
     width: 3,
     height: 5,
-    backgroundColor: Colors.deepAmber,
+    backgroundColor: '#7A1518',
   },
   outerRing: {
     position: 'absolute',
@@ -296,9 +253,9 @@ const styles = StyleSheet.create({
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: Colors.deepAmber,
+    borderColor: Colors.border,
     borderStyle: 'dashed',
-    opacity: 0.35,
+    opacity: 0.5,
   },
   spinRingWrap: {
     width: RING_SIZE,
@@ -310,17 +267,10 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
-    overflow: 'hidden',
     borderWidth: 4,
-    borderColor: 'transparent',
-  },
-  spinRingGradient: {
-    position: 'absolute',
-    top: -4,
-    left: -4,
-    right: -4,
-    bottom: -4,
-    borderRadius: RING_SIZE / 2,
+    borderColor: Colors.crimson,
+    borderTopColor: 'transparent',
+    borderRightColor: 'transparent',
   },
   ringCenter: {
     position: 'absolute',
@@ -331,26 +281,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ringCenterGlow: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: Colors.arenaGold,
-    opacity: 0.6,
-    shadowColor: Colors.arenaGold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 12,
+  ringCenterDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Colors.crimson,
   },
   forgingText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 20,
-    color: Colors.arenaGold,
+    color: Colors.crimson,
     letterSpacing: 3,
     textAlign: 'center',
-    textShadowColor: 'rgba(255,192,3,0.4)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
   },
   forgingSub: {
     fontFamily: FontFamily.dmSansRegular,
@@ -373,9 +315,6 @@ const styles = StyleSheet.create({
     fontSize: 36,
     color: Colors.white,
     letterSpacing: 2.5,
-    textShadowColor: 'rgba(255,192,3,0.15)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 10,
   },
   workoutMeta: {
     ...Typography.bodyMedium,
@@ -386,7 +325,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 11,
     letterSpacing: 2.5,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
     marginTop: 4,
     textTransform: 'uppercase',
   },
@@ -397,20 +336,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(10,7,2,0.90)',
+    backgroundColor: Colors.surface,
     borderRadius: 6,
     padding: 14,
     borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
+    borderColor: Colors.border,
     overflow: 'hidden',
     position: 'relative',
-  },
-  exerciseCardShimmer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 20,
   },
   exerciseCardAccent: {
     position: 'absolute',
@@ -424,8 +356,8 @@ const styles = StyleSheet.create({
   exerciseNum: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 22,
-    color: Colors.arenaGold,
-    opacity: 0.4,
+    color: Colors.stoneGrey,
+    opacity: 0.5,
     width: 32,
   },
   exerciseInfo: {
@@ -441,7 +373,7 @@ const styles = StyleSheet.create({
   exerciseReps: {
     fontFamily: FontFamily.dmSansMedium,
     fontSize: 13,
-    color: Colors.arenaGold,
+    color: Colors.stoneGrey,
   },
   categoryTag: {
     paddingHorizontal: 8,
@@ -461,41 +393,23 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  /* 3D gold go button */
+  /* Solid crimson go button */
   goBtn: {
-    borderRadius: 5,
-    overflow: 'visible',
-    position: 'relative',
-  },
-  goBtnBottomEdge: {
-    position: 'absolute',
-    bottom: -3,
-    left: 2,
-    right: 2,
-    height: 8,
-    borderRadius: 5,
-    backgroundColor: Colors.shadowBronze,
-    opacity: 0.7,
-  },
-  goBtnGradient: {
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: 5,
     overflow: 'hidden',
   },
-  goBtnSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 28,
+  goBtnBody: {
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.crimson,
+    borderRadius: 5,
   },
   goBtnText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.arenaBlack,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
 });
