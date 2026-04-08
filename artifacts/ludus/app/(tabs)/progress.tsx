@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,7 +25,7 @@ function ArcBar({ label, value, prev }: { label: string; value: number; prev: nu
   useEffect(() => {
     Animated.timing(anim, {
       toValue: value / 100,
-      duration: 1200,
+      duration: 1400,
       useNativeDriver: false,
     }).start();
   }, [value]);
@@ -33,17 +34,31 @@ function ArcBar({ label, value, prev }: { label: string; value: number; prev: nu
     <View style={arcStyles.row}>
       <Text style={arcStyles.label}>{label}</Text>
       <View style={arcStyles.barTrack}>
+        {/* Track background (dark glass trough) */}
+        <View style={arcStyles.barBackground} />
+        {/* Fill with gradient */}
         <Animated.View
           style={[
-            arcStyles.barFill,
+            arcStyles.barFillWrap,
             { width: anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
           ]}
-        />
+        >
+          <LinearGradient
+            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={arcStyles.barFillGradient}
+          />
+          {/* Glowing endpoint dot */}
+          <View style={arcStyles.fillDot}>
+            <View style={arcStyles.fillDotGlow} />
+          </View>
+        </Animated.View>
       </View>
       <View style={arcStyles.right}>
         <Text style={arcStyles.value}>{value}</Text>
         {diff !== 0 && (
-          <Text style={[arcStyles.diff, { color: diff > 0 ? Colors.arenaGold : Colors.stoneGrey }]}>
+          <Text style={[arcStyles.diff, { color: diff > 0 ? Colors.championGold : Colors.stoneGrey }]}>
             {diff > 0 ? '+' : ''}{diff}%
           </Text>
         )}
@@ -59,27 +74,68 @@ const arcStyles = StyleSheet.create({
     gap: 12,
   },
   label: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 11,
-    letterSpacing: 1.5,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 10,
+    letterSpacing: 2,
     color: Colors.stoneGrey,
-    width: 88,
+    width: 90,
   },
   barTrack: {
     flex: 1,
-    height: 2,
-    backgroundColor: Colors.border,
-    overflow: 'hidden',
+    height: 5,
+    position: 'relative',
   },
-  barFill: {
-    height: 2,
+  barBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.04)',
+  },
+  barFillWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    overflow: 'visible',
+  },
+  barFillGradient: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 3,
+  },
+  fillDot: {
+    position: 'absolute',
+    right: -4,
+    top: '50%',
+    marginTop: -4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.championGold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fillDotGlow: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: Colors.arenaGold,
+    opacity: 0.3,
+    position: 'absolute',
   },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    width: 68,
+    width: 70,
     justifyContent: 'flex-end',
   },
   value: {
@@ -110,6 +166,10 @@ export default function ProgressScreen() {
   const primaryEdge = metrics.recovery < 60 ? 'RECOVERY' : metrics.engine < 60 ? 'ENGINE' : 'POWER';
   const bestToday = metrics.consistency < 60 ? 'FOUNDATIONS' : 'ENGINE';
 
+  const completedSessions = history.filter(h => h.completed).length;
+  const totalReps = history.reduce((s, h) => s + h.totalReps, 0);
+  const totalMinutes = Math.floor(history.reduce((s, h) => s + h.durationSeconds, 0) / 60);
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -128,19 +188,62 @@ export default function ProgressScreen() {
           </View>
         </View>
 
-        {/* Radar + score */}
-        <View style={styles.radarWrapper}>
-          <RadarChart metrics={metrics} size={240} />
-          <View style={styles.scoreOverlay}>
-            <Text style={styles.totalScore}>{totalScore}</Text>
-            <Text style={styles.scoreLabel}>/ 100</Text>
+        {/* Summary stat cards */}
+        <View style={styles.summaryRow}>
+          {[
+            { val: completedSessions, lbl: 'SESSIONS' },
+            { val: totalReps,         lbl: 'TOTAL REPS' },
+            { val: totalMinutes,      lbl: 'MINUTES' },
+          ].map((s, i) => (
+            <View key={i} style={styles.summaryCard}>
+              <View style={styles.summaryShimmer} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.09)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
+              <Text style={styles.summaryNum}>{s.val}</Text>
+              <Text style={styles.summaryLbl}>{s.lbl}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* Radar + score — glass panel */}
+        <View style={styles.radarPanel}>
+          <View style={styles.radarPanelShimmer} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,213,79,0.10)', 'rgba(255,213,79,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
+          <LinearGradient
+            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.radarPanelTopBorder}
+          />
+          <View style={styles.radarWrapper}>
+            <RadarChart metrics={metrics} size={240} />
+            <View style={styles.scoreOverlay}>
+              <Text style={styles.totalScore}>{totalScore}</Text>
+              <Text style={styles.scoreLabel}>/ 100</Text>
+            </View>
           </View>
         </View>
 
-        {/* Insight — inline text, no card box */}
+        {/* Insight */}
         {readiness.score >= 70 && (
           <View style={styles.insight}>
-            <View style={styles.insightRule} />
+            <LinearGradient
+              colors={[Colors.championGold, Colors.arenaGold]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.insightRule}
+            />
             <Text style={styles.insightText}>
               {readiness.score >= 85
                 ? 'Momentum is high. Attendance and recovery are both strong. Keep pushing your engine.'
@@ -149,20 +252,39 @@ export default function ProgressScreen() {
           </View>
         )}
 
-        {/* Edge section — dominant + subordinate, NOT equal siblings */}
+        {/* Edge section */}
         <View style={styles.edgeSection}>
-          <Text style={styles.edgeSectionLabel}>TODAY'S FOCUS</Text>
+          <Text style={styles.sectionTitle}>TODAY'S FOCUS</Text>
           <View style={styles.edgeLayout}>
-            {/* Dominant edge */}
             <View style={styles.edgePrimary}>
-              <View style={styles.edgePrimaryAccent} />
+              <View style={styles.edgePrimaryShimmer} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
+              <LinearGradient
+                colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.edgePrimaryAccent}
+              />
               <View style={styles.edgePrimaryContent}>
                 <Text style={styles.edgePrimaryLabel}>TODAY'S EDGE</Text>
                 <Text style={styles.edgePrimaryValue}>{primaryEdge}</Text>
               </View>
             </View>
-            {/* Subordinate — smaller, right-aligned */}
             <View style={styles.edgeSecondary}>
+              <View style={styles.edgeSecondaryShimmer} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.07)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
               <Text style={styles.edgeSecondaryLabel}>BEST FOR TODAY</Text>
               <Text style={styles.edgeSecondaryValue}>{bestToday}</Text>
             </View>
@@ -181,29 +303,6 @@ export default function ProgressScreen() {
                 prev={Math.max(30, metrics[a.key] - 8)}
               />
             ))}
-          </View>
-        </View>
-
-        {/* Lifetime totals — flat, no card containers */}
-        <View style={styles.totals}>
-          <Text style={styles.sectionTitle}>LIFETIME</Text>
-          <View style={styles.totalsRow}>
-            <View style={styles.totalItem}>
-              <Text style={styles.totalNum}>{history.filter(h => h.completed).length}</Text>
-              <Text style={styles.totalLbl}>SESSIONS</Text>
-            </View>
-            <View style={styles.totalDivider} />
-            <View style={styles.totalItem}>
-              <Text style={styles.totalNum}>{history.reduce((s, h) => s + h.totalReps, 0)}</Text>
-              <Text style={styles.totalLbl}>TOTAL REPS</Text>
-            </View>
-            <View style={styles.totalDivider} />
-            <View style={styles.totalItem}>
-              <Text style={styles.totalNum}>
-                {Math.floor(history.reduce((s, h) => s + h.durationSeconds, 0) / 60)}
-              </Text>
-              <Text style={styles.totalLbl}>MINUTES</Text>
-            </View>
           </View>
         </View>
 
@@ -226,7 +325,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-start',
-    marginBottom: 24,
+    marginBottom: 20,
   },
   back: {
     padding: 4,
@@ -247,10 +346,70 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
   },
 
+  /* Summary cards */
+  summaryRow: {
+    flexDirection: 'row',
+    gap: 6,
+    marginBottom: 20,
+  },
+  summaryCard: {
+    flex: 1,
+    backgroundColor: 'rgba(10,7,2,0.90)',
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
+    gap: 4,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  summaryShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 20,
+  },
+  summaryNum: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 26,
+    color: Colors.white,
+    lineHeight: 28,
+  },
+  summaryLbl: {
+    ...Typography.labelSmall,
+    color: Colors.stoneGrey,
+  },
+
+  /* Radar panel — glass */
+  radarPanel: {
+    backgroundColor: 'rgba(10,7,2,0.90)',
+    borderWidth: 1,
+    borderColor: Colors.glass.borderGlow,
+    borderRadius: 8,
+    overflow: 'hidden',
+    position: 'relative',
+    marginBottom: 24,
+  },
+  radarPanelShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 50,
+  },
+  radarPanelTopBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+  },
   radarWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
+    paddingVertical: 16,
   },
   scoreOverlay: {
     position: 'absolute',
@@ -259,6 +418,9 @@ const styles = StyleSheet.create({
   totalScore: {
     ...Typography.statLarge,
     color: Colors.white,
+    textShadowColor: 'rgba(255,192,3,0.20)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   scoreLabel: {
     fontFamily: FontFamily.barlowRegular,
@@ -267,19 +429,19 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
 
-  /* Insight — no card */
+  /* Insight */
   insight: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    marginBottom: 28,
+    marginBottom: 24,
   },
   insightRule: {
     width: 2,
-    backgroundColor: Colors.border,
     borderRadius: 1,
     marginTop: 2,
     alignSelf: 'stretch',
+    minHeight: 20,
   },
   insightText: {
     flex: 1,
@@ -290,29 +452,39 @@ const styles = StyleSheet.create({
   /* Edge section */
   edgeSection: {
     gap: 12,
-    marginBottom: 28,
+    marginBottom: 24,
   },
-  edgeSectionLabel: {
-    ...Typography.label,
+  sectionTitle: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    letterSpacing: 2.5,
     color: Colors.stoneGrey,
+    textTransform: 'uppercase',
   },
   edgeLayout: {
     flexDirection: 'row',
     alignItems: 'stretch',
-    gap: 12,
+    gap: 6,
   },
-  /* Dominant edge */
   edgePrimary: {
     flex: 2,
     flexDirection: 'row',
+    backgroundColor: 'rgba(10,7,2,0.90)',
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 2,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: 6,
     overflow: 'hidden',
+    position: 'relative',
+  },
+  edgePrimaryShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 20,
   },
   edgePrimaryAccent: {
     width: 3,
-    backgroundColor: Colors.arenaGold,
   },
   edgePrimaryContent: {
     flex: 1,
@@ -328,16 +500,25 @@ const styles = StyleSheet.create({
     ...Typography.statSmall,
     color: Colors.white,
   },
-  /* Subordinate edge — smaller */
   edgeSecondary: {
     flex: 1,
+    backgroundColor: 'rgba(10,7,2,0.90)',
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 2,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 14,
     gap: 4,
     justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  edgeSecondaryShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 16,
   },
   edgeSecondaryLabel: {
     fontFamily: FontFamily.dmSansSemiBold,
@@ -355,46 +536,9 @@ const styles = StyleSheet.create({
   /* Arc bars */
   arcShifts: {
     gap: 14,
-    marginBottom: 28,
-  },
-  sectionTitle: {
-    ...Typography.label,
-    color: Colors.stoneGrey,
+    marginBottom: 24,
   },
   bars: {
-    gap: 16,
-  },
-
-  /* Lifetime totals */
-  totals: {
-    gap: 12,
-  },
-  totalsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: Colors.border,
-    paddingVertical: 16,
-  },
-  totalItem: {
-    flex: 1,
-    gap: 4,
-  },
-  totalDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: Colors.border,
-    marginHorizontal: 12,
-  },
-  totalNum: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 26,
-    color: Colors.white,
-    lineHeight: 26,
-  },
-  totalLbl: {
-    ...Typography.labelSmall,
-    color: Colors.stoneGrey,
+    gap: 18,
   },
 });

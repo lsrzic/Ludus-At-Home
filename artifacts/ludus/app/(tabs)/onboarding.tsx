@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Colors as AppColors } from '@/constants/colors';
 import {
   AccessibilityInfo,
   Animated,
@@ -114,7 +115,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
     for (let i = 0; i < 4; i++) {
       Animated.timing(segAnims[i], {
         toValue: i < filledCount ? 1 : 0,
-        duration: 300,
+        duration: 350,
         useNativeDriver: false,
       }).start();
     }
@@ -126,18 +127,30 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
     <View style={styles.progressOuter}>
       <View style={styles.progressBarRow}>
         {[0, 1, 2, 3].map(i => (
-          <Animated.View
-            key={i}
-            style={[
-              styles.progressSegment,
-              {
-                backgroundColor: segAnims[i].interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [PROGRESS_INACTIVE, GOLD],
-                }),
-              },
-            ]}
-          />
+          <View key={i} style={styles.progressSegmentWrap}>
+            {/* Inactive background */}
+            <View style={[styles.progressSegment, { backgroundColor: PROGRESS_INACTIVE }]} />
+            {/* Animated gold fill with gradient */}
+            <Animated.View
+              style={[
+                StyleSheet.absoluteFillObject,
+                {
+                  borderRadius: 2,
+                  overflow: 'hidden',
+                  opacity: segAnims[i],
+                },
+              ]}
+            >
+              <LinearGradient
+                colors={[AppColors.highlightGold, AppColors.arenaGold, AppColors.deepAmber]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+              {/* Glowing leading edge */}
+              <View style={styles.progressGlowEdge} />
+            </Animated.View>
+          </View>
         ))}
       </View>
       <View style={styles.progressMeta}>
@@ -1025,10 +1038,29 @@ const styles = StyleSheet.create({
     gap: 6,
     marginBottom: 6,
   },
-  progressSegment: {
+  progressSegmentWrap: {
     flex: 1,
     height: 4,
     borderRadius: 2,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  progressSegment: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 2,
+  },
+  progressGlowEdge: {
+    position: 'absolute',
+    right: 0,
+    top: -2,
+    width: 6,
+    height: 8,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255,228,130,0.8)',
   },
   progressMeta: {
     flexDirection: 'row',
@@ -1170,6 +1202,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',
+    justifyContent: 'flex-end',
     gap: 10,
   },
   pickAllLabel: {
@@ -1200,7 +1233,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 14,
+    height: 28,
   },
   optionPillText: {
     fontFamily: FontFamily.dmSansMedium,

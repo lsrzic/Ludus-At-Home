@@ -33,7 +33,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
 
   const glass = variant === 'danger' ? DANGER_GLASS : variant === 'ghost' ? GHOST_GLASS : GOLD_GLASS;
 
-  const paddingV = variant === 'ghost' ? 14 : 16;
+  const paddingV = variant === 'ghost' ? 15 : 18;
   const textStyle = variant === 'primary'
     ? styles.primaryText
     : variant === 'ghost'
@@ -75,9 +75,12 @@ const styles = StyleSheet.create({
   primaryText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 16,
-    letterSpacing: 2.5,
-    color: Colors.arenaGold,
+    letterSpacing: 3,
+    color: Colors.championGold,
     textTransform: 'uppercase',
+    textShadowColor: 'rgba(255,192,3,0.45)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   ghostText: {
     fontFamily: FontFamily.barlowRegular,

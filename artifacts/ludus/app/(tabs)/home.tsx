@@ -151,8 +151,13 @@ export default function HomeScreen() {
               style={StyleSheet.absoluteFillObject}
               pointerEvents="none"
             />
-            {/* Gold left accent */}
-            <View style={styles.primaryStatAccent} />
+            {/* Gold left accent — gradient */}
+            <LinearGradient
+              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.primaryStatAccent}
+            />
 
             <View style={styles.primaryStatInner}>
               <View style={styles.primaryStatLeft}>
@@ -160,7 +165,7 @@ export default function HomeScreen() {
                 {readiness.delta !== 0 && (
                   <Text style={[
                     styles.primaryStatDelta,
-                    { color: readiness.delta > 0 ? Colors.arenaGold : Colors.stoneGrey },
+                    { color: readiness.delta > 0 ? Colors.championGold : Colors.stoneGrey },
                   ]}>
                     {deltaSign}{readiness.delta}
                   </Text>
@@ -173,30 +178,31 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* Secondary stats row — glass panel */}
+          {/* Secondary stats — individual glass cards */}
           <View style={styles.secondaryRow}>
-            {/* Glass base */}
-            <LinearGradient
-              colors={['rgba(22,18,6,0.88)', 'rgba(10,9,2,0.96)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFillObject}
-            />
-            {/* Top shimmer strip */}
-            <LinearGradient
-              colors={['rgba(255,255,255,0.06)', 'transparent']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 1 }}
-              style={styles.glassShimmerTopSecondary}
-              pointerEvents="none"
-            />
-
-            <View style={styles.secondaryStat}>
+            {/* Streak card */}
+            <View style={[styles.secondaryStat, styles.glassCard]}>
+              <View style={styles.glassCardShimmer} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
               <Text style={styles.secondaryValue}>{streak}</Text>
               <Text style={styles.secondaryLabel}>DAY STREAK</Text>
             </View>
-            <View style={styles.secondaryDivider} />
-            <View style={styles.secondaryStat}>
+            {/* Week card */}
+            <View style={[styles.secondaryStat, styles.glassCard]}>
+              <View style={styles.glassCardShimmer} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
               <Text style={styles.secondaryValue}>{weeklyVolume}</Text>
               <Text style={styles.secondaryLabel}>THIS WEEK</Text>
             </View>
@@ -220,7 +226,7 @@ export default function HomeScreen() {
               contentFit="cover"
               contentPosition="center"
             />
-            {/* Deeper cinematic gradient overlay */}
+            {/* Deeper cinematic gradient overlay — Task #21's 4-stop richer version */}
             <LinearGradient
               colors={['transparent', 'rgba(5,3,0,0.5)', 'rgba(5,3,0,0.72)', 'rgba(3,2,0,0.97)']}
               locations={[0.15, 0.5, 0.72, 1]}
@@ -249,7 +255,7 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Enter the Arena CTA — 3D liquid gold button ── */}
+        {/* ── Enter the Arena CTA — 3D liquid gold button (Task #21 animation + Task #22 colors) ── */}
         <Pressable
           onPress={() => router.push('/generate')}
           onPressIn={handleCtaPressIn}
@@ -265,9 +271,9 @@ export default function HomeScreen() {
           ]}>
             {/* Bottom dark shadow edge */}
             <View style={styles.ctaBottomEdge} />
-            {/* Body gradient: bright gold → deep amber */}
+            {/* Body gradient: bright gold → deep amber using Task #22 color constants */}
             <LinearGradient
-              colors={['#FFD44A', '#FFC003', '#D99000', '#A86C00']}
+              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
               locations={[0, 0.35, 0.72, 1]}
               start={{ x: 0.5, y: 0 }}
               end={{ x: 0.5, y: 1 }}
@@ -313,7 +319,7 @@ export default function HomeScreen() {
                 ]}>
                   {d.done && (
                     <LinearGradient
-                      colors={['#FFD44A', '#FFC003', '#D99000']}
+                      colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 1 }}
                       style={StyleSheet.absoluteFillObject}
@@ -385,7 +391,7 @@ const styles = StyleSheet.create({
 
   /* Stats block */
   statsBlock: {
-    gap: 2,
+    gap: 6,
     marginBottom: 22,
   },
 
@@ -403,15 +409,13 @@ const styles = StyleSheet.create({
   /* Primary stat — glass */
   primaryStat: {
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.28)',
-    borderBottomWidth: 0,
+    borderColor: Colors.glass.borderGlow,
     paddingHorizontal: 20,
     paddingVertical: 18,
     flexDirection: 'row',
     overflow: 'hidden',
-    borderRadius: 4,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
+    borderRadius: 6,
+    backgroundColor: 'rgba(12,8,2,0.92)',
   },
   glassShimmerTop: {
     position: 'absolute',
@@ -426,11 +430,8 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 3,
-    backgroundColor: Colors.arenaGold,
-    shadowColor: Colors.arenaGold,
-    shadowOffset: { width: 2, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
+    borderTopLeftRadius: 6,
+    borderBottomLeftRadius: 6,
   },
   primaryStatInner: {
     flex: 1,
@@ -455,7 +456,7 @@ const styles = StyleSheet.create({
   primaryStatRight: {
     alignItems: 'flex-end',
     paddingBottom: 6,
-    gap: 2,
+    gap: 3,
   },
   primaryStatLabel: {
     ...Typography.label,
@@ -465,37 +466,37 @@ const styles = StyleSheet.create({
   primaryStatStatus: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 13,
-    color: Colors.arenaGold,
+    color: Colors.championGold,
     letterSpacing: 2,
+    textShadowColor: 'rgba(255,192,3,0.4)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
   },
 
-  /* Secondary stats row — glass */
+  /* Secondary stats row — individual glass cards */
   secondaryRow: {
     flexDirection: 'row',
-    borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.18)',
-    borderTopWidth: 0,
-    overflow: 'hidden',
-    borderRadius: 4,
-    borderTopLeftRadius: 0,
-    borderTopRightRadius: 0,
+    gap: 6,
   },
-  glassShimmerTopSecondary: {
+  secondaryStat: {
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    gap: 3,
+  },
+  glassCard: {
+    backgroundColor: 'rgba(10,7,2,0.90)',
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  glassCardShimmer: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: 18,
-  },
-  secondaryStat: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingVertical: 13,
-    gap: 3,
-  },
-  secondaryDivider: {
-    width: 1,
-    backgroundColor: 'rgba(255,192,3,0.15)',
+    height: 20,
   },
   secondaryValue: {
     ...Typography.statMedium,
@@ -520,6 +521,9 @@ const styles = StyleSheet.create({
     ...Typography.sectionTitle,
     color: Colors.white,
     textTransform: 'uppercase',
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   sectionMeta: {
     fontFamily: FontFamily.barlowRegular,
@@ -532,9 +536,11 @@ const styles = StyleSheet.create({
   workoutCard: {
     width: '100%',
     height: 210,
-    borderRadius: 4,
+    borderRadius: 6,
     overflow: 'hidden',
     backgroundColor: '#1A1A1A',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
   },
   statusChip: {
     position: 'absolute',
@@ -581,16 +587,16 @@ const styles = StyleSheet.create({
   workoutCta: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
+    color: 'rgba(255,255,255,0.40)',
     marginTop: 4,
   },
 
-  /* CTA — 3D liquid gold button */
+  /* CTA — 3D liquid gold button (Task #21 animation logic + Task #22 colors) */
   ctaOuter: {
     borderRadius: 6,
     overflow: 'hidden',
     marginBottom: 22,
-    shadowColor: '#A86C00',
+    shadowColor: Colors.shadowBronze,
     shadowOffset: { width: 0, height: 8 },
     shadowRadius: 16,
     elevation: 12,
@@ -616,16 +622,19 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 14,
+    height: 28,
     zIndex: 1,
   },
   ctaText: {
-    ...Typography.buttonLabelSmall,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 15,
+    letterSpacing: 4,
     color: Colors.arenaBlack,
     zIndex: 2,
     textShadowColor: 'rgba(255,255,255,0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
+    textTransform: 'uppercase',
   },
 
   /* Week view */

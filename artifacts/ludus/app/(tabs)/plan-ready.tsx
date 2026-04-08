@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -12,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, GoldGradient } from '@/constants/colors';
+import { Colors } from '@/constants/colors';
 import { FontFamily, Typography } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 
@@ -225,6 +226,12 @@ export default function PlanReadyScreen() {
                 ]}
               >
                 <View style={styles.arcOuter}>
+                  <LinearGradient
+                    colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, 'transparent']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
                   <View style={styles.arcInner} />
                 </View>
               </Animated.View>
@@ -273,12 +280,18 @@ export default function PlanReadyScreen() {
               <Animated.View style={[styles.completeRingOuter, { opacity: innerGlowAnim }]} />
               <Animated.View style={[styles.completeRingMiddle, { opacity: innerGlowAnim }]} />
 
+              {/* Ludus logo circle instead of checkmark */}
               <View style={styles.completeCircle}>
                 <LinearGradient
-                  colors={['#ffc003', '#ffc003', '#ffc003']}
+                  colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+                  locations={[0, 0.5, 1]}
                   style={styles.completeGradient}
                 >
-                  <Text style={styles.checkmark}>✓</Text>
+                  <Image
+                    source={require('@/assets/images/ludus-logo.png')}
+                    style={styles.logoImage}
+                    contentFit="contain"
+                  />
                 </LinearGradient>
               </View>
 
@@ -303,16 +316,27 @@ export default function PlanReadyScreen() {
             </Animated.Text>
 
             <Animated.View style={[styles.ctaBlock, { opacity: ctaAnim, transform: [{ translateY: ctaAnim.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
+              {/* 3D gold CTA button */}
               <Pressable
                 onPress={() => router.replace('/trial')}
-                style={({ pressed }) => [styles.ctaWrapper, { opacity: pressed ? 0.85 : 1 }]}
+                style={({ pressed }) => [styles.ctaWrap, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
               >
+                <View style={styles.ctaBottomEdge} />
                 <LinearGradient
-                  colors={['#ffc003', '#ffc003', '#ffc003']}
+                  colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
+                  locations={[0, 0.35, 0.72, 1]}
                   start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
+                  end={{ x: 0, y: 1 }}
                   style={styles.ctaGradient}
                 >
+                  <View style={styles.ctaSpecular} pointerEvents="none">
+                    <LinearGradient
+                      colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 0, y: 1 }}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  </View>
                   <Text style={styles.ctaText}>CLAIM YOUR 7 DAYS FREE</Text>
                 </LinearGradient>
               </Pressable>
@@ -381,10 +405,9 @@ const styles = StyleSheet.create({
     width: RING_SIZE,
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
+    overflow: 'hidden',
     borderWidth: 4,
-    borderColor: Colors.championGold,
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
+    borderColor: 'transparent',
   },
   arcInner: {
     position: 'absolute',
@@ -397,6 +420,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.arenaGold,
     borderBottomColor: 'transparent',
     borderLeftColor: 'transparent',
+    backgroundColor: Colors.arenaBlack,
   },
   ringCenter: {
     position: 'absolute',
@@ -405,6 +429,7 @@ const styles = StyleSheet.create({
     borderRadius: (RING_SIZE - 40) / 2,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: Colors.arenaBlack,
   },
   iconInner: {
     alignItems: 'center',
@@ -424,6 +449,9 @@ const styles = StyleSheet.create({
     color: Colors.championGold,
     textAlign: 'center',
     marginBottom: 12,
+    textShadowColor: 'rgba(255,192,3,0.35)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
   dotsRow: {
     flexDirection: 'row',
@@ -492,11 +520,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 24,
   },
-  checkmark: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 70,
-    color: Colors.arenaBlack,
+  logoImage: {
+    width: COMPLETE_RING * 0.65,
+    height: COMPLETE_RING * 0.65 * 0.72,
   },
   burstOrigin: {
     position: 'absolute',
@@ -520,6 +548,9 @@ const styles = StyleSheet.create({
     letterSpacing: 6,
     color: Colors.championGold,
     textAlign: 'center',
+    textShadowColor: 'rgba(255,192,3,0.25)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 10,
   },
   completeSub: {
     fontFamily: FontFamily.barlowRegular,
@@ -535,20 +566,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
   },
-  ctaWrapper: {
+
+  /* 3D gold CTA */
+  ctaWrap: {
     width: '100%',
-    borderRadius: 6,
-    overflow: 'hidden',
-    elevation: 4,
+    borderRadius: 5,
+    overflow: 'visible',
+    position: 'relative',
+  },
+  ctaBottomEdge: {
+    position: 'absolute',
+    bottom: -3,
+    left: 2,
+    right: 2,
+    height: 8,
+    borderRadius: 5,
+    backgroundColor: Colors.shadowBronze,
+    opacity: 0.7,
   },
   ctaGradient: {
-    paddingVertical: 18,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  ctaSpecular: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 28,
   },
   ctaText: {
-    ...Typography.buttonLabel,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 14,
+    letterSpacing: 3,
     color: Colors.arenaBlack,
+    textTransform: 'uppercase',
   },
   skipBtn: {
     paddingVertical: 8,

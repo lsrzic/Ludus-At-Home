@@ -164,8 +164,10 @@ export default function WorkoutScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+      {/* Atmospheric warm radial behind timer area */}
+      <View style={styles.atmosphericGlow} pointerEvents="none" />
 
-      {/* Round tracker */}
+      {/* Round tracker — glass panel */}
       <View style={styles.progressArea}>
         <RoundProgressBar
           totalRounds={totalRounds}
@@ -178,7 +180,9 @@ export default function WorkoutScreen() {
       {phase === 'ready' && (
         <>
           <View style={styles.timerArea}>
-            <Text style={styles.phaseLabel}>READY</Text>
+            <View style={styles.phaseBadge}>
+              <Text style={styles.phaseBadgeText}>READY</Text>
+            </View>
             <Text style={styles.timer}>
               {`${Math.floor(workSecs / 60)}:00`}
             </Text>
@@ -193,7 +197,12 @@ export default function WorkoutScreen() {
           >
             {currentExercises.map((ex, i) => (
               <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
-                <View style={styles.exerciseAccent} />
+                <LinearGradient
+                  colors={[Colors.championGold, Colors.arenaGold]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={styles.exerciseAccent}
+                />
                 <View style={styles.exerciseInfo}>
                   <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
                   <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
@@ -209,7 +218,7 @@ export default function WorkoutScreen() {
         </>
       )}
 
-      {/* WORK PHASE — immersive hero layout */}
+      {/* WORK PHASE — cinematic hero layout */}
       {phase === 'work' && activeExercise && (
         <>
           <View style={styles.heroContainer}>
@@ -219,14 +228,25 @@ export default function WorkoutScreen() {
               resizeMode="cover"
             />
             <LinearGradient
-              colors={['transparent', 'rgba(10,10,10,0.7)', Colors.arenaBlack]}
+              colors={['transparent', 'rgba(8,5,0,0.72)', Colors.arenaBlack]}
               style={styles.heroGradient}
-              locations={[0, 0.55, 1]}
+              locations={[0, 0.5, 1]}
             />
+            {/* Warm radial glow behind timer area */}
+            <View style={styles.heroRadialGlow} pointerEvents="none" />
+
             <View style={styles.heroOverlay}>
+              {/* Phase badge */}
+              <View style={[styles.phaseBadge, styles.phaseBadgeWork]}>
+                <Text style={[styles.phaseBadgeText, isWarning && styles.phaseBadgeWarning]}>
+                  {isWarning ? '⚡ PUSH IT' : 'WORK'}
+                </Text>
+              </View>
+              {/* Dominant timer */}
               <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
                 {timerStr}
               </Text>
+              {/* Exercise name — commanding */}
               <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
               <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
               {activeExercise.scaler ? (
@@ -283,8 +303,10 @@ export default function WorkoutScreen() {
       {phase === 'rest' && (
         <>
           <View style={styles.restArea}>
-            <Text style={styles.phaseLabel}>REST</Text>
-            <Text style={styles.timer}>{timerStr}</Text>
+            <View style={[styles.phaseBadge, { alignSelf: 'flex-start' }]}>
+              <Text style={[styles.phaseBadgeText, { color: Colors.stoneGrey }]}>REST</Text>
+            </View>
+            <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
             {nextRoundFirstExercise && (
               <View style={styles.nextUpRow}>
                 <Text style={styles.nextUpLabel}>NEXT UP</Text>
@@ -331,33 +353,69 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     gap: 16,
   },
+  atmosphericGlow: {
+    position: 'absolute',
+    top: 60,
+    left: -40,
+    right: -40,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: 'rgba(200,134,10,0.06)',
+  },
   progressArea: {},
+
+  /* Phase badge — oversized capsule */
+  phaseBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,192,3,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,192,3,0.30)',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    marginBottom: 6,
+  },
+  phaseBadgeWork: {
+    alignSelf: 'auto',
+    marginBottom: 6,
+  },
+  phaseBadgeText: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 12,
+    letterSpacing: 3,
+    color: Colors.arenaGold,
+    textTransform: 'uppercase',
+  },
+  phaseBadgeWarning: {
+    color: '#FF6060',
+  },
 
   /* Timer (ready/rest phases) */
   timerArea: {
     alignItems: 'flex-start',
     paddingVertical: 4,
   },
-  phaseLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
-    letterSpacing: 3,
-    color: Colors.arenaGold,
-    marginBottom: 2,
-  },
   timer: {
     ...Typography.heroTimer,
     color: Colors.white,
+    textShadowColor: 'rgba(255,192,3,0.20)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 16,
+  },
+  restTimer: {
+    color: Colors.stoneGrey,
+    textShadowColor: 'transparent',
   },
   timerWarning: {
     color: '#E84040',
+    textShadowColor: 'rgba(232,64,64,0.35)',
   },
   timerHint: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 11,
     color: Colors.stoneGrey,
-    marginTop: 6,
-    letterSpacing: 0.3,
+    marginTop: 8,
+    letterSpacing: 0.5,
   },
 
   /* Hero image for work phase */
@@ -366,6 +424,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
   },
   heroImage: {
     width: '100%',
@@ -376,7 +436,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: '65%',
+    height: '70%',
+  },
+  heroRadialGlow: {
+    position: 'absolute',
+    bottom: 80,
+    left: '20%',
+    right: '20%',
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(200,134,10,0.07)',
   },
   heroOverlay: {
     position: 'absolute',
@@ -387,28 +456,36 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   heroTimer: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 52,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 72,
     color: Colors.white,
-    letterSpacing: -2,
-    lineHeight: 52,
-    opacity: 0.9,
+    letterSpacing: -3,
+    lineHeight: 70,
+    textShadowColor: 'rgba(255,192,3,0.30)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 20,
   },
   heroExerciseName: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 34,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 40,
     color: Colors.white,
-    letterSpacing: 1,
-    lineHeight: 36,
+    letterSpacing: 1.5,
+    lineHeight: 42,
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 6,
   },
   heroReps: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 22,
-    color: Colors.arenaGold,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 24,
+    color: Colors.championGold,
     letterSpacing: 1,
+    textShadowColor: 'rgba(255,192,3,0.35)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   heroScaler: {
-    fontFamily: 'DMSans_400Regular',
+    fontFamily: FontFamily.dmSansRegular,
     fontSize: 11,
     color: Colors.stoneGrey,
     letterSpacing: 0.3,
@@ -424,13 +501,17 @@ const styles = StyleSheet.create({
   },
   dot: {
     width: 6,
-    height: 6,
-    borderRadius: 3,
+    height: 4,
+    borderRadius: 2,
     backgroundColor: Colors.border,
   },
   dotActive: {
     backgroundColor: Colors.arenaGold,
-    width: 18,
+    width: 20,
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.7,
+    shadowRadius: 4,
   },
   dotDone: {
     backgroundColor: Colors.stoneGrey,
@@ -445,29 +526,32 @@ const styles = StyleSheet.create({
 
   /* Next up (rest phase) */
   nextUpRow: {
-    marginTop: 16,
+    marginTop: 20,
     gap: 4,
+    borderLeftWidth: 2,
+    borderLeftColor: Colors.stoneGrey,
+    paddingLeft: 14,
   },
   nextUpLabel: {
-    fontFamily: 'DMSans_600SemiBold',
+    fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
     letterSpacing: 2.5,
     color: Colors.stoneGrey,
   },
   nextUpName: {
-    fontFamily: 'BarlowCondensed_700Bold',
-    fontSize: 28,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 30,
     color: Colors.white,
     letterSpacing: 0.8,
   },
   nextUpReps: {
-    fontFamily: 'BarlowCondensed_700Bold',
+    fontFamily: FontFamily.barlowBold,
     fontSize: 18,
     color: Colors.arenaGold,
     letterSpacing: 0.5,
   },
 
-  /* Exercises — flat list, no card boxes */
+  /* Exercises — glass card rows */
   exerciseArea: {
     flex: 1,
   },
@@ -488,7 +572,6 @@ const styles = StyleSheet.create({
   exerciseAccent: {
     width: 2,
     height: 28,
-    backgroundColor: Colors.border,
     borderRadius: 1,
   },
   exerciseInfo: {
@@ -496,36 +579,35 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   exerciseName: {
-    ...Typography.exerciseName,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 15,
+    letterSpacing: 0.8,
     color: Colors.white,
   },
   exerciseCat: {
     fontFamily: FontFamily.dmSansRegular,
-    fontSize: 9,
-    color: Colors.stoneGrey,
+    fontSize: 10,
     letterSpacing: 1.5,
+    color: Colors.stoneGrey,
   },
   exerciseReps: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 18,
+    fontSize: 14,
     color: Colors.arenaGold,
-    letterSpacing: 0.5,
+    letterSpacing: 1,
   },
 
   /* Controls */
   controls: {
     gap: 10,
-    paddingBottom: 8,
   },
-  primaryControl: {
-    width: '100%',
-  },
+  primaryControl: {},
   controlRow: {
     flexDirection: 'row',
     gap: 10,
   },
   pauseBtn: {
-    flex: 2,
+    flex: 1,
   },
   nextBtn: {
     flex: 1,

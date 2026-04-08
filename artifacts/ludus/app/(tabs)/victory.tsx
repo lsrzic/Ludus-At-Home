@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,10 +10,10 @@ import { useWorkout } from '@/context/WorkoutContext';
 
 type Feedback = 'too_hard' | 'just_right' | 'too_easy';
 
-const FEEDBACK_OPTIONS: { value: Feedback; label: string; short: string }[] = [
-  { value: 'too_hard',   label: 'TOO HARD',   short: 'Hard'  },
-  { value: 'just_right', label: 'JUST RIGHT', short: 'Right' },
-  { value: 'too_easy',   label: 'TOO EASY',   short: 'Easy'  },
+const FEEDBACK_OPTIONS: { value: Feedback; label: string }[] = [
+  { value: 'too_hard',   label: 'TOO HARD'  },
+  { value: 'just_right', label: 'JUST RIGHT' },
+  { value: 'too_easy',   label: 'TOO EASY'  },
 ];
 
 function useCountUp(target: number, duration = 1200) {
@@ -36,7 +37,8 @@ export default function VictoryScreen() {
   const { workout } = useWorkout();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(16)).current;
+  const slideAnim = useRef(new Animated.Value(24)).current;
+  const glowAnim = useRef(new Animated.Value(0)).current;
 
   const last = history[history.length - 1];
   const totalReps = last?.totalReps ?? 0;
@@ -51,9 +53,11 @@ export default function VictoryScreen() {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 500, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 500, useNativeDriver: true }),
-    ]).start();
+      Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
+      Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
+    ]).start(() => {
+      Animated.timing(glowAnim, { toValue: 1, duration: 800, useNativeDriver: true }).start();
+    });
   }, []);
 
   const handleFeedback = async (f: Feedback) => {
@@ -67,79 +71,139 @@ export default function VictoryScreen() {
   return (
     <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
 
-      <Animated.View style={[styles.hero, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
-        {/* Left accent bar — architectural marker */}
-        <View style={styles.heroAccent} />
-        <View style={styles.heroText}>
-          <Text style={styles.heroEyebrow}>SESSION COMPLETE</Text>
-          <Text style={styles.heroTitle}>
-            {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
+      {/* Radial gold glow from center */}
+      <View style={styles.centralGlow} pointerEvents="none" />
+      <View style={styles.centralGlowInner} pointerEvents="none" />
+
+      <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+
+        {/* Header */}
+        <Animated.View style={[styles.hero, { opacity: glowAnim }]}>
+          <View style={styles.heroAccent}>
+            <LinearGradient
+              colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
+          <View style={styles.heroText}>
+            <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
+            <Text style={styles.heroTitle}>
+              {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
+            </Text>
+            {last?.completed && (
+              <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
+            )}
+          </View>
+        </Animated.View>
+
+        {/* Duration — primary glass card */}
+        <View style={styles.primaryStatCard}>
+          <View style={styles.glassShimmer} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,213,79,0.18)', 'rgba(255,213,79,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
+          <LinearGradient
+            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.primaryStatTopBorder}
+          />
+          <Text style={styles.primaryStatValue}>
+            {durationMins}:{String(durationSecs).padStart(2, '0')}
           </Text>
-          {last?.completed && (
-            <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
-          )}
+          <Text style={styles.primaryStatLabel}>DURATION</Text>
         </View>
-      </Animated.View>
 
-      {/* Duration — dominant primary stat, full width */}
-      <View style={styles.primaryStat}>
-        <Text style={styles.primaryStatValue}>
-          {durationMins}:{String(durationSecs).padStart(2, '0')}
-        </Text>
-        <Text style={styles.primaryStatLabel}>DURATION</Text>
-      </View>
-
-      {/* Secondary stats — tight row, no card containers */}
-      <View style={styles.secondaryStats}>
-        <View style={styles.secondaryStat}>
-          <Text style={styles.secondaryValue}>{String(repsDisplay)}</Text>
-          <Text style={styles.secondaryLabel}>REPS</Text>
-        </View>
-        <View style={styles.secondaryDivider} />
-        <View style={styles.secondaryStat}>
-          <Text style={styles.secondaryValue}>{String(calDisplay)}</Text>
-          <Text style={styles.secondaryLabel}>KCAL</Text>
-        </View>
-        <View style={styles.secondaryDivider} />
-        <View style={styles.secondaryStat}>
-          <Text style={styles.secondaryValue}>{rounds}/{workout?.rounds.length ?? 8}</Text>
-          <Text style={styles.secondaryLabel}>ROUNDS</Text>
-        </View>
-      </View>
-
-      {/* Feedback — text-only, left-border selection indicator */}
-      <View style={styles.feedbackSection}>
-        <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
-        <View style={styles.feedbackRow}>
-          {FEEDBACK_OPTIONS.map(f => (
-            <Pressable
-              key={f.value}
-              onPress={() => handleFeedback(f.value)}
-              style={({ pressed }) => [
-                styles.feedbackBtn,
-                feedback === f.value && styles.feedbackSelected,
-                pressed && { opacity: 0.65 },
-              ]}
-            >
-              <Text style={[
-                styles.feedbackLabel,
-                feedback === f.value && styles.feedbackLabelSelected,
-              ]}>
-                {f.label}
-              </Text>
-            </Pressable>
+        {/* Secondary stats — glass cards in a row */}
+        <View style={styles.secondaryStats}>
+          {[
+            { value: String(repsDisplay), label: 'REPS' },
+            { value: String(calDisplay), label: 'KCAL' },
+            { value: `${rounds}/${workout?.rounds.length ?? 8}`, label: 'ROUNDS' },
+          ].map((stat, idx) => (
+            <View key={idx} style={styles.secondaryCard}>
+              <View style={styles.glassShimmerSmall} pointerEvents="none">
+                <LinearGradient
+                  colors={['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 0, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+              </View>
+              <View style={styles.secondaryCardTopBorder} />
+              <Text style={styles.secondaryValue}>{stat.value}</Text>
+              <Text style={styles.secondaryLabel}>{stat.label}</Text>
+            </View>
           ))}
         </View>
-      </View>
 
-      {/* Done — minimal text link, no button container */}
-      <Pressable
-        onPress={() => router.replace('/home')}
-        style={({ pressed }) => [styles.doneBtn, pressed && { opacity: 0.5 }]}
-      >
-        <Text style={styles.doneBtnText}>DONE</Text>
-        <View style={styles.doneBtnUnderline} />
-      </Pressable>
+        {/* Feedback — premium glass pills */}
+        <View style={styles.feedbackSection}>
+          <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
+          <View style={styles.feedbackRow}>
+            {FEEDBACK_OPTIONS.map(f => (
+              <Pressable
+                key={f.value}
+                onPress={() => handleFeedback(f.value)}
+                style={({ pressed }) => [
+                  styles.feedbackBtn,
+                  feedback === f.value && styles.feedbackSelected,
+                  pressed && { opacity: 0.65 },
+                ]}
+              >
+                {feedback === f.value && (
+                  <View style={styles.feedbackActiveGlow}>
+                    <LinearGradient
+                      colors={['rgba(255,213,79,0.20)', 'rgba(255,213,79,0.0)']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 0, y: 1 }}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  </View>
+                )}
+                <Text style={[
+                  styles.feedbackLabel,
+                  feedback === f.value && styles.feedbackLabelSelected,
+                ]}>
+                  {f.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+
+        {/* Done — 3D gold button */}
+        <Pressable
+          onPress={() => router.replace('/home')}
+          style={({ pressed }) => [styles.doneBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
+        >
+          <View style={styles.doneBtnBottomEdge} />
+          <LinearGradient
+            colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
+            locations={[0, 0.35, 0.72, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.doneBtnGradient}
+          >
+            <View style={styles.doneBtnSpecular} pointerEvents="none">
+              <LinearGradient
+                colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+            </View>
+            <Text style={styles.doneBtnText}>DONE</Text>
+          </LinearGradient>
+        </Pressable>
+
+      </Animated.View>
     </View>
   );
 }
@@ -149,8 +213,32 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.arenaBlack,
     paddingHorizontal: 24,
-    gap: 28,
+  },
+
+  /* Ambient glow */
+  centralGlow: {
+    position: 'absolute',
+    top: '20%',
+    left: -80,
+    right: -80,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: 'rgba(200,134,10,0.06)',
+  },
+  centralGlowInner: {
+    position: 'absolute',
+    top: '30%',
+    left: '10%',
+    right: '10%',
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: 'rgba(255,192,3,0.04)',
+  },
+
+  content: {
+    flex: 1,
     justifyContent: 'center',
+    gap: 22,
   },
 
   /* Hero */
@@ -161,8 +249,8 @@ const styles = StyleSheet.create({
   },
   heroAccent: {
     width: 3,
-    backgroundColor: Colors.arenaGold,
     borderRadius: 1,
+    overflow: 'hidden',
   },
   heroText: {
     flex: 1,
@@ -176,6 +264,9 @@ const styles = StyleSheet.create({
     ...Typography.heroTitle,
     color: Colors.white,
     textTransform: 'uppercase',
+    textShadowColor: 'rgba(255,192,3,0.15)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
   },
   heroSub: {
     ...Typography.bodySmall,
@@ -183,18 +274,39 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  /* Primary stat — duration */
-  primaryStat: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: Colors.border,
-    paddingVertical: 20,
+  /* Primary stat card */
+  primaryStatCard: {
+    backgroundColor: 'rgba(10,7,2,0.92)',
+    borderWidth: 1,
+    borderColor: Colors.glass.borderGlow,
+    borderRadius: 6,
+    paddingVertical: 18,
+    paddingHorizontal: 20,
     gap: 4,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  glassShimmer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 40,
+  },
+  primaryStatTopBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
   },
   primaryStatValue: {
     ...Typography.heroNumber,
     color: Colors.white,
     letterSpacing: -2,
+    textShadowColor: 'rgba(255,192,3,0.20)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
   },
   primaryStatLabel: {
     ...Typography.label,
@@ -204,21 +316,39 @@ const styles = StyleSheet.create({
   /* Secondary stats */
   secondaryStats: {
     flexDirection: 'row',
-    alignItems: 'center',
+    gap: 6,
   },
-  secondaryStat: {
+  secondaryCard: {
     flex: 1,
+    backgroundColor: 'rgba(10,7,2,0.88)',
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
     gap: 4,
+    overflow: 'hidden',
+    position: 'relative',
   },
-  secondaryDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: Colors.border,
-    marginHorizontal: 16,
+  glassShimmerSmall: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 20,
+  },
+  secondaryCardTopBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: Colors.arenaGold,
+    opacity: 0.5,
   },
   secondaryValue: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 30,
+    fontSize: 28,
     color: Colors.white,
     lineHeight: 30,
   },
@@ -231,7 +361,7 @@ const styles = StyleSheet.create({
 
   /* Feedback */
   feedbackSection: {
-    gap: 14,
+    gap: 12,
   },
   feedbackTitle: {
     ...Typography.label,
@@ -243,18 +373,26 @@ const styles = StyleSheet.create({
   },
   feedbackBtn: {
     flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: 13,
+    paddingHorizontal: 6,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 2,
+    borderRadius: 4,
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(10,7,2,0.85)',
+    overflow: 'hidden',
+    position: 'relative',
   },
   feedbackSelected: {
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.arenaGold,
-    borderColor: Colors.border,
+    borderColor: Colors.arenaGold,
+    borderWidth: 1,
+  },
+  feedbackActiveGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   feedbackLabel: {
     fontFamily: FontFamily.barlowBold,
@@ -263,25 +401,47 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
   },
   feedbackLabelSelected: {
-    color: Colors.white,
+    color: Colors.championGold,
+    textShadowColor: 'rgba(255,192,3,0.4)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
   },
 
-  /* Done */
+  /* Done button — 3D gold */
   doneBtn: {
-    alignSelf: 'center',
+    borderRadius: 5,
+    overflow: 'visible',
+    position: 'relative',
+  },
+  doneBtnBottomEdge: {
+    position: 'absolute',
+    bottom: -3,
+    left: 2,
+    right: 2,
+    height: 8,
+    borderRadius: 5,
+    backgroundColor: Colors.shadowBronze,
+    opacity: 0.7,
+  },
+  doneBtnGradient: {
+    height: 54,
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    borderRadius: 5,
+    overflow: 'hidden',
+  },
+  doneBtnSpecular: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 28,
   },
   doneBtnText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 13,
-    letterSpacing: 3.5,
-    color: Colors.stoneGrey,
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 15,
+    letterSpacing: 4,
+    color: Colors.arenaBlack,
     textTransform: 'uppercase',
-  },
-  doneBtnUnderline: {
-    height: 1,
-    backgroundColor: Colors.border,
-    alignSelf: 'stretch',
   },
 });

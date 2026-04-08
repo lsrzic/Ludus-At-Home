@@ -1,5 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import {
@@ -16,11 +17,13 @@ import { Colors } from '@/constants/colors';
 import { FontFamily, Typography } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 
-const PERKS = [
-  { icon: '⚡', title: 'UNLIMITED WORKOUTS', desc: 'Access every session, every day' },
-  { icon: '🎯', title: 'AI-PERSONALIZED PLANS', desc: 'Adapts to your goals and progress' },
-  { icon: '📊', title: 'PERFORMANCE TRACKING', desc: 'Watch your stats climb week over week' },
-  { icon: '🏆', title: 'CHAMPION PROGRAMS', desc: 'Elite training methods, zero fluff' },
+type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
+
+const PERKS: { icon: FeatherIconName; title: string; desc: string }[] = [
+  { icon: 'zap',          title: 'UNLIMITED WORKOUTS',    desc: 'Access every session, every day' },
+  { icon: 'target',       title: 'AI-PERSONALIZED PLANS', desc: 'Adapts to your goals and progress' },
+  { icon: 'bar-chart-2',  title: 'PERFORMANCE TRACKING',  desc: 'Watch your stats climb week over week' },
+  { icon: 'award',        title: 'CHAMPION PROGRAMS',     desc: 'Elite training methods, zero fluff' },
 ];
 
 const IS_WEB = Platform.OS === 'web';
@@ -84,23 +87,32 @@ export default function TrialScreen() {
       >
         <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
 
-          {/* Badge */}
+          {/* Badge — premium multi-stop gradient */}
           <View style={styles.badgeContainer}>
             <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
-              {/* Frosted gold gradient shell */}
               <LinearGradient
-                colors={['rgba(255,200,0,0.55)', 'rgba(255,160,0,0.75)', 'rgba(200,110,0,0.65)']}
+                colors={[Colors.highlightGold, Colors.arenaGold, Colors.deepAmber, Colors.shadowBronze]}
+                locations={[0, 0.35, 0.7, 1]}
                 start={{ x: 0.1, y: 0 }}
                 end={{ x: 0.9, y: 1 }}
                 style={styles.badgeGradient}
               >
-                {/* Inner shimmer highlight */}
+                {/* Specular shimmer sweep */}
                 <Animated.View
                   style={[
                     styles.badgeShimmer,
                     { transform: [{ translateX: shimmerTranslate }, { rotate: '35deg' }] },
                   ]}
                 />
+                {/* Specular top highlight */}
+                <View style={styles.badgeSpecular} pointerEvents="none">
+                  <LinearGradient
+                    colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0, y: 1 }}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                </View>
                 <Text style={styles.badgeNumber}>7</Text>
                 <Text style={styles.badgeLabel}>DAYS FREE</Text>
               </LinearGradient>
@@ -119,7 +131,7 @@ export default function TrialScreen() {
             START FREE. TRAIN LIKE A CHAMPION.{'\n'}CANCEL ANYTIME.
           </Text>
 
-          {/* Thin gold line divider */}
+          {/* Gold rule */}
           <LinearGradient
             colors={['transparent', 'rgba(255,192,3,0.45)', 'transparent']}
             start={{ x: 0, y: 0 }}
@@ -127,7 +139,7 @@ export default function TrialScreen() {
             style={styles.rule}
           />
 
-          {/* Perks */}
+          {/* Perks — glass cards with Feather icons */}
           <View style={styles.perksList}>
             {PERKS.map((p, i) => (
               <Animated.View
@@ -171,7 +183,7 @@ function PerkCard({ perk }: { perk: (typeof PERKS)[0] }) {
     return (
       <BlurView intensity={18} tint="dark" style={styles.perkRow}>
         <LinearGradient
-          colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.01)']}
+          colors={['rgba(255,255,255,0.07)', 'rgba(255,255,255,0.01)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
           style={StyleSheet.absoluteFillObject}
@@ -193,7 +205,7 @@ function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
   return (
     <>
       <View style={styles.perkIconWrap}>
-        <Text style={styles.perkEmoji}>{perk.icon}</Text>
+        <Feather name={perk.icon} size={20} color={Colors.arenaGold} />
       </View>
       <View style={styles.perkText}>
         <Text style={styles.perkTitle}>{perk.title}</Text>
@@ -201,12 +213,12 @@ function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
       </View>
       <View style={styles.checkCircle}>
         <LinearGradient
-          colors={['#FFD700', '#FFA500']}
+          colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.checkGradient}
         >
-          <Text style={styles.checkMark}>✓</Text>
+          <Feather name="check" size={13} color={Colors.arenaBlack} />
         </LinearGradient>
       </View>
     </>
@@ -230,9 +242,9 @@ function PricingBlock({
       onPress={onPress}
       style={({ pressed }) => [styles.pricingCta, { opacity: pressed ? 0.85 : 1 }]}
     >
-      {/* Gold shimmer gradient border wrapper */}
+      {/* Gold gradient border wrapper */}
       <LinearGradient
-        colors={['#C8860A', '#FFD700', '#FFA500', '#C8860A', '#FFD700']}
+        colors={[Colors.shadowBronze, Colors.arenaGold, Colors.deepAmber, Colors.shadowBronze, Colors.championGold]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.pricingBorderWrapper}
@@ -270,14 +282,27 @@ function PricingContent({ shimmerTranslate }: { shimmerTranslate: Animated.Anima
       <Text style={styles.pricingAmount}>then $9.99 / month</Text>
       <Text style={styles.pricingNote}>No charge until your trial ends</Text>
 
-      <LinearGradient
-        colors={['#FFD700', '#FFA500']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.ctaButton}
-      >
-        <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
-      </LinearGradient>
+      {/* 3D gold CTA inside pricing block */}
+      <View style={styles.ctaBtnWrap}>
+        <View style={styles.ctaBtnBottomEdge} />
+        <LinearGradient
+          colors={[Colors.championGold, Colors.arenaGold, Colors.deepAmber, '#9A6300']}
+          locations={[0, 0.35, 0.72, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={styles.ctaButton}
+        >
+          <View style={styles.ctaBtnSpecular} pointerEvents="none">
+            <LinearGradient
+              colors={['rgba(255,255,255,0.35)', 'rgba(255,255,255,0.0)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+          </View>
+          <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
+        </LinearGradient>
+      </View>
     </View>
   );
 }
@@ -310,7 +335,11 @@ const styles = StyleSheet.create({
     height: 138,
     borderRadius: 69,
     overflow: 'hidden',
-    elevation: 4,
+    elevation: 8,
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
   },
   badgeGradient: {
     flex: 1,
@@ -325,6 +354,14 @@ const styles = StyleSheet.create({
     width: 60,
     backgroundColor: 'rgba(255,255,255,0.25)',
   },
+  badgeSpecular: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '40%',
+    borderRadius: 69,
+  },
   badgeNumber: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 56,
@@ -333,7 +370,7 @@ const styles = StyleSheet.create({
   },
   badgeLabel: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 3,
     color: '#0A0600',
     marginTop: -4,
@@ -356,9 +393,12 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 46,
     letterSpacing: 5,
-    color: '#ffc003',
+    color: Colors.arenaGold,
     textAlign: 'center',
     lineHeight: 56,
+    textShadowColor: 'rgba(255,192,3,0.30)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
   },
   subHeadline: {
     fontFamily: FontFamily.dmSansRegular,
@@ -385,7 +425,7 @@ const styles = StyleSheet.create({
   perkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderWidth: 1,
@@ -402,7 +442,7 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
     borderRadius: 1,
   },
   perkIconWrap: {
@@ -414,10 +454,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.18)',
-  },
-  perkEmoji: {
-    fontSize: 20,
+    borderColor: 'rgba(255,192,3,0.20)',
   },
   perkText: {
     flex: 1,
@@ -446,12 +483,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  checkMark: {
-    fontFamily: FontFamily.barlowBold,
-    color: '#0A0A0A',
-    fontSize: 13,
-    lineHeight: 16,
   },
 
   /* Pricing CTA */
@@ -488,8 +519,11 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 22,
     letterSpacing: 3.5,
-    color: '#ffc003',
+    color: Colors.championGold,
     marginBottom: 6,
+    textShadowColor: 'rgba(255,192,3,0.30)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
   pricingAmount: {
     fontFamily: FontFamily.dmSansSemiBold,
@@ -501,19 +535,44 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 12,
     color: '#6B6B6B',
+    marginBottom: 4,
+  },
+
+  /* 3D CTA button */
+  ctaBtnWrap: {
+    width: '100%',
+    marginTop: 14,
+    position: 'relative',
+  },
+  ctaBtnBottomEdge: {
+    position: 'absolute',
+    bottom: -3,
+    left: 2,
+    right: 2,
+    height: 8,
+    borderRadius: 10,
+    backgroundColor: Colors.shadowBronze,
+    opacity: 0.7,
   },
   ctaButton: {
     width: '100%',
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 16,
+    overflow: 'hidden',
+  },
+  ctaBtnSpecular: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 28,
   },
   ctaButtonText: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 18,
+    fontSize: 16,
     letterSpacing: 3,
-    color: '#0A0600',
+    color: Colors.arenaBlack,
   },
 
   /* Skip */
