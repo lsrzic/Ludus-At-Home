@@ -1,8 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import {
+  Animated,
   Dimensions,
   Platform,
   Pressable,
@@ -61,6 +62,34 @@ export default function HomeScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const deltaSign = readiness.delta > 0 ? '+' : '';
 
+  const ctaScale = useRef(new Animated.Value(1)).current;
+  const ctaShadow = useRef(new Animated.Value(1)).current;
+  const ctaElevation = useRef(new Animated.Value(12)).current;
+  const ctaTranslateY = useRef(new Animated.Value(0)).current;
+
+  const handleCtaPressIn = () => {
+    Animated.parallel([
+      Animated.spring(ctaScale, { toValue: 0.97, useNativeDriver: false, speed: 40, bounciness: 0 }),
+      Animated.timing(ctaShadow, { toValue: 0, useNativeDriver: false, duration: 100 }),
+      Animated.timing(ctaElevation, { toValue: 2, useNativeDriver: false, duration: 100 }),
+      Animated.timing(ctaTranslateY, { toValue: 2, useNativeDriver: false, duration: 100 }),
+    ]).start();
+  };
+
+  const handleCtaPressOut = () => {
+    Animated.parallel([
+      Animated.spring(ctaScale, { toValue: 1, useNativeDriver: false, speed: 30, bounciness: 4 }),
+      Animated.timing(ctaShadow, { toValue: 1, useNativeDriver: false, duration: 180 }),
+      Animated.timing(ctaElevation, { toValue: 12, useNativeDriver: false, duration: 180 }),
+      Animated.timing(ctaTranslateY, { toValue: 0, useNativeDriver: false, duration: 180 }),
+    ]).start();
+  };
+
+  const shadowOpacity = ctaShadow.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.55],
+  });
+
   return (
     <View style={styles.root}>
       <ScrollView
@@ -93,8 +122,38 @@ export default function HomeScreen() {
 
         {/* ── Readiness Hero + Secondary Stats ── */}
         <View style={styles.statsBlock}>
-          {/* Primary: Readiness — wide and dominant */}
+          {/* Ambient radial glow behind the stats block */}
+          <View style={styles.statsAmbientGlow} pointerEvents="none" />
+
+          {/* Primary: Readiness — glass card */}
           <View style={styles.primaryStat}>
+            {/* Glass base */}
+            <LinearGradient
+              colors={['rgba(30,26,10,0.82)', 'rgba(14,12,4,0.94)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            {/* Top-edge specular shimmer */}
+            <LinearGradient
+              colors={['rgba(255,192,3,0.22)', 'rgba(255,255,255,0.07)', 'transparent']}
+              locations={[0, 0.3, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.glassShimmerTop}
+              pointerEvents="none"
+            />
+            {/* Inner frosted glow */}
+            <LinearGradient
+              colors={['rgba(255,192,3,0.06)', 'transparent']}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+              pointerEvents="none"
+            />
+            {/* Gold left accent */}
+            <View style={styles.primaryStatAccent} />
+
             <View style={styles.primaryStatInner}>
               <View style={styles.primaryStatLeft}>
                 <Text style={styles.primaryStatValue}>{readiness.score}</Text>
@@ -112,12 +171,26 @@ export default function HomeScreen() {
                 <Text style={styles.primaryStatStatus}>{getStatusShort(readiness.score)}</Text>
               </View>
             </View>
-            {/* Gold accent bar — left edge */}
-            <View style={styles.primaryStatAccent} />
           </View>
 
-          {/* Secondary stats — compact row */}
+          {/* Secondary stats row — glass panel */}
           <View style={styles.secondaryRow}>
+            {/* Glass base */}
+            <LinearGradient
+              colors={['rgba(22,18,6,0.88)', 'rgba(10,9,2,0.96)']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFillObject}
+            />
+            {/* Top shimmer strip */}
+            <LinearGradient
+              colors={['rgba(255,255,255,0.06)', 'transparent']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={styles.glassShimmerTopSecondary}
+              pointerEvents="none"
+            />
+
             <View style={styles.secondaryStat}>
               <Text style={styles.secondaryValue}>{streak}</Text>
               <Text style={styles.secondaryLabel}>DAY STREAK</Text>
@@ -147,14 +220,21 @@ export default function HomeScreen() {
               contentFit="cover"
               contentPosition="center"
             />
+            {/* Deeper cinematic gradient overlay */}
             <LinearGradient
-              colors={['transparent', 'rgba(8,5,0,0.6)', 'rgba(8,5,0,0.94)']}
-              locations={[0.25, 0.6, 1]}
+              colors={['transparent', 'rgba(5,3,0,0.5)', 'rgba(5,3,0,0.72)', 'rgba(3,2,0,0.97)']}
+              locations={[0.15, 0.5, 0.72, 1]}
               style={StyleSheet.absoluteFillObject}
             />
 
-            {/* Status chip — top left, no rounded pill shape */}
+            {/* Status chip — glassy capsule */}
             <View style={styles.statusChip}>
+              <LinearGradient
+                colors={['rgba(255,255,255,0.14)', 'rgba(0,0,0,0.45)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
               <View style={[styles.statusDot, {
                 backgroundColor: readiness.score >= 70 ? Colors.arenaGold : Colors.stoneGrey,
               }]} />
@@ -169,16 +249,49 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Enter the Arena CTA ── */}
+        {/* ── Enter the Arena CTA — 3D liquid gold button ── */}
         <Pressable
           onPress={() => router.push('/generate')}
-          style={({ pressed }) => [styles.ctaWrap, { opacity: pressed ? 0.88 : 1 }]}
+          onPressIn={handleCtaPressIn}
+          onPressOut={handleCtaPressOut}
         >
-          <View style={styles.ctaInner}>
-            <Text style={styles.ctaText}>ENTER THE ARENA</Text>
-          </View>
-          {/* Left structural accent */}
-          <View style={styles.ctaAccent} />
+          <Animated.View style={[
+            styles.ctaOuter,
+            {
+              shadowOpacity,
+              elevation: ctaElevation,
+              transform: [{ scale: ctaScale }, { translateY: ctaTranslateY }],
+            },
+          ]}>
+            {/* Bottom dark shadow edge */}
+            <View style={styles.ctaBottomEdge} />
+            {/* Body gradient: bright gold → deep amber */}
+            <LinearGradient
+              colors={['#FFD44A', '#FFC003', '#D99000', '#A86C00']}
+              locations={[0, 0.35, 0.72, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={styles.ctaBody}
+            >
+              {/* Top-edge specular highlight stripe */}
+              <LinearGradient
+                colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0.0)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 0, y: 1 }}
+                style={styles.ctaSpecular}
+                pointerEvents="none"
+              />
+              {/* Inner depth layer — subtle dark at bottom */}
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.18)']}
+                start={{ x: 0, y: 0.4 }}
+                end={{ x: 0, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+                pointerEvents="none"
+              />
+              <Text style={styles.ctaText}>ENTER THE ARENA</Text>
+            </LinearGradient>
+          </Animated.View>
         </Pressable>
 
         {/* ── 7-Day Week View ── */}
@@ -192,11 +305,21 @@ export default function HomeScreen() {
           <View style={styles.weekRow}>
             {streakDays.map((d, i) => (
               <View key={i} style={styles.dayCol}>
+                {/* Glassy diamond tick */}
                 <View style={[
-                  styles.dayTick,
-                  d.done && styles.dayTickDone,
-                  d.isToday && !d.done && styles.dayTickToday,
-                ]} />
+                  styles.dayDiamond,
+                  d.done && styles.dayDiamondDone,
+                  d.isToday && !d.done && styles.dayDiamondToday,
+                ]}>
+                  {d.done && (
+                    <LinearGradient
+                      colors={['#FFD44A', '#FFC003', '#D99000']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFillObject}
+                    />
+                  )}
+                </View>
                 <Text style={[styles.dayLabel, d.isToday && styles.dayLabelToday]}>
                   {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
                 </Text>
@@ -226,7 +349,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 18,
   },
   headerLogo: {
     width: width * 0.28,
@@ -242,7 +365,7 @@ const styles = StyleSheet.create({
   },
 
   greeting: {
-    marginBottom: 24,
+    marginBottom: 20,
   },
   greetingSub: {
     fontFamily: FontFamily.dmSansRegular,
@@ -255,24 +378,47 @@ const styles = StyleSheet.create({
     ...Typography.heading,
     color: Colors.white,
     textTransform: 'uppercase',
+    textShadowColor: 'rgba(255,192,3,0.18)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
   },
 
   /* Stats block */
   statsBlock: {
     gap: 2,
-    marginBottom: 28,
+    marginBottom: 22,
   },
 
-  /* Primary stat */
+  statsAmbientGlow: {
+    position: 'absolute',
+    left: '50%',
+    top: '30%',
+    width: width * 1.2,
+    height: width * 0.8,
+    marginLeft: -(width * 0.6),
+    borderRadius: width * 0.6,
+    backgroundColor: 'rgba(255,192,3,0.038)',
+  },
+
+  /* Primary stat — glass */
   primaryStat: {
-    backgroundColor: Colors.arenaBlack,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,192,3,0.28)',
     borderBottomWidth: 0,
     paddingHorizontal: 20,
     paddingVertical: 18,
     flexDirection: 'row',
     overflow: 'hidden',
+    borderRadius: 4,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  glassShimmerTop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 36,
   },
   primaryStatAccent: {
     position: 'absolute',
@@ -281,6 +427,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 3,
     backgroundColor: Colors.arenaGold,
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 2, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 6,
   },
   primaryStatInner: {
     flex: 1,
@@ -319,22 +469,33 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
 
-  /* Secondary stats row */
+  /* Secondary stats row — glass */
   secondaryRow: {
     flexDirection: 'row',
-    backgroundColor: Colors.arenaBlack,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,192,3,0.18)',
+    borderTopWidth: 0,
+    overflow: 'hidden',
+    borderRadius: 4,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
+  },
+  glassShimmerTopSecondary: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
   },
   secondaryStat: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 13,
     gap: 3,
   },
   secondaryDivider: {
     width: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: 'rgba(255,192,3,0.15)',
   },
   secondaryValue: {
     ...Typography.statMedium,
@@ -348,7 +509,7 @@ const styles = StyleSheet.create({
   /* Section */
   sectionBlock: {
     gap: 12,
-    marginBottom: 20,
+    marginBottom: 18,
   },
   sectionHeadRow: {
     flexDirection: 'row',
@@ -382,10 +543,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 2,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    overflow: 'hidden',
   },
   statusDot: {
     width: 5,
@@ -422,29 +585,47 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  /* CTA */
-  ctaWrap: {
+  /* CTA — 3D liquid gold button */
+  ctaOuter: {
+    borderRadius: 6,
     overflow: 'hidden',
-    backgroundColor: Colors.arenaGold,
-    borderRadius: 4,
-    marginBottom: 28,
+    marginBottom: 22,
+    shadowColor: '#A86C00',
+    shadowOffset: { width: 0, height: 8 },
+    shadowRadius: 16,
+    elevation: 12,
   },
-  ctaAccent: {
+  ctaBottomEdge: {
     position: 'absolute',
-    left: 0,
-    top: 0,
     bottom: 0,
-    width: 4,
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    zIndex: 2,
   },
-  ctaInner: {
-    height: 54,
+  ctaBody: {
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: 6,
+  },
+  ctaSpecular: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 14,
+    zIndex: 1,
   },
   ctaText: {
     ...Typography.buttonLabelSmall,
     color: Colors.arenaBlack,
+    zIndex: 2,
+    textShadowColor: 'rgba(255,255,255,0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 
   /* Week view */
@@ -478,16 +659,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
   },
-  dayTick: {
-    width: 8,
-    height: 8,
-    borderRadius: 1,
+  /* Glassy diamond shape */
+  dayDiamond: {
+    width: 10,
+    height: 10,
+    borderRadius: 2,
     backgroundColor: Colors.border,
+    transform: [{ rotate: '45deg' }],
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
   },
-  dayTickDone: {
-    backgroundColor: Colors.arenaGold,
+  dayDiamondDone: {
+    borderColor: 'rgba(255,192,3,0.5)',
+    shadowColor: Colors.arenaGold,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  dayTickToday: {
+  dayDiamondToday: {
     borderWidth: 1.5,
     borderColor: Colors.arenaGold,
     backgroundColor: 'transparent',
