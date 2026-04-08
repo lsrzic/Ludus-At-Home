@@ -168,9 +168,10 @@ export const Typography = {
   } as TextStyle,
 
   coachTextQuestion: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 26,
-    lineHeight: 36,
+    fontFamily: FontFamily.dmSansRegular,
+    fontSize: 28,
+    lineHeight: 38,
+    letterSpacing: -0.3,
   } as TextStyle,
 
   pillText: {

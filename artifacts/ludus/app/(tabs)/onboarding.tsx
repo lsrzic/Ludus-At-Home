@@ -1142,10 +1142,11 @@ const styles = StyleSheet.create({
     letterSpacing: -0.3,
   },
   coachTextQuestion: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 26,
+    fontFamily: FontFamily.dmSansRegular,
+    fontSize: 28,
     color: TEXT_PRIMARY,
-    lineHeight: 36,
+    lineHeight: 38,
+    letterSpacing: -0.3,
     marginTop: 4,
   },
 
@@ -1203,6 +1204,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'flex-end',
+    alignSelf: 'flex-end',
     gap: 10,
   },
   pickAllLabel: {
@@ -1211,9 +1213,10 @@ const styles = StyleSheet.create({
     color: '#6A6A6A',
     width: '100%',
     marginBottom: 2,
+    textAlign: 'right',
   },
   optionPillWrap: {
-    alignSelf: 'flex-start',
+    alignSelf: 'flex-end',
   },
   optionPill: {
     borderRadius: 32,
