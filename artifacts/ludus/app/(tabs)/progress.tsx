@@ -1,3 +1,6 @@
+import { BlurView } from 'expo-blur';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
@@ -9,6 +12,10 @@ import RadarChart from '@/components/RadarChart';
 import { useUser } from '@/context/UserContext';
 import { calculatePerformanceArc, calculateReadiness } from '@/utils/readiness';
 
+const MUTED = 'rgba(255,255,255,0.42)';
+const DIVIDER = 'rgba(255,255,255,0.12)';
+const GOLD = '#ffc003';
+
 const ARC_LABELS = [
   { key: 'power',       label: 'POWER'       },
   { key: 'engine',      label: 'ENGINE'      },
@@ -16,6 +23,14 @@ const ARC_LABELS = [
   { key: 'consistency', label: 'CONSISTENCY' },
   { key: 'mobility',    label: 'MOBILITY'    },
 ] as const;
+
+function getTierLabel(score: number, tier?: string): string {
+  if (tier) return tier;
+  if (score >= 85) return 'CHAMPION';
+  if (score >= 70) return 'WARRIOR';
+  if (score >= 55) return 'GLADIATOR';
+  return 'RECRUIT';
+}
 
 function ArcBar({ label, value, prev }: { label: string; value: number; prev: number }) {
   const anim = useRef(new Animated.Value(0)).current;
@@ -66,7 +81,7 @@ const arcStyles = StyleSheet.create({
     fontFamily: FontFamily.barlowBold,
     fontSize: 10,
     letterSpacing: 2,
-    color: Colors.stoneGrey,
+    color: MUTED,
     width: 90,
   },
   barTrack: {
@@ -80,7 +95,7 @@ const arcStyles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: Colors.border,
+    backgroundColor: 'rgba(255,255,255,0.10)',
     borderRadius: 3,
   },
   barFillWrap: {
@@ -130,7 +145,7 @@ const arcStyles = StyleSheet.create({
 
 export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
-  const { history } = useUser();
+  const { profile, history } = useUser();
   const metrics = calculatePerformanceArc(history);
   const readiness = calculateReadiness(history);
 
@@ -148,8 +163,34 @@ export default function ProgressScreen() {
   const totalReps = history.reduce((s, h) => s + h.totalReps, 0);
   const totalMinutes = Math.floor(history.reduce((s, h) => s + h.durationSeconds, 0) / 60);
 
+  const tierLabel = getTierLabel(readiness.score, profile?.tier);
+
   return (
-    <View style={styles.container}>
+    <View style={styles.root}>
+      {/* Full-bleed background image */}
+      <Image
+        source={require('@/assets/images/hero-weights.png')}
+        style={StyleSheet.absoluteFillObject}
+        contentFit="cover"
+        contentPosition="center"
+      />
+
+      {/* Blur layer */}
+      <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
+
+      {/* Dark gradient overlay */}
+      <LinearGradient
+        colors={[
+          'rgba(14,14,14,0.52)',
+          'rgba(14,14,14,0.68)',
+          'rgba(14,14,14,0.90)',
+          'rgba(14,14,14,0.98)',
+          'rgba(14,14,14,1.0)',
+        ]}
+        locations={[0, 0.25, 0.5, 0.72, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: topPad + 8, paddingBottom: botPad + 24 }]}
         showsVerticalScrollIndicator={false}
@@ -158,29 +199,32 @@ export default function ProgressScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.back}>
-            <Feather name="arrow-left" size={20} color={Colors.stoneGrey} />
+            <Feather name="arrow-left" size={22} color={MUTED} />
           </Pressable>
           <View style={styles.headerText}>
             <Text style={styles.title}>PERFORMANCE ARC</Text>
-            <Text style={styles.subtitle}>A live model of output, recovery, and discipline.</Text>
+            <Text style={styles.tierBadge}>{readiness.score} · {tierLabel}</Text>
           </View>
         </View>
 
-        {/* Summary stat cards */}
-        <View style={styles.summaryRow}>
+        {/* Stats row — bare numbers with dividers */}
+        <View style={styles.statsRow}>
           {[
             { val: completedSessions, lbl: 'SESSIONS' },
             { val: totalReps,         lbl: 'TOTAL REPS' },
             { val: totalMinutes,      lbl: 'MINUTES' },
           ].map((s, i) => (
-            <View key={i} style={styles.summaryCard}>
-              <Text style={styles.summaryNum}>{s.val}</Text>
-              <Text style={styles.summaryLbl}>{s.lbl}</Text>
-            </View>
+            <React.Fragment key={i}>
+              {i > 0 && <View style={styles.statDivider} />}
+              <View style={styles.statItem}>
+                <Text style={styles.statValue}>{s.val}</Text>
+                <Text style={styles.statLabel}>{s.lbl}</Text>
+              </View>
+            </React.Fragment>
           ))}
         </View>
 
-        {/* Radar + score — flat panel */}
+        {/* Radar + score panel */}
         <View style={styles.radarPanel}>
           <View style={styles.radarPanelTopBorder} />
           <View style={styles.radarWrapper}>
@@ -243,72 +287,78 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
     backgroundColor: Colors.arenaBlack,
   },
   scroll: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
     gap: 0,
   },
 
+  /* Header */
   header: {
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-start',
-    marginBottom: 20,
+    marginBottom: 28,
   },
   back: {
     padding: 4,
-    marginTop: 2,
+    marginTop: 6,
   },
   headerText: {
     flex: 1,
-    gap: 4,
+    gap: 6,
   },
   title: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 22,
+    ...Typography.heading,
     color: Colors.white,
-    letterSpacing: 2.5,
+    lineHeight: 56,
   },
-  subtitle: {
-    ...Typography.bodySmall,
-    color: Colors.stoneGrey,
+  tierBadge: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 11,
+    color: GOLD,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
   },
 
-  /* Summary cards */
-  summaryRow: {
+  /* Stats — bare numbers with dividers */
+  statsRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 20,
+    alignItems: 'center',
+    marginBottom: 32,
+    gap: 18,
+    flexWrap: 'wrap',
   },
-  summaryCard: {
-    flex: 1,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 6,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
+  statItem: {
     gap: 4,
   },
-  summaryNum: {
+  statValue: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 26,
+    fontSize: 36,
     color: Colors.white,
-    lineHeight: 28,
+    lineHeight: 38,
   },
-  summaryLbl: {
-    ...Typography.labelSmall,
-    color: Colors.stoneGrey,
+  statLabel: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    color: MUTED,
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: DIVIDER,
   },
 
-  /* Radar panel — flat */
+  /* Radar panel */
   radarPanel: {
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(26,26,26,0.70)',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: 8,
     overflow: 'hidden',
     position: 'relative',
@@ -338,7 +388,7 @@ const styles = StyleSheet.create({
   scoreLabel: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 14,
-    color: Colors.stoneGrey,
+    color: MUTED,
     letterSpacing: 1,
   },
 
@@ -360,10 +410,10 @@ const styles = StyleSheet.create({
   insightText: {
     flex: 1,
     ...Typography.bodyMedium,
-    color: Colors.stoneGrey,
+    color: MUTED,
   },
 
-  /* Edge section */
+  /* Edge / Today's Focus section */
   edgeSection: {
     gap: 12,
     marginBottom: 24,
@@ -372,7 +422,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: Colors.stoneGrey,
+    color: MUTED,
     textTransform: 'uppercase',
   },
   edgeLayout: {
@@ -383,9 +433,9 @@ const styles = StyleSheet.create({
   edgePrimary: {
     flex: 2,
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(26,26,26,0.70)',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: 6,
     overflow: 'hidden',
   },
@@ -400,8 +450,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   edgePrimaryLabel: {
-    ...Typography.labelSmall,
-    color: Colors.stoneGrey,
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    letterSpacing: 2.5,
+    color: MUTED,
+    textTransform: 'uppercase',
   },
   edgePrimaryValue: {
     ...Typography.statSmall,
@@ -409,9 +462,9 @@ const styles = StyleSheet.create({
   },
   edgeSecondary: {
     flex: 1,
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(26,26,26,0.70)',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,255,255,0.08)',
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 14,
@@ -422,16 +475,17 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 8,
     letterSpacing: 1.5,
-    color: Colors.stoneGrey,
+    color: MUTED,
+    textTransform: 'uppercase',
   },
   edgeSecondaryValue: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 14,
-    color: Colors.stoneGrey,
+    color: Colors.white,
     letterSpacing: 0.5,
   },
 
-  /* Arc bars */
+  /* Arc bars section */
   arcShifts: {
     gap: 14,
     marginBottom: 24,
