@@ -1,3 +1,4 @@
+import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -303,12 +304,17 @@ export default function PlanReadyScreen() {
             </Animated.Text>
 
             <Animated.View style={[styles.ctaBlock, { opacity: ctaAnim, transform: [{ translateY: ctaAnim.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] }]}>
-              {/* Solid crimson CTA button */}
+              {/* Glass CTA button */}
               <Pressable
                 onPress={() => router.replace('/trial')}
                 style={({ pressed }) => [styles.ctaWrap, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
               >
                 <View style={styles.ctaBody}>
+                  {Platform.OS !== 'web' ? (
+                    <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
+                  ) : (
+                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(14,12,4,0.88)' }]} />
+                  )}
                   <Text style={styles.ctaText}>CLAIM YOUR 7 DAYS FREE</Text>
                 </View>
               </Pressable>
@@ -362,9 +368,9 @@ const styles = StyleSheet.create({
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(168,124,40,0.35)',
     borderStyle: 'dashed',
-    opacity: 0.5,
+    opacity: 1,
   },
   ringWrapper: {
     width: RING_SIZE,
@@ -378,7 +384,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
     borderWidth: 4,
-    borderColor: Colors.crimson,
+    borderColor: 'rgba(168,124,40,0.7)',
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
   },
@@ -454,8 +460,8 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 80,
     borderRadius: (COMPLETE_RING + 80) / 2,
     borderWidth: 1,
-    borderColor: Colors.border,
-    opacity: 0.4,
+    borderColor: 'rgba(168,124,40,0.35)',
+    opacity: 1,
   },
   completeRingMiddle: {
     position: 'absolute',
@@ -463,18 +469,20 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 40,
     borderRadius: (COMPLETE_RING + 40) / 2,
     borderWidth: 1.5,
-    borderColor: Colors.crimson,
-    opacity: 0.5,
+    borderColor: 'rgba(168,124,40,0.55)',
+    opacity: 1,
   },
   completeCircle: {
     width: COMPLETE_RING,
     height: COMPLETE_RING,
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: 'rgba(180,140,30,0.6)',
   },
   completeCircleFill: {
     flex: 1,
-    backgroundColor: Colors.crimson,
+    backgroundColor: 'rgba(10,8,2,0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -521,24 +529,27 @@ const styles = StyleSheet.create({
     gap: 16,
   },
 
-  /* Solid crimson CTA */
+  /* Glass CTA */
   ctaWrap: {
     width: '100%',
-    borderRadius: 5,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: 'rgba(180,140,30,0.6)',
     overflow: 'hidden',
   },
   ctaBody: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.crimson,
+    backgroundColor: 'rgba(14,12,4,0.82)',
     borderRadius: 5,
+    overflow: 'hidden',
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 14,
     letterSpacing: 3,
-    color: Colors.white,
+    color: '#C9A84C',
     textTransform: 'uppercase',
   },
   skipBtn: {
