@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "GmiAGbYS1BhBwrmyb1T7f"
+uri = "file://attached_assets/stock_images/workout-hero.jpg"
+type = "image"
+title = "man doing crossfit workout gym training dark dramatic"
