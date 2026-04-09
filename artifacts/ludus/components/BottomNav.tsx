@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
   inner: {
     flexDirection: 'row',
     paddingTop: 10,
-    paddingHorizontal: 8,
   },
   tab: {
     flex: 1,
