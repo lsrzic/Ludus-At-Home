@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { FontFamily } from '@/constants/typography';
+import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { generateWorkout } from '@/utils/workoutAlgorithm';
@@ -231,25 +232,20 @@ export default function GenerateScreen() {
 
             {/* Actions */}
             <View style={styles.actions}>
-              {/* Begin Session — white pill */}
-              <Pressable
+              <GoldButton
+                label="BEGIN SESSION"
+                variant="primary"
                 onPress={() => router.push('/workout')}
-                style={({ pressed }) => [styles.beginBtn, { opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.975 : 1 }] }]}
-              >
-                <Text style={styles.beginBtnText}>BEGIN SESSION</Text>
-              </Pressable>
-
-              {/* Shuffle — ghost */}
-              <Pressable
+              />
+              <GoldButton
+                label="SHUFFLE"
+                variant="ghost"
                 onPress={() => {
                   setPhase('loading');
                   revealAnim.setValue(0);
                   forge();
                 }}
-                style={({ pressed }) => [styles.shuffleBtn, { opacity: pressed ? 0.6 : 1 }]}
-              >
-                <Text style={styles.shuffleBtnText}>SHUFFLE</Text>
-              </Pressable>
+              />
             </View>
           </ScrollView>
         </Animated.View>
@@ -430,10 +426,10 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(22,22,22,0.92)',
+    backgroundColor: Colors.surface,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: Colors.border,
     overflow: 'hidden',
     gap: 12,
     paddingRight: 14,
@@ -493,34 +489,5 @@ const styles = StyleSheet.create({
   /* Actions */
   actions: {
     gap: 10,
-  },
-  beginBtn: {
-    height: 56,
-    backgroundColor: Colors.white,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  beginBtnText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
-    color: Colors.arenaBlack,
-    textTransform: 'uppercase',
-  },
-  shuffleBtn: {
-    height: 48,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shuffleBtnText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 13,
-    letterSpacing: 3,
-    color: MUTED,
-    textTransform: 'uppercase',
   },
 });
