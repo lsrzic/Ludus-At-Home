@@ -197,28 +197,13 @@ export default function HomeScreen() {
             </Animated.View>
           </Pressable>
 
-          {/* Enter the Arena CTA — liquid glass */}
+          {/* Enter the Arena CTA */}
           <Pressable
             onPress={() => router.push('/generate')}
             onPressIn={handleCtaPressIn}
             onPressOut={handleCtaPressOut}
           >
             <Animated.View style={[styles.ctaOuter, { transform: [{ scale: ctaScale }] }]}>
-              {/* Frosted glass base */}
-              <BlurView intensity={22} tint="dark" style={StyleSheet.absoluteFillObject} />
-              {/* Crimson inner tint wash */}
-              <View style={styles.ctaTint} />
-              {/* Inner depth gradient — lighter top, darker bottom */}
-              <LinearGradient
-                colors={['rgba(255,255,255,0.07)', 'rgba(0,0,0,0.18)']}
-                locations={[0, 1]}
-                style={StyleSheet.absoluteFillObject}
-              />
-              {/* Specular top-edge highlight */}
-              <View style={styles.ctaSpecular} />
-              {/* Bottom bevel — 3D depth */}
-              <View style={styles.ctaBevel} />
-              {/* Text */}
               <View style={styles.ctaContent}>
                 <Text style={styles.ctaText}>ENTER THE ARENA</Text>
               </View>
@@ -432,49 +417,24 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  /* CTA — liquid glass */
+  /* CTA */
   ctaOuter: {
-    borderRadius: 6,
+    borderRadius: 4,
     marginTop: 6,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(155,29,32,0.65)',
-    shadowColor: Colors.crimson,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  ctaTint: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(155,29,32,0.13)',
-  },
-  ctaSpecular: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-  },
-  ctaBevel: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 2,
-    backgroundColor: 'rgba(80,8,10,0.55)',
   },
   ctaContent: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: Colors.white,
+    borderRadius: 4,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.crimson,
+    color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
 });
