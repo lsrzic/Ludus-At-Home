@@ -153,14 +153,43 @@ export default function HomeScreen() {
             <Text style={styles.workoutDuration}>{workout.duration}</Text>
           </View>
 
-          {/* Workout name with mixed-weight treatment */}
-          <View style={styles.workoutNameRow}>
-            <Text style={styles.workoutNameLight}>{workout.nameLight} </Text>
-            <Text style={styles.workoutNameBold}>{workout.nameBold}</Text>
-          </View>
-          <Text style={styles.workoutTag}>{workout.tag}</Text>
+          {/* Hero image card — tappable, full width */}
+          <Pressable
+            onPress={() => router.push('/generate')}
+            onPressIn={handleCtaPressIn}
+            onPressOut={handleCtaPressOut}
+          >
+            <Animated.View style={[styles.workoutCard, { transform: [{ scale: ctaScale }] }]}>
+              <Image
+                source={require('@/assets/images/hero-weights.png')}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
+                contentFit="cover"
+                contentPosition="center"
+              />
+              <LinearGradient
+                colors={['transparent', 'rgba(8,5,0,0.55)', 'rgba(8,5,0,0.95)']}
+                locations={[0.28, 0.62, 1]}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+              />
 
-          {/* Enter the Arena CTA — matte glass button */}
+              {/* Duration chip — top right */}
+              <View style={styles.durationChip}>
+                <Text style={styles.durationChipText}>{workout.duration}</Text>
+              </View>
+
+              {/* Card footer */}
+              <View style={styles.workoutCardFooter}>
+                <Text style={styles.workoutTag}>{workout.tag}</Text>
+                <View style={styles.workoutNameRow}>
+                  <Text style={styles.workoutNameLight}>{workout.nameLight} </Text>
+                  <Text style={styles.workoutNameBold}>{workout.nameBold}</Text>
+                </View>
+                <Text style={styles.workoutCardCta}>Tap to generate →</Text>
+              </View>
+            </Animated.View>
+          </Pressable>
+
+          {/* Enter the Arena CTA */}
           <Pressable
             onPress={() => router.push('/generate')}
             onPressIn={handleCtaPressIn}
@@ -315,6 +344,44 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.45)',
     letterSpacing: 1.5,
   },
+  /* Hero image card */
+  workoutCard: {
+    width: '100%',
+    height: 220,
+    borderRadius: 6,
+    overflow: 'hidden',
+    backgroundColor: '#181818',
+  },
+  durationChip: {
+    position: 'absolute',
+    top: 14,
+    right: 14,
+    backgroundColor: 'rgba(0,0,0,0.58)',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 3,
+  },
+  durationChipText: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 10,
+    color: Colors.white,
+    letterSpacing: 1.2,
+  },
+  workoutCardFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 16,
+    gap: 2,
+  },
+  workoutTag: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    color: 'rgba(255,192,3,0.85)',
+    letterSpacing: 3,
+    textTransform: 'uppercase',
+  },
   workoutNameRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
@@ -323,25 +390,23 @@ const styles = StyleSheet.create({
   },
   workoutNameLight: {
     fontFamily: FontFamily.barlowRegular,
-    fontSize: 32,
-    color: 'rgba(255,255,255,0.55)',
-    letterSpacing: 0.5,
-    lineHeight: 36,
+    fontSize: 28,
+    color: 'rgba(255,255,255,0.65)',
+    letterSpacing: 0.3,
+    lineHeight: 32,
   },
   workoutNameBold: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 32,
+    fontSize: 28,
     color: Colors.white,
-    letterSpacing: 0.5,
-    lineHeight: 36,
+    letterSpacing: 0.3,
+    lineHeight: 32,
   },
-  workoutTag: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
+  workoutCardCta: {
+    fontFamily: FontFamily.dmSansRegular,
+    fontSize: 11,
     color: 'rgba(255,255,255,0.40)',
-    letterSpacing: 2.5,
-    textTransform: 'uppercase',
-    marginBottom: 4,
+    marginTop: 5,
   },
 
   /* CTA — matte glass button */
