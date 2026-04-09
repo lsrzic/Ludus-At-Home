@@ -417,9 +417,9 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-  /* CTA — matte glass button */
+  /* CTA — outlined ghost */
   ctaOuter: {
-    borderRadius: 10,
+    borderRadius: 4,
     marginTop: 6,
     overflow: 'hidden',
   },
@@ -427,14 +427,16 @@ const styles = StyleSheet.create({
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.crimson,
-    borderRadius: 10,
+    backgroundColor: 'transparent',
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: Colors.crimson,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.white,
+    color: Colors.crimson,
     textTransform: 'uppercase',
   },
 });
