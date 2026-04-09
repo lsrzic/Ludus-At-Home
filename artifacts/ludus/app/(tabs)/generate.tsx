@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -108,6 +109,25 @@ export default function GenerateScreen() {
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
 
+      {/* Atmospheric background — matches home screen */}
+      <Image
+        source={require('@/assets/images/hero-weights.png')}
+        style={StyleSheet.absoluteFillObject}
+        contentFit="cover"
+        contentPosition="center"
+      />
+      <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
+      <LinearGradient
+        colors={[
+          'rgba(14,14,14,0.60)',
+          'rgba(14,14,14,0.78)',
+          'rgba(14,14,14,0.94)',
+          'rgba(14,14,14,1.0)',
+        ]}
+        locations={[0, 0.3, 0.6, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
       {/* Close button */}
       <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 10 }]}>
         <Feather name="x" size={20} color={MUTED} />
@@ -150,7 +170,13 @@ export default function GenerateScreen() {
           >
             {/* Header */}
             <View style={styles.header}>
-              <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
+              <View style={styles.headerAccentRow}>
+                <View style={styles.goldBar} />
+                <View style={styles.headerTextBlock}>
+                  <Text style={styles.headerEyebrow}>TODAY'S SESSION</Text>
+                  <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
+                </View>
+              </View>
               <View style={styles.metaRow}>
                 <Text style={styles.metaItem}>{workout.rounds.length} ROUNDS</Text>
                 <View style={styles.metaDot} />
@@ -174,6 +200,8 @@ export default function GenerateScreen() {
                 const cat = CATEGORY_CONFIG[ex.category] ?? CATEGORY_CONFIG.hybrid;
                 return (
                   <View key={ex.id} style={styles.exerciseCard}>
+                    {/* Category left strip */}
+                    <View style={[styles.cardStrip, { backgroundColor: cat.color }]} />
                     {/* Thumbnail */}
                     <View style={styles.thumbWrap}>
                       <Image
@@ -328,15 +356,37 @@ const styles = StyleSheet.create({
 
   /* Header */
   header: {
-    gap: 8,
-    marginBottom: 20,
+    gap: 12,
+    marginBottom: 24,
+  },
+  headerAccentRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 14,
+  },
+  goldBar: {
+    width: 3,
+    backgroundColor: '#ffc003',
+    borderRadius: 2,
+    minHeight: 52,
+  },
+  headerTextBlock: {
+    flex: 1,
+    gap: 4,
+  },
+  headerEyebrow: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    letterSpacing: 2.5,
+    color: '#ffc003',
+    textTransform: 'uppercase',
   },
   workoutName: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 38,
+    fontSize: 42,
     color: Colors.white,
-    letterSpacing: 1.5,
-    lineHeight: 42,
+    letterSpacing: 1,
+    lineHeight: 46,
   },
   metaRow: {
     flexDirection: 'row',
@@ -380,23 +430,28 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(22,22,22,0.92)',
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: 'rgba(255,255,255,0.08)',
     overflow: 'hidden',
-    gap: 14,
+    gap: 12,
     paddingRight: 14,
   },
+  cardStrip: {
+    width: 3,
+    alignSelf: 'stretch',
+    opacity: 0.75,
+  },
   thumbWrap: {
-    width: 72,
-    height: 72,
+    width: 76,
+    height: 76,
     flexShrink: 0,
     position: 'relative',
   },
   thumb: {
-    width: 72,
-    height: 72,
+    width: 76,
+    height: 76,
   },
   thumbScrim: {
     ...StyleSheet.absoluteFillObject,
