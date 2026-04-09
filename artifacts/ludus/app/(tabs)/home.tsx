@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
 
   /* CTA */
   ctaOuter: {
-    borderRadius: 4,
+    borderRadius: 999,
     marginTop: 6,
     overflow: 'hidden',
   },
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
-    borderRadius: 4,
+    borderRadius: 999,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
