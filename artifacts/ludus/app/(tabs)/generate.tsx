@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -11,17 +12,18 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CategoryColor, Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
-import GoldButton from '@/components/GoldButton';
+import { Colors } from '@/constants/colors';
+import { FontFamily } from '@/constants/typography';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { generateWorkout } from '@/utils/workoutAlgorithm';
 
-const CATEGORY_ACCENT: Record<string, string> = {
-  cardio:   '#888888',
-  strength: '#aaaaaa',
-  hybrid:   Colors.crimson,
+const MUTED = 'rgba(255,255,255,0.42)';
+
+const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
+  strength: { label: 'STRENGTH', color: '#ffc003', bg: 'rgba(255,192,3,0.10)' },
+  cardio:   { label: 'CARDIO',   color: Colors.crimson, bg: 'rgba(155,29,32,0.12)' },
+  hybrid:   { label: 'ALL-ROUND', color: MUTED, bg: 'rgba(255,255,255,0.06)' },
 };
 
 export default function GenerateScreen() {
@@ -39,8 +41,8 @@ export default function GenerateScreen() {
   const ember3 = useRef(new Animated.Value(0)).current;
 
   const forge = () => {
-    if (!profile) return;
-    const w = generateWorkout(profile.level, profile.goal, profile.equipment);
+    const p = profile ?? { level: 'intermediate' as const, goal: 'hybrid' as const, equipment: [] as string[] };
+    const w = generateWorkout(p.level, p.goal, p.equipment);
     setWorkout(w);
     setTimeout(() => {
       setPhase('reveal');
@@ -95,31 +97,36 @@ export default function GenerateScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
+  const repsForLevel = (ex: any) =>
+    (profile?.level ?? 'intermediate') === 'beginner'
+      ? ex.reps.beginner
+      : (profile?.level ?? 'intermediate') === 'advanced'
+      ? ex.reps.advanced
+      : ex.reps.intermediate;
+
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
 
-      <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 8 }]}>
-        <Feather name="x" size={24} color={Colors.stoneGrey} />
+      {/* Close button */}
+      <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 10 }]}>
+        <Feather name="x" size={20} color={MUTED} />
       </Pressable>
 
+      {/* ── Loading phase ── */}
       {phase === 'loading' && (
         <View style={styles.loadingContainer}>
-          {/* Ember particles */}
           <View style={styles.emberOrigin} pointerEvents="none">
             <Animated.View style={[styles.ember, styles.ember1, { transform: [{ translateX: ember1X }, { translateY: ember1Y }], opacity: ember1O }]} />
             <Animated.View style={[styles.ember, styles.ember2, { transform: [{ translateX: ember2X }, { translateY: ember2Y }], opacity: ember2O }]} />
             <Animated.View style={[styles.ember, styles.ember3, { transform: [{ translateX: ember3X }, { translateY: ember3Y }], opacity: ember3O }]} />
           </View>
 
-          {/* Outer rotating dashed ring */}
           <Animated.View style={[styles.outerRing, { transform: [{ rotate: outerSpin }] }]} />
 
-          {/* Inner spinning ring */}
           <Animated.View style={[styles.spinRingWrap, { transform: [{ rotate: spin }] }]}>
             <View style={styles.spinRing} />
           </Animated.View>
 
-          {/* Center dot */}
           <View style={styles.ringCenter}>
             <View style={styles.ringCenterDot} />
           </View>
@@ -128,71 +135,87 @@ export default function GenerateScreen() {
             FORGING YOUR WORKOUT
           </Animated.Text>
           <Text style={styles.forgingSub}>
-            Calibrating for {profile?.level} • {profile?.goal}
+            Calibrating for {profile?.level ?? 'intermediate'} · {profile?.goal ?? 'hybrid'}
           </Text>
         </View>
       )}
 
+      {/* ── Reveal phase ── */}
       {phase === 'reveal' && workout && (
         <Animated.View style={[styles.reveal, { opacity: revealAnim }]}>
           <ScrollView
-            contentContainerStyle={styles.revealScroll}
+            contentContainerStyle={[styles.revealScroll, { paddingBottom: botPad + 24 }]}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
-            <Text style={styles.workoutMeta}>
-              {workout.rounds.length} Rounds • {Math.floor(workout.workSeconds / 60)} Min Each •{' '}
-              {Math.round((workout.rounds.length * (workout.workSeconds + workout.restSeconds)) / 60)} Min Total
-            </Text>
-
-            <Text style={styles.sectionHeader}>ROUND 1 PREVIEW</Text>
-
-            <View style={styles.exerciseList}>
-              {workout.rounds[0].exercises.map((ex, i) => (
-                <View key={ex.id} style={styles.exerciseCard}>
-                  {/* Category left border accent */}
-                  <View style={[styles.exerciseCardAccent, { backgroundColor: CATEGORY_ACCENT[ex.category] ?? Colors.stoneGrey }]} />
-
-                  <Text style={styles.exerciseNum}>{String(i + 1).padStart(2, '0')}</Text>
-                  <View style={styles.exerciseInfo}>
-                    <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
-                    <Text style={styles.exerciseReps}>
-                      {profile?.level === 'beginner'
-                        ? ex.reps.beginner
-                        : profile?.level === 'advanced'
-                        ? ex.reps.advanced
-                        : ex.reps.intermediate}
-                    </Text>
-                  </View>
-                  <View style={[styles.categoryTag, { borderColor: (CATEGORY_ACCENT[ex.category] ?? Colors.stoneGrey) + '40' }]}>
-                    <Text style={[styles.categoryText, { color: CATEGORY_ACCENT[ex.category] ?? Colors.stoneGrey }]}>
-                      {ex.category.toUpperCase()}
-                    </Text>
-                  </View>
-                </View>
-              ))}
+            {/* Header */}
+            <View style={styles.header}>
+              <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaItem}>{workout.rounds.length} ROUNDS</Text>
+                <View style={styles.metaDot} />
+                <Text style={styles.metaItem}>{Math.floor(workout.workSeconds / 60)} MIN WORK</Text>
+                <View style={styles.metaDot} />
+                <Text style={styles.metaItem}>
+                  {Math.round((workout.rounds.length * (workout.workSeconds + workout.restSeconds)) / 60)} MIN TOTAL
+                </Text>
+              </View>
             </View>
 
+            {/* Divider */}
+            <View style={styles.divider} />
+
+            {/* Section label */}
+            <Text style={styles.sectionLabel}>ROUND 1 — EXERCISE PREVIEW</Text>
+
+            {/* Exercise list */}
+            <View style={styles.exerciseList}>
+              {workout.rounds[0].exercises.map((ex: any, i: number) => {
+                const cat = CATEGORY_CONFIG[ex.category] ?? CATEGORY_CONFIG.hybrid;
+                return (
+                  <View key={ex.id} style={styles.exerciseCard}>
+                    {/* Index number */}
+                    <Text style={styles.exerciseNum}>{String(i + 1).padStart(2, '0')}</Text>
+
+                    {/* Name + reps */}
+                    <View style={styles.exerciseInfo}>
+                      <Text style={styles.exerciseName}>{ex.name}</Text>
+                      <View style={styles.exerciseMeta}>
+                        <Text style={styles.exerciseMetaText}>
+                          {repsForLevel(ex)}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Category badge */}
+                    <View style={[styles.categoryBadge, { backgroundColor: cat.bg, borderColor: cat.color + '50' }]}>
+                      <Text style={[styles.categoryBadgeText, { color: cat.color }]}>{cat.label}</Text>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+
+            {/* Actions */}
             <View style={styles.actions}>
-              {/* Solid crimson CTA */}
+              {/* Begin Session — white pill */}
               <Pressable
                 onPress={() => router.push('/workout')}
-                style={({ pressed }) => [styles.goBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
+                style={({ pressed }) => [styles.beginBtn, { opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.975 : 1 }] }]}
               >
-                <View style={styles.goBtnBody}>
-                  <Text style={styles.goBtnText}>BEGIN SESSION</Text>
-                </View>
+                <Text style={styles.beginBtnText}>BEGIN SESSION</Text>
               </Pressable>
 
-              <GoldButton
-                label="SHUFFLE"
-                variant="ghost"
+              {/* Shuffle — ghost */}
+              <Pressable
                 onPress={() => {
                   setPhase('loading');
                   revealAnim.setValue(0);
                   forge();
                 }}
-              />
+                style={({ pressed }) => [styles.shuffleBtn, { opacity: pressed ? 0.6 : 1 }]}
+              >
+                <Text style={styles.shuffleBtnText}>SHUFFLE</Text>
+              </Pressable>
             </View>
           </ScrollView>
         </Animated.View>
@@ -215,7 +238,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
 
-  /* Loading phase */
+  /* Loading */
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
@@ -232,21 +255,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 2,
   },
-  ember1: {
-    width: 4,
-    height: 8,
-    backgroundColor: Colors.crimson,
-  },
-  ember2: {
-    width: 3,
-    height: 6,
-    backgroundColor: Colors.crimson,
-  },
-  ember3: {
-    width: 3,
-    height: 5,
-    backgroundColor: '#7A1518',
-  },
+  ember1: { width: 4, height: 8, backgroundColor: Colors.crimson },
+  ember2: { width: 3, height: 6, backgroundColor: Colors.crimson },
+  ember3: { width: 3, height: 5, backgroundColor: '#7A1518' },
   outerRing: {
     position: 'absolute',
     width: RING_SIZE + 60,
@@ -297,119 +308,155 @@ const styles = StyleSheet.create({
   forgingSub: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 13,
-    color: Colors.stoneGrey,
+    color: MUTED,
     textAlign: 'center',
   },
 
-  /* Reveal phase */
-  reveal: {
-    flex: 1,
-  },
+  /* Reveal */
+  reveal: { flex: 1 },
   revealScroll: {
-    padding: 24,
-    gap: 18,
+    paddingHorizontal: 22,
     paddingTop: 56,
+    gap: 0,
+  },
+
+  /* Header */
+  header: {
+    gap: 8,
+    marginBottom: 20,
   },
   workoutName: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 36,
+    fontSize: 38,
     color: Colors.white,
-    letterSpacing: 2.5,
+    letterSpacing: 1.5,
+    lineHeight: 42,
   },
-  workoutMeta: {
-    ...Typography.bodyMedium,
-    color: Colors.stoneGrey,
-    letterSpacing: 0.5,
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  sectionHeader: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 11,
-    letterSpacing: 2.5,
-    color: Colors.stoneGrey,
-    marginTop: 4,
+  metaItem: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 10,
+    letterSpacing: 1.5,
+    color: MUTED,
     textTransform: 'uppercase',
   },
+  metaDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.20)',
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    marginBottom: 20,
+  },
+
+  sectionLabel: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    letterSpacing: 2.5,
+    color: MUTED,
+    textTransform: 'uppercase',
+    marginBottom: 14,
+  },
+
+  /* Exercise cards */
   exerciseList: {
     gap: 8,
+    marginBottom: 28,
   },
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
     backgroundColor: Colors.surface,
     borderRadius: 6,
-    padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  exerciseCardAccent: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 3,
-    borderTopLeftRadius: 6,
-    borderBottomLeftRadius: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 14,
   },
   exerciseNum: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 22,
-    color: Colors.stoneGrey,
-    opacity: 0.5,
-    width: 32,
+    fontSize: 24,
+    color: 'rgba(255,255,255,0.18)',
+    width: 34,
+    lineHeight: 28,
   },
   exerciseInfo: {
     flex: 1,
-    gap: 3,
+    gap: 4,
   },
   exerciseName: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 0.8,
+    fontSize: 16,
+    letterSpacing: 0.3,
     color: Colors.white,
+    lineHeight: 20,
   },
-  exerciseReps: {
+  exerciseMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  exerciseMetaText: {
     fontFamily: FontFamily.dmSansMedium,
-    fontSize: 13,
-    color: Colors.stoneGrey,
+    fontSize: 12,
+    color: MUTED,
   },
-  categoryTag: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+
+  /* Category badge — pill */
+  categoryBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
     borderWidth: 1,
-    backgroundColor: 'rgba(255,255,255,0.04)',
+    alignSelf: 'center',
   },
-  categoryText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 10,
+  categoryBadgeText: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
-  actions: {
-    gap: 12,
-    marginTop: 8,
-  },
 
-  /* Solid crimson go button */
-  goBtn: {
-    borderRadius: 5,
-    overflow: 'hidden',
+  /* Actions */
+  actions: {
+    gap: 10,
   },
-  goBtnBody: {
+  beginBtn: {
     height: 56,
+    backgroundColor: Colors.white,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.crimson,
-    borderRadius: 5,
   },
-  goBtnText: {
+  beginBtnText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.white,
+    color: Colors.arenaBlack,
+    textTransform: 'uppercase',
+  },
+  shuffleBtn: {
+    height: 48,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shuffleBtnText: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 13,
+    letterSpacing: 3,
+    color: MUTED,
     textTransform: 'uppercase',
   },
 });
