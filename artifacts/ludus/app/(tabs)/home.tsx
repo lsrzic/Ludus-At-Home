@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useMemo, useRef } from 'react';
@@ -74,13 +75,20 @@ export default function HomeScreen() {
         contentPosition="center"
       />
 
+      {/* Blur layer over the background image */}
+      <BlurView
+        intensity={28}
+        tint="dark"
+        style={StyleSheet.absoluteFillObject}
+      />
+
       {/* Dark gradient overlay — fades from semi-transparent at top to opaque at bottom */}
       <LinearGradient
         colors={[
-          'rgba(14,14,14,0.45)',
-          'rgba(14,14,14,0.62)',
-          'rgba(14,14,14,0.88)',
-          'rgba(14,14,14,0.97)',
+          'rgba(14,14,14,0.52)',
+          'rgba(14,14,14,0.68)',
+          'rgba(14,14,14,0.90)',
+          'rgba(14,14,14,0.98)',
           'rgba(14,14,14,1.0)',
         ]}
         locations={[0, 0.25, 0.5, 0.72, 1]}
