@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import React, { useMemo, useRef } from 'react';
 import {
   Animated,
-  Dimensions,
   Platform,
   Pressable,
   ScrollView,
@@ -19,20 +18,20 @@ import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
 
-const { width } = Dimensions.get('window');
 const H_PAD = 22;
 
-const WORKOUT_LABELS: Record<string, { name: string; tag: string; duration: string }> = {
-  cardio:   { name: 'Engine / Cardio',        tag: 'CONDITIONING',  duration: '39 MIN' },
-  strength: { name: 'Power / Strength',        tag: 'STRENGTH',      duration: '39 MIN' },
-  hybrid:   { name: 'Foundations / All-Round', tag: 'ALL-ROUND',     duration: '42 MIN' },
+const WORKOUT_LABELS: Record<string, { name: string; nameLight: string; nameBold: string; tag: string; duration: string }> = {
+  cardio:   { name: 'Engine / Cardio',        nameLight: 'Engine /',    nameBold: 'Cardio',      tag: 'CONDITIONING',  duration: '39 MIN' },
+  strength: { name: 'Power / Strength',        nameLight: 'Power /',     nameBold: 'Strength',    tag: 'STRENGTH',      duration: '39 MIN' },
+  hybrid:   { name: 'Foundations / All-Round', nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND',     duration: '42 MIN' },
 };
 
-function getStatusShort(score: number): string {
-  if (score >= 85) return 'PEAK';
-  if (score >= 70) return 'SHARP';
-  if (score >= 55) return 'STEADY';
-  return 'MEASURED';
+function getTierLabel(score: number, tier?: string): string {
+  if (tier) return tier;
+  if (score >= 85) return 'CHAMPION';
+  if (score >= 70) return 'WARRIOR';
+  if (score >= 55) return 'GLADIATOR';
+  return 'RECRUIT';
 }
 
 export default function HomeScreen() {
@@ -50,17 +49,7 @@ export default function HomeScreen() {
     [history]
   );
 
-  const streakDays = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => {
-      const dayStart = now - (6 - i) * dayMs;
-      const done = history.some(h => h.date >= dayStart && h.date < dayStart + dayMs && h.completed);
-      return { done, isToday: i === 6 };
-    }),
-    [history]
-  );
-
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const deltaSign = readiness.delta > 0 ? '+' : '';
 
   const ctaScale = useRef(new Animated.Value(1)).current;
 
@@ -72,22 +61,47 @@ export default function HomeScreen() {
     Animated.spring(ctaScale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
   };
 
+  const displayName = profile?.name ?? 'Athlete';
+  const tierLabel = getTierLabel(readiness.score, profile?.tier);
+
   return (
     <View style={styles.root}>
+      {/* Full-bleed background image */}
+      <Image
+        source={require('@/assets/images/hero-weights.png')}
+        style={StyleSheet.absoluteFillObject}
+        contentFit="cover"
+        contentPosition="center"
+      />
+
+      {/* Dark gradient overlay — fades from semi-transparent at top to opaque at bottom */}
+      <LinearGradient
+        colors={[
+          'rgba(14,14,14,0.45)',
+          'rgba(14,14,14,0.62)',
+          'rgba(14,14,14,0.88)',
+          'rgba(14,14,14,0.97)',
+          'rgba(14,14,14,1.0)',
+        ]}
+        locations={[0, 0.25, 0.5, 0.72, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: topPad + 8, paddingBottom: 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad + 12, paddingBottom: 24 }]}
         showsVerticalScrollIndicator={false}
       >
 
-        {/* ── Header ── */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.replace('/')} style={{ padding: 4 }}>
-            <Image
-              source={require('@/assets/images/ludus-logo.png')}
-              style={styles.headerLogo}
-              contentFit="contain"
-            />
-          </Pressable>
+        {/* ── Top Bar: Avatar + Settings ── */}
+        <View style={styles.topBar}>
+          {/* Circular avatar placeholder */}
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarMonogram}>
+              {displayName.charAt(0).toUpperCase()}
+            </Text>
+          </View>
+
+          {/* Settings / menu icon */}
           <Pressable
             onPress={() => router.push('/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
@@ -96,127 +110,68 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Greeting ── */}
+        {/* ── Personalized Greeting ── */}
         <View style={styles.greeting}>
-          <Text style={styles.greetingSub}>Welcome back</Text>
-          <Text style={styles.greetingMain}>Let's Train</Text>
+          <Text style={styles.greetingHello}>Hello 👋</Text>
+          <Text style={styles.greetingName}>{displayName.toUpperCase()}</Text>
+
+          {/* Stat badge line: readiness score · tier */}
+          <View style={styles.badgeRow}>
+            <Text style={styles.badgeText}>
+              ⚡ {readiness.score} · {tierLabel}
+            </Text>
+          </View>
         </View>
 
-        {/* ── Readiness Hero + Secondary Stats ── */}
-        <View style={styles.statsBlock}>
-          {/* Primary: Readiness — flat dark card */}
-          <View style={styles.primaryStat}>
-            {/* Crimson left accent */}
-            <View style={styles.primaryStatAccent} />
+        {/* ── Your Stats: frosted-glass 2-column cards ── */}
+        <View style={styles.sectionHeadRow}>
+          <Text style={styles.sectionLabelLight}>Your</Text>
+          <Text style={styles.sectionLabelBold}> Stats</Text>
+        </View>
 
-            <View style={styles.primaryStatInner}>
-              <View style={styles.primaryStatLeft}>
-                <Text style={styles.primaryStatValue}>{readiness.score}</Text>
-                {readiness.delta !== 0 && (
-                  <Text style={[
-                    styles.primaryStatDelta,
-                    { color: readiness.delta > 0 ? Colors.crimson : Colors.stoneGrey },
-                  ]}>
-                    {deltaSign}{readiness.delta}
-                  </Text>
-                )}
-              </View>
-              <View style={styles.primaryStatRight}>
-                <Text style={styles.primaryStatLabel}>READINESS</Text>
-                <Text style={styles.primaryStatStatus}>{getStatusShort(readiness.score)}</Text>
-              </View>
-            </View>
+        <View style={styles.statsRow}>
+          {/* Streak card */}
+          <View style={styles.glassCard}>
+            <Text style={styles.glassCardValue}>{streak}</Text>
+            <Text style={styles.glassCardLabel}>DAY STREAK</Text>
           </View>
 
-          {/* Secondary stats — flat dark cards */}
-          <View style={styles.secondaryRow}>
-            {/* Streak card */}
-            <View style={[styles.secondaryStat, styles.flatCard]}>
-              <Text style={styles.secondaryValue}>{streak}</Text>
-              <Text style={styles.secondaryLabel}>DAY STREAK</Text>
-            </View>
-            {/* Week card */}
-            <View style={[styles.secondaryStat, styles.flatCard]}>
-              <Text style={styles.secondaryValue}>{weeklyVolume}</Text>
-              <Text style={styles.secondaryLabel}>THIS WEEK</Text>
-            </View>
+          {/* Weekly volume card */}
+          <View style={styles.glassCard}>
+            <Text style={styles.glassCardValue}>{weeklyVolume}</Text>
+            <Text style={styles.glassCardLabel}>THIS WEEK</Text>
           </View>
         </View>
 
         {/* ── Today's Workout ── */}
-        <View style={styles.sectionBlock}>
-          <View style={styles.sectionHeadRow}>
-            <Text style={styles.sectionTitle}>Today's Workout</Text>
-            <Text style={styles.sectionMeta}>{workout.duration}</Text>
+        <View style={styles.workoutSection}>
+          <View style={styles.workoutHeadRow}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+              <Text style={styles.sectionLabelLight}>Today's</Text>
+              <Text style={styles.sectionLabelBold}> Workout</Text>
+            </View>
+            <Text style={styles.workoutDuration}>{workout.duration}</Text>
           </View>
 
+          {/* Workout name with mixed-weight treatment */}
+          <View style={styles.workoutNameRow}>
+            <Text style={styles.workoutNameLight}>{workout.nameLight} </Text>
+            <Text style={styles.workoutNameBold}>{workout.nameBold}</Text>
+          </View>
+          <Text style={styles.workoutTag}>{workout.tag}</Text>
+
+          {/* Enter the Arena CTA — matte glass button */}
           <Pressable
             onPress={() => router.push('/generate')}
-            style={({ pressed }) => [styles.workoutCard, { opacity: pressed ? 0.94 : 1 }]}
+            onPressIn={handleCtaPressIn}
+            onPressOut={handleCtaPressOut}
           >
-            <Image
-              source={require('@/assets/images/hero-weights.png')}
-              style={StyleSheet.absoluteFillObject}
-              contentFit="cover"
-              contentPosition="center"
-            />
-            <LinearGradient
-              colors={['transparent', 'rgba(5,3,0,0.5)', 'rgba(5,3,0,0.72)', 'rgba(3,2,0,0.97)']}
-              locations={[0.15, 0.5, 0.72, 1]}
-              style={StyleSheet.absoluteFillObject}
-            />
-
-            {/* Status chip — clean capsule */}
-            <View style={styles.statusChip}>
-              <View style={[styles.statusDot, {
-                backgroundColor: readiness.score >= 70 ? Colors.crimson : Colors.stoneGrey,
-              }]} />
-              <Text style={styles.statusChipText}>{getStatusShort(readiness.score)}</Text>
-            </View>
-
-            <View style={styles.workoutFooter}>
-              <Text style={styles.workoutTag}>{workout.tag}</Text>
-              <Text style={styles.workoutName}>{workout.name}</Text>
-              <Text style={styles.workoutCta}>Tap to generate →</Text>
-            </View>
-          </Pressable>
-        </View>
-
-        {/* ── Enter the Arena CTA — solid crimson button ── */}
-        <Pressable
-          onPress={() => router.push('/generate')}
-          onPressIn={handleCtaPressIn}
-          onPressOut={handleCtaPressOut}
-        >
-          <Animated.View style={[styles.ctaOuter, { transform: [{ scale: ctaScale }] }]}>
-            <View style={styles.ctaBody}>
-              <Text style={styles.ctaText}>ENTER THE ARENA</Text>
-            </View>
-          </Animated.View>
-        </Pressable>
-
-        {/* ── 7-Day Week View ── */}
-        <View style={styles.weekSection}>
-          <View style={styles.weekHeader}>
-            <Text style={styles.weekLabel}>THIS WEEK</Text>
-            {streak > 0 && (
-              <Text style={styles.weekStreak}>{streak} DAY STREAK</Text>
-            )}
-          </View>
-          <View style={styles.weekRow}>
-            {streakDays.map((d, i) => (
-              <View key={i} style={styles.dayCol}>
-                <View style={[
-                  styles.dayDiamond,
-                  d.done && styles.dayDiamondDone,
-                  d.isToday && !d.done && styles.dayDiamondToday,
-                ]} />
-                <Text style={[styles.dayLabel, d.isToday && styles.dayLabelToday]}>
-                  {['M', 'T', 'W', 'T', 'F', 'S', 'S'][i]}
-                </Text>
+            <Animated.View style={[styles.ctaOuter, { transform: [{ scale: ctaScale }] }]}>
+              <View style={styles.ctaBody}>
+                <Text style={styles.ctaText}>ENTER THE ARENA</Text>
               </View>
-            ))}
-          </View>
+            </Animated.View>
+          </Pressable>
         </View>
 
       </ScrollView>
@@ -236,15 +191,28 @@ const styles = StyleSheet.create({
     gap: 0,
   },
 
-  header: {
+  /* Top bar */
+  topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 28,
   },
-  headerLogo: {
-    width: width * 0.28,
-    height: width * 0.28 * 0.72,
+  avatarCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.20)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarMonogram: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 18,
+    color: Colors.white,
+    letterSpacing: 0.5,
   },
   iconBtn: {
     padding: 8,
@@ -252,200 +220,134 @@ const styles = StyleSheet.create({
   iconBtnText: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 22,
-    color: Colors.stoneGrey,
+    color: 'rgba(255,255,255,0.65)',
   },
 
+  /* Greeting */
   greeting: {
-    marginBottom: 20,
+    marginBottom: 32,
   },
-  greetingSub: {
+  greetingHello: {
     fontFamily: FontFamily.dmSansRegular,
-    fontSize: 13,
-    color: Colors.stoneGrey,
-    letterSpacing: 0.1,
+    fontSize: 18,
+    color: 'rgba(255,255,255,0.80)',
     marginBottom: 2,
   },
-  greetingMain: {
+  greetingName: {
     ...Typography.heading,
     color: Colors.white,
+    lineHeight: 56,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  badgeText: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 12,
+    color: Colors.crimson,
+    letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
 
-  /* Stats block */
-  statsBlock: {
-    gap: 6,
-    marginBottom: 22,
-  },
-
-  /* Primary stat — flat dark card */
-  primaryStat: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 20,
-    paddingVertical: 18,
+  /* Section headings — mixed-weight */
+  sectionHeadRow: {
     flexDirection: 'row',
-    overflow: 'hidden',
-    borderRadius: 6,
-    backgroundColor: Colors.surface,
+    alignItems: 'baseline',
+    marginBottom: 12,
   },
-  primaryStatAccent: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: 3,
-    borderTopLeftRadius: 6,
-    borderBottomLeftRadius: 6,
-    backgroundColor: Colors.crimson,
-  },
-  primaryStatInner: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-  },
-  primaryStatLeft: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-  },
-  primaryStatValue: {
-    ...Typography.heroNumber,
-    color: Colors.white,
-  },
-  primaryStatDelta: {
+  sectionLabelLight: {
     fontFamily: FontFamily.barlowRegular,
-    fontSize: 16,
-    paddingBottom: 8,
+    fontSize: 18,
+    color: 'rgba(255,255,255,0.55)',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
-  primaryStatRight: {
-    alignItems: 'flex-end',
-    paddingBottom: 6,
-    gap: 3,
-  },
-  primaryStatLabel: {
-    ...Typography.label,
-    color: Colors.stoneGrey,
-    letterSpacing: 2,
-  },
-  primaryStatStatus: {
+  sectionLabelBold: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 13,
-    color: Colors.crimson,
-    letterSpacing: 2,
+    fontSize: 18,
+    color: Colors.white,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
 
-  /* Secondary stats row — flat dark cards */
-  secondaryRow: {
+  /* Frosted glass stat cards */
+  statsRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 10,
+    marginBottom: 32,
   },
-  secondaryStat: {
+  glassCard: {
     flex: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    gap: 3,
-  },
-  flatCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: 'rgba(26,26,26,0.72)',
     borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 6,
+    borderColor: 'rgba(255,255,255,0.10)',
+    borderRadius: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    gap: 4,
   },
-  secondaryValue: {
+  glassCardValue: {
     ...Typography.statMedium,
     color: Colors.white,
+    fontSize: 34,
   },
-  secondaryLabel: {
-    ...Typography.labelSmall,
-    color: Colors.stoneGrey,
+  glassCardLabel: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    color: 'rgba(255,255,255,0.50)',
+    letterSpacing: 2,
   },
 
-  /* Section */
-  sectionBlock: {
-    gap: 12,
-    marginBottom: 18,
+  /* Today's Workout section */
+  workoutSection: {
+    gap: 10,
   },
-  sectionHeadRow: {
+  workoutHeadRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
   },
-  sectionTitle: {
-    ...Typography.sectionTitle,
-    color: Colors.white,
-    textTransform: 'uppercase',
-  },
-  sectionMeta: {
+  workoutDuration: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 12,
-    color: Colors.stoneGrey,
+    color: 'rgba(255,255,255,0.45)',
     letterSpacing: 1.5,
   },
-
-  /* Workout Card */
-  workoutCard: {
-    width: '100%',
-    height: 210,
-    borderRadius: 6,
-    overflow: 'hidden',
-    backgroundColor: '#1A1A1A',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  statusChip: {
-    position: 'absolute',
-    top: 14,
-    left: 14,
+  workoutNameRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.18)',
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    marginTop: 2,
   },
-  statusDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 1,
+  workoutNameLight: {
+    fontFamily: FontFamily.barlowRegular,
+    fontSize: 32,
+    color: 'rgba(255,255,255,0.55)',
+    letterSpacing: 0.5,
+    lineHeight: 36,
   },
-  statusChipText: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
+  workoutNameBold: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 32,
     color: Colors.white,
-    letterSpacing: 1.2,
-  },
-  workoutFooter: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    padding: 18,
-    gap: 3,
+    letterSpacing: 0.5,
+    lineHeight: 36,
   },
   workoutTag: {
-    ...Typography.tag,
-    color: Colors.stoneGrey,
-    textTransform: 'uppercase',
-  },
-  workoutName: {
-    ...Typography.cardTitle,
-    color: Colors.white,
-  },
-  workoutCta: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 12,
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
     color: 'rgba(255,255,255,0.40)',
-    marginTop: 4,
+    letterSpacing: 2.5,
+    textTransform: 'uppercase',
+    marginBottom: 4,
   },
 
-  /* CTA — solid crimson button */
+  /* CTA — matte glass button */
   ctaOuter: {
-    borderRadius: 6,
-    marginBottom: 22,
+    borderRadius: 10,
+    marginTop: 6,
     overflow: 'hidden',
   },
   ctaBody: {
@@ -453,7 +355,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.crimson,
-    borderRadius: 6,
+    borderRadius: 10,
   },
   ctaText: {
     fontFamily: FontFamily.barlowBold,
@@ -461,64 +363,5 @@ const styles = StyleSheet.create({
     letterSpacing: 4,
     color: Colors.white,
     textTransform: 'uppercase',
-  },
-
-  /* Week view */
-  weekSection: {
-    gap: 12,
-    paddingBottom: 8,
-  },
-  weekHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  weekLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
-    color: Colors.stoneGrey,
-    letterSpacing: 2,
-  },
-  weekStreak: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
-    color: Colors.crimson,
-    letterSpacing: 0.5,
-  },
-  weekRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  dayCol: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 7,
-  },
-  dayDiamond: {
-    width: 10,
-    height: 10,
-    borderRadius: 2,
-    backgroundColor: Colors.border,
-    transform: [{ rotate: '45deg' }],
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.06)',
-  },
-  dayDiamondDone: {
-    backgroundColor: Colors.crimson,
-    borderColor: Colors.crimson,
-  },
-  dayDiamondToday: {
-    borderWidth: 1.5,
-    borderColor: Colors.crimson,
-    backgroundColor: 'transparent',
-  },
-  dayLabel: {
-    fontFamily: FontFamily.dmSansMedium,
-    fontSize: 9,
-    color: Colors.stoneGrey,
-    letterSpacing: 0.5,
-  },
-  dayLabelToday: {
-    color: Colors.crimson,
   },
 });
