@@ -20,11 +20,13 @@ import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
 
 const H_PAD = 22;
+const MUTED = 'rgba(255,255,255,0.42)';
+const DIVIDER = 'rgba(255,255,255,0.12)';
 
-const WORKOUT_LABELS: Record<string, { name: string; nameLight: string; nameBold: string; tag: string; duration: string }> = {
-  cardio:   { name: 'Engine / Cardio',        nameLight: 'Engine /',    nameBold: 'Cardio',      tag: 'CONDITIONING',  duration: '39 MIN' },
-  strength: { name: 'Power / Strength',        nameLight: 'Power /',     nameBold: 'Strength',    tag: 'STRENGTH',      duration: '39 MIN' },
-  hybrid:   { name: 'Foundations / All-Round', nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND',     duration: '42 MIN' },
+const WORKOUT_LABELS: Record<string, { nameLight: string; nameBold: string; tag: string; duration: string }> = {
+  cardio:   { nameLight: 'Engine /',      nameBold: 'Cardio',    tag: 'CONDITIONING', duration: '39 MIN' },
+  strength: { nameLight: 'Power /',       nameBold: 'Strength',  tag: 'STRENGTH',     duration: '39 MIN' },
+  hybrid:   { nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND',    duration: '42 MIN' },
 };
 
 function getTierLabel(score: number, tier?: string): string {
@@ -75,14 +77,10 @@ export default function HomeScreen() {
         contentPosition="center"
       />
 
-      {/* Blur layer over the background image */}
-      <BlurView
-        intensity={28}
-        tint="dark"
-        style={StyleSheet.absoluteFillObject}
-      />
+      {/* Blur layer */}
+      <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
 
-      {/* Dark gradient overlay — fades from semi-transparent at top to opaque at bottom */}
+      {/* Dark gradient overlay */}
       <LinearGradient
         colors={[
           'rgba(14,14,14,0.52)',
@@ -100,16 +98,13 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
 
-        {/* ── Top Bar: Avatar + Settings ── */}
+        {/* ── Top Bar ── */}
         <View style={styles.topBar}>
-          {/* Circular avatar placeholder */}
           <View style={styles.avatarCircle}>
             <Text style={styles.avatarMonogram}>
               {displayName.charAt(0).toUpperCase()}
             </Text>
           </View>
-
-          {/* Settings / menu icon */}
           <Pressable
             onPress={() => router.push('/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
@@ -118,50 +113,31 @@ export default function HomeScreen() {
           </Pressable>
         </View>
 
-        {/* ── Personalized Greeting ── */}
+        {/* ── Greeting ── */}
         <View style={styles.greeting}>
-          <Text style={styles.greetingHello}>Hello 👋</Text>
           <Text style={styles.greetingName}>{displayName.toUpperCase()}</Text>
-
-          {/* Stat badge line: readiness score · tier */}
-          <View style={styles.badgeRow}>
-            <Text style={styles.badgeText}>
-              ⚡ {readiness.score} · {tierLabel}
-            </Text>
-          </View>
+          <Text style={styles.greetingBadge}>
+            {readiness.score} · {tierLabel}
+          </Text>
         </View>
 
-        {/* ── Your Stats: frosted-glass 2-column cards ── */}
-        <View style={styles.sectionHeadRow}>
-          <Text style={styles.sectionLabelLight}>Your</Text>
-          <Text style={styles.sectionLabelBold}> Stats</Text>
-        </View>
-
+        {/* ── Stats — bare numbers, no cards ── */}
         <View style={styles.statsRow}>
-          {/* Streak card */}
-          <View style={styles.glassCard}>
-            <Text style={styles.glassCardValue}>{streak}</Text>
-            <Text style={styles.glassCardLabel}>DAY STREAK</Text>
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>{streak}</Text>
+            <Text style={styles.statLabel}>DAY STREAK</Text>
           </View>
-
-          {/* Weekly volume card */}
-          <View style={styles.glassCard}>
-            <Text style={styles.glassCardValue}>{weeklyVolume}</Text>
-            <Text style={styles.glassCardLabel}>THIS WEEK</Text>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statValue}>{weeklyVolume}</Text>
+            <Text style={styles.statLabel}>THIS WEEK</Text>
           </View>
         </View>
 
         {/* ── Today's Workout ── */}
         <View style={styles.workoutSection}>
-          <View style={styles.workoutHeadRow}>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-              <Text style={styles.sectionLabelLight}>Today's</Text>
-              <Text style={styles.sectionLabelBold}> Workout</Text>
-            </View>
-            <Text style={styles.workoutDuration}>{workout.duration}</Text>
-          </View>
+          <Text style={styles.sectionLabel}>TODAY'S WORKOUT</Text>
 
-          {/* Hero image card — tappable, full width */}
           <Pressable
             onPress={() => router.push('/generate')}
             onPressIn={handleCtaPressIn}
@@ -180,24 +156,21 @@ export default function HomeScreen() {
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               />
 
-              {/* Duration chip — top right */}
               <View style={styles.durationChip}>
                 <Text style={styles.durationChipText}>{workout.duration}</Text>
               </View>
 
-              {/* Card footer */}
               <View style={styles.workoutCardFooter}>
                 <Text style={styles.workoutTag}>{workout.tag}</Text>
                 <View style={styles.workoutNameRow}>
                   <Text style={styles.workoutNameLight}>{workout.nameLight} </Text>
                   <Text style={styles.workoutNameBold}>{workout.nameBold}</Text>
                 </View>
-                <Text style={styles.workoutCardCta}>Tap to generate →</Text>
               </View>
             </Animated.View>
           </Pressable>
 
-          {/* Enter the Arena CTA */}
+          {/* CTA */}
           <Pressable
             onPress={() => router.push('/generate')}
             onPressIn={handleCtaPressIn}
@@ -225,7 +198,6 @@ const styles = StyleSheet.create({
   },
   scroll: {
     paddingHorizontal: H_PAD,
-    gap: 0,
   },
 
   /* Top bar */
@@ -233,23 +205,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 32,
   },
   avatarCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.10)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.20)',
+    borderColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarMonogram: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 18,
+    fontSize: 16,
     color: Colors.white,
-    letterSpacing: 0.5,
   },
   iconBtn: {
     padding: 8,
@@ -257,105 +228,73 @@ const styles = StyleSheet.create({
   iconBtnText: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 22,
-    color: 'rgba(255,255,255,0.65)',
+    color: MUTED,
   },
 
   /* Greeting */
   greeting: {
-    marginBottom: 32,
-  },
-  greetingHello: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 18,
-    color: 'rgba(255,255,255,0.80)',
-    marginBottom: 2,
+    marginBottom: 28,
+    gap: 6,
   },
   greetingName: {
     ...Typography.heading,
     color: Colors.white,
     lineHeight: 56,
   },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  badgeText: {
+  greetingBadge: {
     fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 12,
-    color: Colors.crimson,
-    letterSpacing: 1.5,
+    fontSize: 11,
+    color: '#ffc003',
+    letterSpacing: 2,
     textTransform: 'uppercase',
   },
 
-  /* Section headings — mixed-weight */
-  sectionHeadRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    marginBottom: 12,
-  },
-  sectionLabelLight: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 18,
-    color: 'rgba(255,255,255,0.55)',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  sectionLabelBold: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 18,
-    color: Colors.white,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-
-  /* Frosted glass stat cards */
+  /* Stats — bare, no cards */
   statsRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 32,
+    alignItems: 'center',
+    marginBottom: 36,
+    gap: 24,
   },
-  glassCard: {
-    flex: 1,
-    backgroundColor: 'rgba(26,26,26,0.72)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-    borderRadius: 14,
-    paddingHorizontal: 18,
-    paddingVertical: 16,
+  statItem: {
     gap: 4,
   },
-  glassCardValue: {
-    ...Typography.statMedium,
+  statValue: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 36,
     color: Colors.white,
-    fontSize: 34,
+    lineHeight: 38,
   },
-  glassCardLabel: {
+  statLabel: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
-    color: 'rgba(255,255,255,0.50)',
+    color: MUTED,
     letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: DIVIDER,
   },
 
-  /* Today's Workout section */
+  /* Workout section */
   workoutSection: {
     gap: 10,
   },
-  workoutHeadRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
+  sectionLabel: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    color: MUTED,
+    letterSpacing: 2.5,
+    textTransform: 'uppercase',
+    marginBottom: 2,
   },
-  workoutDuration: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 1.5,
-  },
-  /* Hero image card */
+
+  /* Workout card */
   workoutCard: {
     width: '100%',
-    height: 220,
+    height: 230,
     borderRadius: 6,
     overflow: 'hidden',
     backgroundColor: '#181818',
@@ -364,7 +303,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 14,
     right: 14,
-    backgroundColor: 'rgba(0,0,0,0.58)',
+    backgroundColor: 'rgba(0,0,0,0.55)',
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 3,
@@ -381,12 +320,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     padding: 16,
-    gap: 2,
+    gap: 4,
   },
   workoutTag: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
-    color: 'rgba(255,192,3,0.85)',
+    color: '#ffc003',
     letterSpacing: 3,
     textTransform: 'uppercase',
   },
@@ -394,33 +333,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     flexWrap: 'wrap',
-    marginTop: 2,
   },
   workoutNameLight: {
     fontFamily: FontFamily.barlowRegular,
     fontSize: 28,
-    color: 'rgba(255,255,255,0.65)',
-    letterSpacing: 0.3,
+    color: 'rgba(255,255,255,0.60)',
     lineHeight: 32,
   },
   workoutNameBold: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 28,
     color: Colors.white,
-    letterSpacing: 0.3,
     lineHeight: 32,
-  },
-  workoutCardCta: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.40)',
-    marginTop: 5,
   },
 
   /* CTA */
   ctaOuter: {
     borderRadius: 999,
-    marginTop: 6,
+    marginTop: 2,
     overflow: 'hidden',
   },
   ctaContent: {
