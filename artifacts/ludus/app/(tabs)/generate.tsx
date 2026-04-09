@@ -1,4 +1,5 @@
 import { Feather } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -173,17 +174,22 @@ export default function GenerateScreen() {
                 const cat = CATEGORY_CONFIG[ex.category] ?? CATEGORY_CONFIG.hybrid;
                 return (
                   <View key={ex.id} style={styles.exerciseCard}>
-                    {/* Index number */}
-                    <Text style={styles.exerciseNum}>{String(i + 1).padStart(2, '0')}</Text>
+                    {/* Thumbnail */}
+                    <View style={styles.thumbWrap}>
+                      <Image
+                        source={{ uri: ex.imageUrl }}
+                        style={styles.thumb}
+                        contentFit="cover"
+                        contentPosition="center"
+                      />
+                      {/* Subtle dark scrim so text doesn't bleed */}
+                      <View style={styles.thumbScrim} />
+                    </View>
 
                     {/* Name + reps */}
                     <View style={styles.exerciseInfo}>
                       <Text style={styles.exerciseName}>{ex.name}</Text>
-                      <View style={styles.exerciseMeta}>
-                        <Text style={styles.exerciseMetaText}>
-                          {repsForLevel(ex)}
-                        </Text>
-                      </View>
+                      <Text style={styles.exerciseMetaText}>{repsForLevel(ex)}</Text>
                     </View>
 
                     {/* Category badge */}
@@ -378,20 +384,28 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 1,
     borderColor: Colors.border,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    overflow: 'hidden',
     gap: 14,
+    paddingRight: 14,
   },
-  exerciseNum: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 24,
-    color: 'rgba(255,255,255,0.18)',
-    width: 34,
-    lineHeight: 28,
+  thumbWrap: {
+    width: 72,
+    height: 72,
+    flexShrink: 0,
+    position: 'relative',
+  },
+  thumb: {
+    width: 72,
+    height: 72,
+  },
+  thumbScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.22)',
   },
   exerciseInfo: {
     flex: 1,
     gap: 4,
+    paddingVertical: 14,
   },
   exerciseName: {
     fontFamily: FontFamily.barlowBold,
@@ -399,11 +413,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     color: Colors.white,
     lineHeight: 20,
-  },
-  exerciseMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   exerciseMetaText: {
     fontFamily: FontFamily.dmSansMedium,
