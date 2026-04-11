@@ -125,12 +125,12 @@ export default function HomeScreen() {
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{streak}</Text>
-            <Text style={styles.statLabel}>DAY STREAK</Text>
+            <Text style={styles.statLabel}>Day streak</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{weeklyVolume}</Text>
-            <Text style={styles.statLabel}>THIS WEEK</Text>
+            <Text style={styles.statLabel}>This week</Text>
           </View>
         </View>
 
@@ -270,7 +270,6 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: MUTED,
     letterSpacing: 2,
-    textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,

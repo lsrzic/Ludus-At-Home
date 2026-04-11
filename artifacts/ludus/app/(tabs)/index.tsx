@@ -383,7 +383,7 @@ export default function SplashScreen() {
                   />
                 </View>
 
-                <Text style={styles.ctaLabel}>GET STARTED</Text>
+                <Text style={styles.ctaLabel}>BUILD MY PLAN</Text>
 
                 {/* Brightness dim overlay: appears on press (sinking effect) */}
                 <Animated.View

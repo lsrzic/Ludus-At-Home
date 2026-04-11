@@ -31,7 +31,6 @@ export default function TrialScreen() {
   const { profile } = useUser();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const badgePulse = useRef(new Animated.Value(1)).current;
 
   const topPad = IS_WEB ? 60 : insets.top;
   const botPad = IS_WEB ? 34 : insets.bottom;
@@ -42,13 +41,6 @@ export default function TrialScreen() {
       duration: 800,
       useNativeDriver: true,
     }).start();
-
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(badgePulse, { toValue: 1.06, duration: 1200, useNativeDriver: true }),
-        Animated.timing(badgePulse, { toValue: 1, duration: 1200, useNativeDriver: true }),
-      ])
-    ).start();
   }, []);
 
   const name = profile?.name;
@@ -64,12 +56,12 @@ export default function TrialScreen() {
 
           {/* Badge — solid crimson circle */}
           <View style={styles.badgeContainer}>
-            <Animated.View style={[styles.badgeOuter, { transform: [{ scale: badgePulse }] }]}>
+            <View style={styles.badgeOuter}>
               <View style={styles.badgeInner}>
                 <Text style={styles.badgeNumber}>7</Text>
                 <Text style={styles.badgeLabel}>DAYS FREE</Text>
               </View>
-            </Animated.View>
+            </View>
           </View>
 
           {/* Headline */}
@@ -144,11 +136,7 @@ function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
         <Text style={styles.perkTitle}>{perk.title}</Text>
         <Text style={styles.perkDesc}>{perk.desc}</Text>
       </View>
-      <View style={styles.checkCircle}>
-        <View style={styles.checkCircleFill}>
-          <Feather name="check" size={13} color={Colors.white} />
-        </View>
-      </View>
+      <Feather name="check" size={16} color={Colors.crimson} style={{ marginLeft: 10 }} />
     </>
   );
 }
@@ -309,20 +297,6 @@ const styles = StyleSheet.create({
     color: Colors.stoneGrey,
     lineHeight: 17,
   },
-  checkCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    overflow: 'hidden',
-    marginLeft: 10,
-  },
-  checkCircleFill: {
-    flex: 1,
-    backgroundColor: Colors.crimson,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
   /* Pricing CTA */
   pricingCta: {
     width: '100%',
