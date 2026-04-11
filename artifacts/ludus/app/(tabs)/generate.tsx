@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
@@ -120,12 +120,13 @@ export default function GenerateScreen() {
       <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
       <LinearGradient
         colors={[
-          'rgba(14,14,14,0.60)',
-          'rgba(14,14,14,0.78)',
-          'rgba(14,14,14,0.94)',
+          'rgba(14,14,14,0.52)',
+          'rgba(14,14,14,0.68)',
+          'rgba(14,14,14,0.90)',
+          'rgba(14,14,14,0.98)',
           'rgba(14,14,14,1.0)',
         ]}
-        locations={[0, 0.3, 0.6, 1]}
+        locations={[0, 0.25, 0.5, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
 
@@ -171,13 +172,8 @@ export default function GenerateScreen() {
           >
             {/* Header */}
             <View style={styles.header}>
-              <View style={styles.headerAccentRow}>
-                <View style={styles.goldBar} />
-                <View style={styles.headerTextBlock}>
-                  <Text style={styles.headerEyebrow}>TODAY'S SESSION</Text>
-                  <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
-                </View>
-              </View>
+              <Text style={styles.headerEyebrow}>TODAY'S SESSION</Text>
+              <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
               <View style={styles.metaRow}>
                 <Text style={styles.metaItem}>{workout.rounds.length} ROUNDS</Text>
                 <View style={styles.metaDot} />
@@ -201,6 +197,10 @@ export default function GenerateScreen() {
                 const cat = CATEGORY_CONFIG[ex.category] ?? CATEGORY_CONFIG.hybrid;
                 return (
                   <View key={ex.id} style={styles.exerciseCard}>
+                    {/* Glass background */}
+                    <BlurView intensity={12} tint="dark" style={StyleSheet.absoluteFillObject} />
+                    <View style={styles.cardGlassFill} />
+
                     {/* Category left strip */}
                     <View style={[styles.cardStrip, { backgroundColor: cat.color }]} />
                     {/* Thumbnail */}
@@ -329,15 +329,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gold,
   },
   forgingText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 30,
+    ...Typography.heroTitle,
     color: Colors.gold,
-    letterSpacing: 3,
     textAlign: 'center',
   },
   forgingSub: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 13,
+    ...Typography.bodySmall,
     color: MUTED,
     textAlign: 'center',
   },
@@ -352,47 +349,26 @@ const styles = StyleSheet.create({
 
   /* Header */
   header: {
-    gap: 12,
+    gap: 8,
     marginBottom: 24,
   },
-  headerAccentRow: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    gap: 14,
-  },
-  goldBar: {
-    width: 3,
-    backgroundColor: Colors.gold,
-    borderRadius: 2,
-    minHeight: 52,
-  },
-  headerTextBlock: {
-    flex: 1,
-    gap: 4,
-  },
   headerEyebrow: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: Colors.gold,
     textTransform: 'uppercase',
   },
   workoutName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 42,
+    ...Typography.heroTitle,
     color: Colors.white,
-    letterSpacing: 1,
-    lineHeight: 46,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    marginTop: 4,
   },
   metaItem: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
-    letterSpacing: 1.5,
+    ...Typography.label,
     color: MUTED,
     textTransform: 'uppercase',
   },
@@ -410,9 +386,7 @@ const styles = StyleSheet.create({
   },
 
   sectionLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: MUTED,
     textTransform: 'uppercase',
     marginBottom: 14,
@@ -426,13 +400,17 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(26,26,26,0.85)',
+    backgroundColor: Colors.glass.baseFill,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.12)',
+    borderColor: Colors.glass.borderSubtle,
     overflow: 'hidden',
     gap: 12,
     paddingRight: 14,
+  },
+  cardGlassFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: Colors.glass.baseFill,
   },
   cardStrip: {
     width: 3,
@@ -459,15 +437,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   exerciseName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 16,
-    letterSpacing: 0.3,
+    ...Typography.sectionTitle,
     color: Colors.white,
     lineHeight: 20,
   },
   exerciseMetaText: {
-    fontFamily: FontFamily.dmSansMedium,
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: MUTED,
   },
 
@@ -475,14 +450,12 @@ const styles = StyleSheet.create({
   categoryBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 4,
     borderWidth: 1,
     alignSelf: 'center',
   },
   categoryBadgeText: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 1,
+    ...Typography.label,
     textTransform: 'uppercase',
   },
 
