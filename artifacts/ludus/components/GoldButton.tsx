@@ -13,6 +13,7 @@ import LiquidGlassButton, {
   DANGER_GLASS,
   GHOST_GLASS,
   GOLD_GLASS,
+  MIRROR_GLASS,
   LiquidGlassButtonHandle,
 } from './LiquidGlassButton';
 
@@ -21,7 +22,7 @@ interface Props {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'ghost' | 'danger' | 'mirror';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -31,14 +32,24 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
   const handlePressIn = () => glassRef.current?.animatePressIn();
   const handlePressOut = () => glassRef.current?.animatePressOut();
 
-  const glass = variant === 'danger' ? DANGER_GLASS : variant === 'ghost' ? GHOST_GLASS : GOLD_GLASS;
+  const glass =
+    variant === 'danger'
+      ? DANGER_GLASS
+      : variant === 'ghost'
+      ? GHOST_GLASS
+      : variant === 'mirror'
+      ? MIRROR_GLASS
+      : GOLD_GLASS;
   const borderRadius = variant === 'primary' ? 999 : 6;
 
-  const textStyle = variant === 'primary'
-    ? styles.primaryText
-    : variant === 'ghost'
-    ? styles.ghostText
-    : styles.dangerText;
+  const textStyle =
+    variant === 'primary'
+      ? styles.primaryText
+      : variant === 'mirror'
+      ? styles.mirrorText
+      : variant === 'ghost'
+      ? styles.ghostText
+      : styles.dangerText;
 
   const pressableStyle = variant === 'primary' ? styles.pressablePrimary : styles.pressableSecondary;
 
@@ -58,7 +69,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
         style={[styles.pressableBase, pressableStyle]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : Colors.stoneGrey} />
+          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : variant === 'mirror' ? '#ffffff' : Colors.stoneGrey} />
         ) : (
           <Text style={textStyle}>{label}</Text>
         )}
@@ -99,6 +110,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 2.5,
     color: '#FF8080',
+    textTransform: 'uppercase',
+  },
+  mirrorText: {
+    fontFamily: FontFamily.barlowRegular,
+    fontSize: 14,
+    letterSpacing: 2,
+    color: '#ffffff',
     textTransform: 'uppercase',
   },
 });

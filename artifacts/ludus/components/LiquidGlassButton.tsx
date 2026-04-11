@@ -1,10 +1,12 @@
 import React, { useImperativeHandle, useRef } from 'react';
 import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export interface GlassConfig {
   tintColor: string;
   borderColor: string;
   solidFill?: string;
+  mirror?: boolean;
 }
 
 export const GOLD_GLASS: GlassConfig = {
@@ -23,6 +25,13 @@ export const DANGER_GLASS: GlassConfig = {
   tintColor: '#E84040',
   borderColor: 'rgba(232,64,64,0.55)',
   solidFill: 'transparent',
+};
+
+export const MIRROR_GLASS: GlassConfig = {
+  tintColor: '#ffffff',
+  borderColor: 'rgba(220,235,255,0.75)',
+  solidFill: 'rgba(160,185,220,0.18)',
+  mirror: true,
 };
 
 export interface LiquidGlassButtonHandle {
@@ -71,6 +80,33 @@ export default function LiquidGlassButton({
           },
         ]}
       >
+        {glass.mirror && (
+          <>
+            <LinearGradient
+              colors={[
+                'rgba(255,255,255,0.55)',
+                'rgba(200,220,255,0.18)',
+                'rgba(180,160,240,0.10)',
+                'rgba(120,200,255,0.14)',
+                'rgba(255,255,255,0.04)',
+              ]}
+              locations={[0, 0.18, 0.45, 0.72, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[StyleSheet.absoluteFillObject, { borderRadius }]}
+            />
+            <LinearGradient
+              colors={[
+                'rgba(255,255,255,0.60)',
+                'rgba(255,255,255,0.00)',
+              ]}
+              locations={[0, 1]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 0.28 }}
+              style={[StyleSheet.absoluteFillObject, { borderRadius }]}
+            />
+          </>
+        )}
         <View style={styles.content}>{children}</View>
       </View>
     </Animated.View>
