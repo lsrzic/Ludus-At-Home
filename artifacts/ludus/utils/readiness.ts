@@ -1,5 +1,63 @@
 import { WorkoutHistoryEntry } from '@/context/UserContext';
 
+export function calculate30DayActivity(history: WorkoutHistoryEntry[]): boolean[] {
+  const dayMs = 86400000;
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const result: boolean[] = [];
+  for (let i = 29; i >= 0; i--) {
+    const dayStart = todayMidnight - i * dayMs;
+    const dayEnd = dayStart + dayMs;
+    const trained = history.some(h => h.completed && h.date >= dayStart && h.date < dayEnd);
+    result.push(trained);
+  }
+  return result;
+}
+
+function getCalendarDayStart(offsetDays: number): number {
+  const now = new Date();
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return midnight - offsetDays * 86400000;
+}
+
+export function calculateLongestStreak(history: WorkoutHistoryEntry[]): number {
+  if (history.length === 0) return 0;
+  const completed = history.filter(h => h.completed);
+  if (completed.length === 0) return 0;
+
+  const earliest = Math.min(...completed.map(h => h.date));
+  const todayStart = getCalendarDayStart(0);
+  const totalDays = Math.ceil((todayStart - earliest) / 86400000) + 1;
+  const windowDays = Math.min(totalDays, 365);
+
+  let longest = 0;
+  let current = 0;
+  for (let i = windowDays - 1; i >= 0; i--) {
+    const dayStart = getCalendarDayStart(i);
+    const dayEnd = dayStart + 86400000;
+    const trained = completed.some(h => h.date >= dayStart && h.date < dayEnd);
+    if (trained) {
+      current++;
+      if (current > longest) longest = current;
+    } else {
+      current = 0;
+    }
+  }
+  return longest;
+}
+
+export function calculateCurrentStreak(history: WorkoutHistoryEntry[]): number {
+  let count = 0;
+  for (let i = 0; i < 365; i++) {
+    const dayStart = getCalendarDayStart(i);
+    const dayEnd = dayStart + 86400000;
+    const hasWorkout = history.some(h => h.completed && h.date >= dayStart && h.date < dayEnd);
+    if (hasWorkout) count++;
+    else if (i > 0) break;
+  }
+  return count;
+}
+
 export interface ReadinessResult {
   score: number;
   status: string;

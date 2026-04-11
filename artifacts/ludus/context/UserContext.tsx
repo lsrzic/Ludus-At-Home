@@ -103,12 +103,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [history]);
 
   const streak = (() => {
-    const now = Date.now();
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const dayMs = 86400000;
     let count = 0;
-    for (let i = 0; i < 7; i++) {
-      const dayStart = now - i * dayMs;
-      const hasWorkout = history.some(h => h.date > dayStart - dayMs && h.date <= dayStart && h.completed);
+    for (let i = 0; i < 365; i++) {
+      const dayStart = todayMidnight - i * dayMs;
+      const dayEnd = dayStart + dayMs;
+      const hasWorkout = history.some(h => h.completed && h.date >= dayStart && h.date < dayEnd);
       if (hasWorkout) count++;
       else if (i > 0) break;
     }
