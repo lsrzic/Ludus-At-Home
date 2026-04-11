@@ -239,7 +239,7 @@ export default function GenerateScreen() {
               />
               <GoldButton
                 label="SHUFFLE"
-                variant="mirror"
+                variant="ghost"
                 onPress={() => {
                   setPhase('loading');
                   revealAnim.setValue(0);
