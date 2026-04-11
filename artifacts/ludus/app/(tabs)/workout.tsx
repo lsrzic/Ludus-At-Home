@@ -1,6 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
+import { BlurView } from 'expo-blur';
+import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -11,6 +13,8 @@ import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
+
+const MUTED = 'rgba(255,255,255,0.42)';
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
 
@@ -163,175 +167,248 @@ export default function WorkoutScreen() {
   const isLastExercise = currentExerciseIndex === currentExercises.length - 1;
 
   return (
-    <View style={[styles.container, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+    <View style={styles.container}>
 
-      {/* Round tracker */}
-      <View style={styles.progressArea}>
-        <RoundProgressBar
-          totalRounds={totalRounds}
-          currentRound={currentRound}
-          isRest={phase === 'rest'}
-        />
-      </View>
-
-      {/* READY PHASE */}
+      {/* ── READY PHASE ── */}
       {phase === 'ready' && (
-        <>
-          <View style={styles.timerArea}>
-            <View style={styles.phaseBadge}>
-              <Text style={styles.phaseBadgeText}>READY</Text>
-            </View>
-            <Text style={styles.timer}>
-              {`${Math.floor(workSecs / 60)}:00`}
-            </Text>
-            <Text style={styles.timerHint}>tap start to begin</Text>
-          </View>
+        <View style={StyleSheet.absoluteFillObject}>
+          {/* Atmospheric background */}
+          <ExpoImage
+            source={require('@/assets/images/hero-weights.png')}
+            style={StyleSheet.absoluteFillObject}
+            contentFit="cover"
+          />
+          <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <LinearGradient
+            colors={['rgba(14,14,14,0.55)', 'rgba(14,14,14,0.80)', 'rgba(14,14,14,1.0)']}
+            locations={[0, 0.4, 0.85]}
+            style={StyleSheet.absoluteFillObject}
+          />
 
-          <ScrollView
-            style={styles.exerciseArea}
-            contentContainerStyle={styles.exerciseContent}
-            showsVerticalScrollIndicator={false}
-            scrollEnabled={currentExercises.length > 3}
-          >
-            {currentExercises.map((ex, i) => (
-              <View key={ex.id} style={[styles.exerciseRow, i === 0 && styles.exerciseRowFirst]}>
-                <View style={styles.exerciseAccent} />
-                <View style={styles.exerciseInfo}>
-                  <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
-                  <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
-                </View>
-                <Text style={styles.exerciseReps}>{getRepCount(ex)}</Text>
-              </View>
-            ))}
-          </ScrollView>
-
-          <View style={styles.controls}>
-            <GoldButton label="START" onPress={handleStart} style={styles.primaryControl} />
-          </View>
-        </>
-      )}
-
-      {/* WORK PHASE */}
-      {phase === 'work' && activeExercise && (
-        <>
-          <View style={styles.heroContainer}>
-            <Image
-              source={{ uri: activeExercise.imageUrl ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80' }}
-              style={styles.heroImage}
-              resizeMode="cover"
-            />
-            <LinearGradient
-              colors={['transparent', 'rgba(8,5,0,0.72)', Colors.arenaBlack]}
-              style={styles.heroGradient}
-              locations={[0, 0.5, 1]}
-            />
-
-            <View style={styles.heroOverlay}>
-              {/* Phase badge */}
-              <View style={[styles.phaseBadge, styles.phaseBadgeWork]}>
-                <Text style={[styles.phaseBadgeText, isWarning && styles.phaseBadgeWarning]}>
-                  {isWarning ? '⚡ PUSH IT' : 'WORK'}
-                </Text>
-              </View>
-              {/* Dominant timer */}
-              <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
-                {timerStr}
-              </Text>
-              {/* Exercise name */}
-              <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
-              <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
-              {activeExercise.scaler ? (
-                <Text style={styles.heroScaler}>{activeExercise.scaler}</Text>
-              ) : null}
-            </View>
-          </View>
-
-          {/* Pagination dots */}
-          {currentExercises.length > 1 && (
-            <View style={styles.dotsRow}>
-              {currentExercises.map((_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.dot,
-                    i === currentExerciseIndex && styles.dotActive,
-                    i < currentExerciseIndex && styles.dotDone,
-                  ]}
-                />
-              ))}
-            </View>
-          )}
-
-          {/* Controls */}
-          <View style={styles.controls}>
-            <View style={styles.controlRow}>
-              <GoldButton
-                label={paused ? 'RESUME' : 'PAUSE'}
-                onPress={() => setPaused(p => !p)}
-                style={styles.pauseBtn}
+          {/* Content */}
+          <View style={[styles.readyContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+            {/* Round tracker */}
+            <View style={styles.progressArea}>
+              <RoundProgressBar
+                totalRounds={totalRounds}
+                currentRound={currentRound}
+                isRest={false}
               />
-              {isLastExercise && currentRound >= totalRounds ? (
-                <GoldButton
-                  label="FINISH"
-                  variant="danger"
-                  onPress={finishWorkout}
-                  style={styles.nextBtn}
-                />
-              ) : (
-                <GoldButton
-                  label="NEXT MOVE"
-                  variant="ghost"
-                  onPress={handleNextMove}
-                  style={styles.nextBtn}
-                />
-              )}
+            </View>
+
+            {/* Timer block */}
+            <View style={styles.readyTimerBlock}>
+              <View style={styles.phasePill}>
+                <Text style={styles.phasePillText}>READY</Text>
+              </View>
+              <Text style={styles.timer}>{`${Math.floor(workSecs / 60)}:00`}</Text>
+              <Text style={styles.timerHint}>tap start to begin</Text>
+            </View>
+
+            {/* Exercise list — cards with thumbnails */}
+            <ScrollView
+              style={styles.exerciseArea}
+              contentContainerStyle={styles.exerciseContent}
+              showsVerticalScrollIndicator={false}
+              scrollEnabled={currentExercises.length > 3}
+            >
+              {currentExercises.map((ex, i) => (
+                <View key={ex.id} style={styles.exerciseCard}>
+                  {/* Accent strip — crimson */}
+                  <View style={styles.exerciseAccent} />
+                  {/* Thumbnail */}
+                  <View style={styles.thumbWrap}>
+                    <ExpoImage
+                      source={{ uri: ex.imageUrl }}
+                      style={styles.thumb}
+                      contentFit="cover"
+                    />
+                    <View style={styles.thumbScrim} />
+                  </View>
+                  {/* Name + category */}
+                  <View style={styles.exerciseInfo}>
+                    <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
+                    <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
+                  </View>
+                  {/* Reps */}
+                  <Text style={styles.exerciseReps}>{getRepCount(ex)}</Text>
+                </View>
+              ))}
+            </ScrollView>
+
+            {/* START button */}
+            <View style={styles.controls}>
+              <Pressable
+                onPress={handleStart}
+                style={({ pressed }) => [styles.startBtn, { opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.975 : 1 }] }]}
+              >
+                <Text style={styles.startBtnText}>START</Text>
+              </Pressable>
             </View>
           </View>
-        </>
+        </View>
       )}
 
-      {/* REST PHASE */}
-      {phase === 'rest' && (
-        <>
-          <View style={styles.restArea}>
-            <View style={[styles.phaseBadge, { alignSelf: 'flex-start' }]}>
-              <Text style={[styles.phaseBadgeText, { color: Colors.stoneGrey }]}>REST</Text>
+      {/* ── WORK PHASE ── */}
+      {phase === 'work' && activeExercise && (
+        <View style={StyleSheet.absoluteFillObject}>
+          <View style={[styles.workContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+
+            {/* Round tracker */}
+            <View style={styles.progressArea}>
+              <RoundProgressBar
+                totalRounds={totalRounds}
+                currentRound={currentRound}
+                isRest={false}
+              />
             </View>
-            <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
-            {nextRoundFirstExercise && (
-              <View style={styles.nextUpRow}>
-                <Text style={styles.nextUpLabel}>NEXT UP</Text>
-                <Text style={styles.nextUpName}>{nextRoundFirstExercise.name.toUpperCase()}</Text>
-                <Text style={styles.nextUpReps}>{getRepCount(nextRoundFirstExercise)}</Text>
+
+            {/* Hero image card */}
+            <View style={styles.heroContainer}>
+              <Image
+                source={{ uri: activeExercise.imageUrl ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80' }}
+                style={styles.heroImage}
+                resizeMode="cover"
+              />
+              <LinearGradient
+                colors={['transparent', 'rgba(8,5,0,0.72)', Colors.arenaBlack]}
+                style={styles.heroGradient}
+                locations={[0, 0.5, 1]}
+              />
+
+              <View style={styles.heroOverlay}>
+                <View style={[styles.phasePill, isWarning && styles.phasePillWarning]}>
+                  <Text style={[styles.phasePillText, isWarning && styles.phasePillTextWarning]}>
+                    {isWarning ? '⚡ PUSH IT' : 'WORK'}
+                  </Text>
+                </View>
+                <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
+                  {timerStr}
+                </Text>
+                <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
+                <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
+                {activeExercise.scaler ? (
+                  <Text style={styles.heroScaler}>{activeExercise.scaler}</Text>
+                ) : null}
+              </View>
+            </View>
+
+            {/* Pagination dots */}
+            {currentExercises.length > 1 && (
+              <View style={styles.dotsRow}>
+                {currentExercises.map((_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.dot,
+                      i === currentExerciseIndex && styles.dotActive,
+                      i < currentExerciseIndex && styles.dotDone,
+                    ]}
+                  />
+                ))}
               </View>
             )}
-          </View>
 
-          <View style={styles.controls}>
-            <View style={styles.controlRow}>
-              <GoldButton
-                label={paused ? 'RESUME' : 'PAUSE'}
-                onPress={() => setPaused(p => !p)}
-                style={styles.pauseBtn}
-              />
-              {currentRound < totalRounds ? (
+            {/* Controls */}
+            <View style={styles.controls}>
+              <View style={styles.controlRow}>
                 <GoldButton
-                  label="NEXT ROUND"
-                  variant="ghost"
-                  onPress={handleNextRound}
-                  style={styles.nextBtn}
+                  label={paused ? 'RESUME' : 'PAUSE'}
+                  onPress={() => setPaused(p => !p)}
+                  style={styles.pauseBtn}
                 />
-              ) : (
-                <GoldButton
-                  label="FINISH"
-                  variant="danger"
-                  onPress={finishWorkout}
-                  style={styles.nextBtn}
-                />
-              )}
+                {isLastExercise && currentRound >= totalRounds ? (
+                  <GoldButton
+                    label="FINISH"
+                    variant="danger"
+                    onPress={finishWorkout}
+                    style={styles.nextBtn}
+                  />
+                ) : (
+                  <GoldButton
+                    label="NEXT MOVE"
+                    variant="ghost"
+                    onPress={handleNextMove}
+                    style={styles.nextBtn}
+                  />
+                )}
+              </View>
             </View>
           </View>
-        </>
+        </View>
+      )}
+
+      {/* ── REST PHASE ── */}
+      {phase === 'rest' && (
+        <View style={StyleSheet.absoluteFillObject}>
+          {/* Next exercise image as atmospheric background */}
+          {nextRoundFirstExercise?.imageUrl && (
+            <>
+              <ExpoImage
+                source={{ uri: nextRoundFirstExercise.imageUrl }}
+                style={StyleSheet.absoluteFillObject}
+                contentFit="cover"
+              />
+              <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
+            </>
+          )}
+          <LinearGradient
+            colors={['rgba(14,14,14,0.70)', 'rgba(14,14,14,0.88)', 'rgba(14,14,14,1.0)']}
+            locations={[0, 0.5, 1]}
+            style={StyleSheet.absoluteFillObject}
+          />
+
+          <View style={[styles.restContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+            <View style={styles.progressArea}>
+              <RoundProgressBar
+                totalRounds={totalRounds}
+                currentRound={currentRound}
+                isRest={true}
+              />
+            </View>
+
+            <View style={styles.restArea}>
+              <View style={styles.phasePill}>
+                <Text style={[styles.phasePillText, { color: MUTED }]}>REST</Text>
+              </View>
+              <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
+
+              {nextRoundFirstExercise && (
+                <View style={styles.nextUpBlock}>
+                  <Text style={styles.nextUpLabel}>NEXT UP</Text>
+                  <View style={styles.nextUpAccent} />
+                  <Text style={styles.nextUpName}>{nextRoundFirstExercise.name.toUpperCase()}</Text>
+                  <Text style={styles.nextUpReps}>{getRepCount(nextRoundFirstExercise)}</Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.controls}>
+              <View style={styles.controlRow}>
+                <GoldButton
+                  label={paused ? 'RESUME' : 'PAUSE'}
+                  onPress={() => setPaused(p => !p)}
+                  style={styles.pauseBtn}
+                />
+                {currentRound < totalRounds ? (
+                  <GoldButton
+                    label="NEXT ROUND"
+                    variant="ghost"
+                    onPress={handleNextRound}
+                    style={styles.nextBtn}
+                  />
+                ) : (
+                  <GoldButton
+                    label="FINISH"
+                    variant="danger"
+                    onPress={finishWorkout}
+                    style={styles.nextBtn}
+                  />
+                )}
+              </View>
+            </View>
+          </View>
+        </View>
       )}
     </View>
   );
@@ -341,61 +418,140 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.arenaBlack,
+  },
+
+  /* ── READY ── */
+  readyContent: {
+    flex: 1,
     paddingHorizontal: 22,
     gap: 16,
   },
   progressArea: {},
-
-  /* Phase badge */
-  phaseBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(155,29,32,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(155,29,32,0.30)',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    marginBottom: 6,
-  },
-  phaseBadgeWork: {
-    alignSelf: 'auto',
-    marginBottom: 6,
-  },
-  phaseBadgeText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 12,
-    letterSpacing: 3,
-    color: Colors.crimson,
-    textTransform: 'uppercase',
-  },
-  phaseBadgeWarning: {
-    color: '#FF6060',
-  },
-
-  /* Timer (ready/rest phases) */
-  timerArea: {
-    alignItems: 'flex-start',
-    paddingVertical: 4,
+  readyTimerBlock: {
+    gap: 4,
   },
   timer: {
     ...Typography.heroTimer,
     color: Colors.white,
   },
   restTimer: {
-    color: Colors.stoneGrey,
-  },
-  timerWarning: {
-    color: '#E84040',
+    color: MUTED,
   },
   timerHint: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 11,
-    color: Colors.stoneGrey,
-    marginTop: 8,
+    color: MUTED,
+    marginTop: 4,
     letterSpacing: 0.5,
   },
 
-  /* Hero image for work phase */
+  /* Phase pill */
+  phasePill: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(155,29,32,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(155,29,32,0.35)',
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    marginBottom: 6,
+  },
+  phasePillWarning: {
+    backgroundColor: 'rgba(232,64,64,0.18)',
+    borderColor: 'rgba(232,64,64,0.50)',
+  },
+  phasePillText: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 11,
+    letterSpacing: 3,
+    color: Colors.crimson,
+    textTransform: 'uppercase',
+  },
+  phasePillTextWarning: {
+    color: '#E84040',
+  },
+
+  /* Exercise cards in ready phase */
+  exerciseArea: { flex: 1 },
+  exerciseContent: { gap: 8 },
+  exerciseCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(22,22,22,0.88)',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    overflow: 'hidden',
+    gap: 12,
+    paddingRight: 14,
+  },
+  exerciseAccent: {
+    width: 3,
+    alignSelf: 'stretch',
+    backgroundColor: Colors.crimson,
+    opacity: 0.70,
+  },
+  thumbWrap: {
+    width: 64,
+    height: 64,
+    flexShrink: 0,
+  },
+  thumb: {
+    width: 64,
+    height: 64,
+  },
+  thumbScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.20)',
+  },
+  exerciseInfo: {
+    flex: 1,
+    gap: 3,
+    paddingVertical: 12,
+  },
+  exerciseName: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 15,
+    letterSpacing: 0.5,
+    color: Colors.white,
+    lineHeight: 18,
+  },
+  exerciseCat: {
+    fontFamily: FontFamily.dmSansSemiBold,
+    fontSize: 9,
+    letterSpacing: 1.5,
+    color: MUTED,
+    textTransform: 'uppercase',
+  },
+  exerciseReps: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 13,
+    color: MUTED,
+    letterSpacing: 0.5,
+  },
+
+  /* START button */
+  startBtn: {
+    height: 56,
+    backgroundColor: Colors.white,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  startBtnText: {
+    fontFamily: FontFamily.barlowBold,
+    fontSize: 15,
+    letterSpacing: 4,
+    color: Colors.arenaBlack,
+    textTransform: 'uppercase',
+  },
+
+  /* ── WORK ── */
+  workContent: {
+    flex: 1,
+    paddingHorizontal: 22,
+    gap: 16,
+  },
   heroContainer: {
     flex: 1,
     borderRadius: 12,
@@ -430,6 +586,9 @@ const styles = StyleSheet.create({
     letterSpacing: -3,
     lineHeight: 70,
   },
+  timerWarning: {
+    color: '#E84040',
+  },
   heroExerciseName: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 40,
@@ -446,12 +605,10 @@ const styles = StyleSheet.create({
   heroScaler: {
     fontFamily: FontFamily.dmSansRegular,
     fontSize: 11,
-    color: Colors.stoneGrey,
+    color: MUTED,
     letterSpacing: 0.3,
     marginTop: 2,
   },
-
-  /* Pagination dots */
   dotsRow: {
     flexDirection: 'row',
     gap: 6,
@@ -472,100 +629,54 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.stoneGrey,
   },
 
-  /* Rest phase area */
+  /* ── REST ── */
+  restContent: {
+    flex: 1,
+    paddingHorizontal: 22,
+    gap: 16,
+  },
   restArea: {
     flex: 1,
     alignItems: 'flex-start',
     paddingVertical: 4,
   },
-
-  /* Next up (rest phase) */
-  nextUpRow: {
-    marginTop: 20,
-    gap: 4,
-    borderLeftWidth: 2,
-    borderLeftColor: Colors.stoneGrey,
-    paddingLeft: 14,
+  nextUpBlock: {
+    marginTop: 28,
+    gap: 6,
   },
   nextUpLabel: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: Colors.stoneGrey,
+    color: MUTED,
+    textTransform: 'uppercase',
+    marginBottom: 4,
+  },
+  nextUpAccent: {
+    width: 32,
+    height: 2,
+    backgroundColor: Colors.gold,
+    borderRadius: 1,
+    marginBottom: 8,
   },
   nextUpName: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 30,
+    fontSize: 34,
     color: Colors.white,
     letterSpacing: 0.8,
+    lineHeight: 38,
   },
   nextUpReps: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 18,
-    color: Colors.crimson,
+    fontSize: 20,
+    color: Colors.gold,
     letterSpacing: 0.5,
+    marginTop: 4,
   },
 
-  /* Exercises — flat card rows */
-  exerciseArea: {
-    flex: 1,
-  },
-  exerciseContent: {
-    gap: 0,
-  },
-  exerciseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    gap: 12,
-  },
-  exerciseRowFirst: {
-    borderTopColor: 'transparent',
-  },
-  exerciseAccent: {
-    width: 2,
-    height: 28,
-    borderRadius: 1,
-    backgroundColor: Colors.crimson,
-  },
-  exerciseInfo: {
-    flex: 1,
-    gap: 3,
-  },
-  exerciseName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 0.8,
-    color: Colors.white,
-  },
-  exerciseCat: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 10,
-    letterSpacing: 1.5,
-    color: Colors.stoneGrey,
-  },
-  exerciseReps: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 14,
-    color: Colors.stoneGrey,
-    letterSpacing: 1,
-  },
-
-  /* Controls */
-  controls: {
-    gap: 10,
-  },
-  primaryControl: {},
-  controlRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  pauseBtn: {
-    flex: 1,
-  },
-  nextBtn: {
-    flex: 1,
-  },
+  /* Shared controls */
+  controls: { gap: 10 },
+  controlRow: { flexDirection: 'row', gap: 10 },
+  pauseBtn: { flex: 1 },
+  nextBtn: { flex: 1 },
 });
