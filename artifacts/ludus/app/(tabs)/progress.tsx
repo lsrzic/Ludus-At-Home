@@ -14,7 +14,6 @@ import { calculatePerformanceArc, calculateReadiness } from '@/utils/readiness';
 
 const MUTED = 'rgba(255,255,255,0.42)';
 const DIVIDER = 'rgba(255,255,255,0.12)';
-const GOLD = '#ffc003';
 
 const ARC_LABELS = [
   { key: 'power',       label: 'POWER'       },
@@ -319,7 +318,7 @@ const styles = StyleSheet.create({
   tierBadge: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 11,
-    color: GOLD,
+    color: Colors.gold,
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
@@ -359,7 +358,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(26,26,26,0.70)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 8,
+    borderRadius: 6,
     overflow: 'hidden',
     position: 'relative',
     marginBottom: 24,

@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   greetingBadge: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 11,
-    color: '#ffc003',
+    color: Colors.gold,
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
   workoutTag: {
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
-    color: '#ffc003',
+    color: Colors.gold,
     letterSpacing: 3,
     textTransform: 'uppercase',
   },

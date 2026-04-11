@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   headlineName: {
-    fontFamily: FontFamily.barlowRegular,
+    fontFamily: FontFamily.barlowBold,
     fontSize: 30,
     letterSpacing: 4,
     color: Colors.white,
@@ -364,23 +364,25 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  /* Solid crimson CTA button */
+  /* White pill CTA button */
   ctaBtnWrap: {
     width: '100%',
     marginTop: 14,
   },
   ctaButton: {
     width: '100%',
-    paddingVertical: 16,
-    borderRadius: 8,
+    height: 56,
+    borderRadius: 999,
     alignItems: 'center',
-    backgroundColor: Colors.crimson,
+    justifyContent: 'center',
+    backgroundColor: Colors.white,
   },
   ctaButtonText: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 16,
-    letterSpacing: 3,
-    color: Colors.white,
+    fontSize: 15,
+    letterSpacing: 4,
+    color: Colors.arenaBlack,
+    textTransform: 'uppercase',
   },
 
   /* Skip */

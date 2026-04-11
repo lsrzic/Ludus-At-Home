@@ -2,6 +2,7 @@ export const Colors = {
   arenaBlack: '#0E0E0E',
   iron: '#141414',
   crimson: '#9B1D20',
+  gold: '#ffc003',
   stoneGrey: '#888888',
   white: '#FFFFFF',
   surface: '#1A1A1A',

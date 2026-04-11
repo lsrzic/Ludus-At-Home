@@ -8,9 +8,9 @@ export interface GlassConfig {
 }
 
 export const GOLD_GLASS: GlassConfig = {
-  tintColor: '#9B1D20',
+  tintColor: '#FFFFFF',
   borderColor: 'transparent',
-  solidFill: '#9B1D20',
+  solidFill: '#FFFFFF',
 };
 
 export const GHOST_GLASS: GlassConfig = {

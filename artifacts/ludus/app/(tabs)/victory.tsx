@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: 4,
+    borderRadius: 6,
     alignItems: 'center',
     backgroundColor: Colors.surface,
   },
@@ -295,23 +295,23 @@ const styles = StyleSheet.create({
     color: Colors.crimson,
   },
 
-  /* Done button — solid crimson */
+  /* Done button — white pill */
   doneBtn: {
-    borderRadius: 5,
+    borderRadius: 999,
     overflow: 'hidden',
   },
   doneBtnBody: {
-    height: 54,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.crimson,
-    borderRadius: 5,
+    backgroundColor: Colors.white,
+    borderRadius: 999,
   },
   doneBtnText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.white,
+    color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
 });

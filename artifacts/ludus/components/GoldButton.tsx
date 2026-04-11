@@ -32,18 +32,20 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
   const handlePressOut = () => glassRef.current?.animatePressOut();
 
   const glass = variant === 'danger' ? DANGER_GLASS : variant === 'ghost' ? GHOST_GLASS : GOLD_GLASS;
+  const borderRadius = variant === 'primary' ? 999 : 6;
 
-  const paddingV = variant === 'ghost' ? 15 : 18;
   const textStyle = variant === 'primary'
     ? styles.primaryText
     : variant === 'ghost'
     ? styles.ghostText
     : styles.dangerText;
 
+  const pressableStyle = variant === 'primary' ? styles.pressablePrimary : styles.pressableSecondary;
+
   return (
     <LiquidGlassButton
       glass={glass}
-      borderRadius={4}
+      borderRadius={borderRadius}
       disabled={disabled}
       glassRef={glassRef}
       style={style}
@@ -53,10 +55,10 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         disabled={disabled || loading}
-        style={[styles.pressable, { paddingVertical: paddingV }]}
+        style={[styles.pressableBase, pressableStyle]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? '#FFFFFF' : Colors.stoneGrey} />
+          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : Colors.stoneGrey} />
         ) : (
           <Text style={textStyle}>{label}</Text>
         )}
@@ -66,17 +68,23 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
 }
 
 const styles = StyleSheet.create({
-  pressable: {
+  pressableBase: {
     width: '100%',
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pressablePrimary: {
+    height: 56,
+  },
+  pressableSecondary: {
+    paddingVertical: 15,
+  },
   primaryText: {
     fontFamily: FontFamily.barlowBold,
-    fontSize: 16,
-    letterSpacing: 3,
-    color: '#FFFFFF',
+    fontSize: 15,
+    letterSpacing: 4,
+    color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
   ghostText: {

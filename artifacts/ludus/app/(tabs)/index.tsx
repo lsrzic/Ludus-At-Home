@@ -16,11 +16,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
 import { FontFamily } from '@/constants/typography';
+import { Colors } from '@/constants/colors';
 
 const { width, height } = Dimensions.get('window');
-
-const CRIMSON = '#9B1D20';
-const BLACK = '#0E0E0E';
 
 const LOGO_W = width * 0.64;
 const BTN_H = 60;
@@ -270,7 +268,7 @@ export default function SplashScreen() {
 
       {/* Bottom dark gradient */}
       <LinearGradient
-        colors={['transparent', 'rgba(10,10,10,0.55)', 'rgba(10,10,10,0.92)', BLACK]}
+        colors={['transparent', 'rgba(10,10,10,0.55)', 'rgba(10,10,10,0.92)', Colors.arenaBlack]}
         locations={[0.38, 0.58, 0.76, 1.0]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
@@ -429,12 +427,12 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: BLACK,
+    backgroundColor: Colors.arenaBlack,
   },
 
   particle: {
     position: 'absolute',
-    backgroundColor: CRIMSON,
+    backgroundColor: Colors.crimson,
   },
 
   logoBlock: {
@@ -481,7 +479,7 @@ const styles = StyleSheet.create({
 
   goldRule: {
     height: 1,
-    backgroundColor: CRIMSON,
+    backgroundColor: Colors.crimson,
     opacity: 0.6,
   },
 

@@ -24,7 +24,7 @@ import { generateWorkout } from '@/utils/workoutAlgorithm';
 const MUTED = 'rgba(255,255,255,0.42)';
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  strength: { label: 'STRENGTH', color: '#ffc003', bg: 'rgba(255,192,3,0.10)' },
+  strength: { label: 'STRENGTH', color: Colors.gold, bg: 'rgba(255,192,3,0.10)' },
   cardio:   { label: 'CARDIO',   color: Colors.crimson, bg: 'rgba(155,29,32,0.12)' },
   hybrid:   { label: 'ALL-ROUND', color: MUTED, bg: 'rgba(255,255,255,0.06)' },
 };
@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
     borderWidth: 4,
-    borderColor: '#ffc003',
+    borderColor: Colors.gold,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
   },
@@ -326,12 +326,12 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#ffc003',
+    backgroundColor: Colors.gold,
   },
   forgingText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 30,
-    color: '#ffc003',
+    color: Colors.gold,
     letterSpacing: 3,
     textAlign: 'center',
   },
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   goldBar: {
     width: 3,
-    backgroundColor: '#ffc003',
+    backgroundColor: Colors.gold,
     borderRadius: 2,
     minHeight: 52,
   },
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.dmSansSemiBold,
     fontSize: 9,
     letterSpacing: 2.5,
-    color: '#ffc003',
+    color: Colors.gold,
     textTransform: 'uppercase',
   },
   workoutName: {
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(26,26,26,0.85)',
-    borderRadius: 10,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: 'rgba(255,192,3,0.12)',
     overflow: 'hidden',
