@@ -1,0 +1,67 @@
+Performance Arc Screen — Redesign Prompt
+Philosophy shift
+Kill the radar chart. Kill the abstract score. This screen is not a analytics dashboard — it's a coach's debrief. The user should open it and feel like Coach L has been watching their journey and has something real to say about it. Proud of what they've done, clear on what's next, motivated to keep going — all three, delivered simply.
+Screen structure (top to bottom)
+1. Hero header (keep, refine)
+
+"PERFORMANCE ARC" title with the dark cinematic background — this stays
+Remove the "80 · WARRIOR" rank label (feels gamified/arbitrary)
+Keep the stats row (Sessions, Total Reps, Minutes) but make it contextual — show the current streak as the lead stat, not sessions count. E.g.: 🔥 12-DAY STREAK large, then Sessions / Total Reps / Avg Duration smaller beneath
+
+2. Streak + Consistency visual (replaces radar chart)
+
+A horizontal streak bar or calendar heatmap showing the last 30 days — filled squares/dots for days trained, empty for rest days. Simple, glanceable, visceral. Think GitHub contribution graph energy but on-brand (dark bg, gold fill for trained days, subtle glow on current streak)
+Below the streak visual, show the longest streak and current streak as two small stat pairs
+This is the centrepiece. Consistency is king — make it feel like it
+
+3. Coach L Insight (replaces the radar chart score + the quote section)
+
+A card with Coach L's avatar/icon and a 2-3 sentence AI-generated narrative insight
+This is NOT a generic motivational quote. It's personalised based on their actual data:
+
+References their streak: "12 sessions in 3 weeks — you haven't missed a beat."
+Calls out a strength progression: "Your back squat jumped 10kg this month. That's not luck, that's consistency paying off."
+Gives one clear directive: "This week, mix in an engine session. Your strength is climbing but your conditioning hasn't been tested in 8 days."
+
+
+Tone: direct, warm, earned praise — not cheerleader energy. Think a coach who respects you enough to be honest
+Gold left-border accent on the card (keep the existing accent style)
+
+4. Strength Highlights (replaces Arc Shifts)
+
+Section title: "RECENT WINS" or "STRENGTH SHIFTS"
+Show 2-3 key lifts/movements with their progression — simple format:
+
+Movement name → previous best → new best → change
+E.g.: Back Squat: 80kg → 90kg ↑12.5%
+
+
+Only show movements where there's been a meaningful shift. If nothing notable, Coach L's narrative above covers it — this section can be absent or show "Keep pushing — no new PRs yet this cycle"
+No progress bars. Just the numbers. Clean, typographic, trustworthy
+
+5. Today's Focus (keep, simplify)
+
+Keep the "Today's Edge" / "Best For Today" cards but drive them from Coach L's logic, not from the abstract radar categories
+Use real language: instead of "ENGINE" say "Conditioning" or "MetCon". Instead of "RECOVERY" say "Active Recovery" or "Mobility Flow"
+These should feel like they flow naturally from Coach L's narrative above
+
+What to remove entirely
+
+Radar/spider chart
+The "/100" composite score
+The five abstract categories (Power, Engine, Mobility, Consistency, Recovery) as scored axes
+Arc Shifts progress bars with percentage labels
+
+Design tokens (unchanged)
+
+Background: #141414 / #0a0a0a
+Gold accent: #D4A84B
+Typography: bold condensed uppercase for headers, clean sans for body
+Glass card surfaces with subtle backdrop blur
+Red accent reserved for alerts/warnings only — shift the radar chart's red to gold throughout
+
+Data requirements for the developer
+
+Streak calculation: consecutive days with at least one logged session
+Coach L narrative: Claude API call with user's last 30 days of session data (dates, movements, loads, reps) — return a 2-3 sentence insight following the tone guide above
+Strength shifts: compare current cycle's max load per movement vs previous cycle
