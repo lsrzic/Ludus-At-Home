@@ -89,7 +89,7 @@ export default function VictoryScreen() {
       />
 
       {/* Backdrop blur over background image */}
-      <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFillObject} />
+      <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
 
       {/* Dark overlay for text legibility */}
       <View style={styles.darkOverlay} />
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
 
   darkOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(0,0,0,0.38)',
   },
 
   container: {
