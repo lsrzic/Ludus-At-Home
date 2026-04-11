@@ -82,7 +82,7 @@ export default function VictoryScreen() {
     <View style={styles.root}>
       {/* Full-bleed background image */}
       <Image
-        source={require('@/assets/images/hero-workout.jpg')}
+        source={require('@/assets/images/hero-victory.jpg')}
         style={StyleSheet.absoluteFillObject}
         contentFit="cover"
         contentPosition="center"
