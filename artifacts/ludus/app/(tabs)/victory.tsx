@@ -1,6 +1,8 @@
+import { BlurView } from 'expo-blur';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { FontFamily, Typography } from '@/constants/typography';
@@ -30,11 +32,23 @@ function useCountUp(target: number, duration = 1200) {
   return value;
 }
 
+function GlassCard({ style, children }: { style?: StyleProp<ViewStyle>; children: React.ReactNode }) {
+  return (
+    <View style={[styles.glassCardOuter, style]}>
+      <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFillObject} />
+      <View style={styles.glassCardFill} />
+      <View style={styles.glassCardTopHighlight} />
+      <View style={styles.glassCardChildren}>{children}</View>
+    </View>
+  );
+}
+
 export default function VictoryScreen() {
   const insets = useSafeAreaInsets();
   const { history, updateLastFeedback } = useUser();
   const { workout } = useWorkout();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [donePressed, setDonePressed] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
 
@@ -65,92 +79,134 @@ export default function VictoryScreen() {
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
   return (
-    <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
+    <View style={styles.root}>
+      {/* Full-bleed background image */}
+      <Image
+        source={require('@/assets/images/hero-workout.jpg')}
+        style={StyleSheet.absoluteFillObject}
+        contentFit="cover"
+        contentPosition="center"
+      />
 
-      <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
+      {/* Backdrop blur over background image */}
+      <BlurView intensity={80} tint="dark" style={StyleSheet.absoluteFillObject} />
 
-        {/* Header */}
-        <View style={styles.hero}>
-          <View style={styles.heroAccent} />
-          <View style={styles.heroText}>
-            <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
-            <Text style={styles.heroTitle}>
-              {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
-            </Text>
-            {last?.completed && (
-              <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
-            )}
-          </View>
-        </View>
+      {/* Dark overlay for text legibility */}
+      <View style={styles.darkOverlay} />
 
-        {/* Duration — primary flat card */}
-        <View style={styles.primaryStatCard}>
-          <View style={styles.primaryStatTopBorder} />
-          <Text style={styles.primaryStatValue}>
-            {durationMins}:{String(durationSecs).padStart(2, '0')}
-          </Text>
-          <Text style={styles.primaryStatLabel}>DURATION</Text>
-        </View>
+      {/* Content */}
+      <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
+        <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
-        {/* Secondary stats — flat cards in a row */}
-        <View style={styles.secondaryStats}>
-          {[
-            { value: String(repsDisplay), label: 'REPS' },
-            { value: String(calDisplay), label: 'KCAL' },
-            { value: `${rounds}/${workout?.rounds.length ?? 8}`, label: 'ROUNDS' },
-          ].map((stat, idx) => (
-            <View key={idx} style={styles.secondaryCard}>
-              <View style={styles.secondaryCardTopBorder} />
-              <Text style={styles.secondaryValue}>{stat.value}</Text>
-              <Text style={styles.secondaryLabel}>{stat.label}</Text>
+          {/* Header */}
+          <View style={styles.hero}>
+            <View style={styles.heroAccent} />
+            <View style={styles.heroText}>
+              <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
+              <Text style={styles.heroTitle}>
+                {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
+              </Text>
+              {last?.completed && (
+                <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
+              )}
             </View>
-          ))}
-        </View>
+          </View>
 
-        {/* Feedback */}
-        <View style={styles.feedbackSection}>
-          <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
-          <View style={styles.feedbackRow}>
-            {FEEDBACK_OPTIONS.map(f => (
-              <Pressable
-                key={f.value}
-                onPress={() => handleFeedback(f.value)}
-                style={({ pressed }) => [
-                  styles.feedbackBtn,
-                  feedback === f.value && styles.feedbackSelected,
-                  pressed && { opacity: 0.65 },
-                ]}
-              >
-                <Text style={[
-                  styles.feedbackLabel,
-                  feedback === f.value && styles.feedbackLabelSelected,
-                ]}>
-                  {f.label}
-                </Text>
-              </Pressable>
+          {/* Duration — glass primary card */}
+          <GlassCard style={styles.primaryStatCard}>
+            <Text style={styles.primaryStatValue}>
+              {durationMins}:{String(durationSecs).padStart(2, '0')}
+            </Text>
+            <Text style={styles.primaryStatLabel}>DURATION</Text>
+          </GlassCard>
+
+          {/* Secondary stats — glass cards in a row */}
+          <View style={styles.secondaryStats}>
+            {[
+              { value: String(repsDisplay), label: 'REPS' },
+              { value: String(calDisplay), label: 'KCAL' },
+              { value: `${rounds}/${workout?.rounds.length ?? 8}`, label: 'ROUNDS' },
+            ].map((stat, idx) => (
+              <GlassCard key={idx} style={styles.secondaryCard}>
+                <Text style={styles.secondaryValue}>{stat.value}</Text>
+                <Text style={styles.secondaryLabel}>{stat.label}</Text>
+              </GlassCard>
             ))}
           </View>
-        </View>
 
-        {/* Done — solid crimson button */}
-        <Pressable
-          onPress={() => router.replace('/home')}
-          style={({ pressed }) => [styles.doneBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
-        >
-          <View style={styles.doneBtnBody}>
-            <Text style={styles.doneBtnText}>DONE</Text>
+          {/* Feedback */}
+          <View style={styles.feedbackSection}>
+            <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
+            <View style={styles.feedbackRow}>
+              {FEEDBACK_OPTIONS.map(f => {
+                const isSelected = feedback === f.value;
+                return (
+                  <Pressable
+                    key={f.value}
+                    onPress={() => handleFeedback(f.value)}
+                    style={({ pressed }) => [
+                      styles.feedbackBtnOuter,
+                      isSelected && styles.feedbackBtnSelectedOuter,
+                      pressed && { opacity: 0.70 },
+                    ]}
+                  >
+                    <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFillObject} />
+                    <View style={[
+                      styles.feedbackBtnFill,
+                      isSelected && styles.feedbackBtnFillSelected,
+                    ]} />
+                    <View style={[
+                      styles.feedbackBtnHighlight,
+                      isSelected && styles.feedbackBtnHighlightSelected,
+                    ]} />
+                    <Text style={[
+                      styles.feedbackLabel,
+                      isSelected && styles.feedbackLabelSelected,
+                    ]}>
+                      {f.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-        </Pressable>
 
-      </Animated.View>
+          {/* Frosted glass DONE button */}
+          <Pressable
+            onPress={() => router.replace('/home')}
+            onPressIn={() => setDonePressed(true)}
+            onPressOut={() => setDonePressed(false)}
+            style={({ pressed }) => [styles.doneBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
+          >
+            <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
+            <View style={[styles.doneBtnFill, donePressed && styles.doneBtnFillPressed]} />
+            <View style={styles.doneBtnHighlight} />
+            <Text style={styles.doneBtnText}>DONE</Text>
+          </Pressable>
+
+        </Animated.View>
+      </View>
     </View>
   );
 }
 
+const GLASS_BORDER = 'rgba(255,255,255,0.18)';
+const GLASS_FILL = 'rgba(255,255,255,0.08)';
+const GLASS_HIGHLIGHT = 'rgba(255,255,255,0.35)';
+
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
     backgroundColor: Colors.arenaBlack,
+  },
+
+  darkOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+  },
+
+  container: {
+    flex: 1,
     paddingHorizontal: 24,
   },
 
@@ -190,25 +246,34 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  /* Primary stat card */
-  primaryStatCard: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  /* Glass card shared base */
+  glassCardOuter: {
     borderRadius: 6,
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-    gap: 4,
+    borderWidth: 1,
+    borderColor: GLASS_BORDER,
     overflow: 'hidden',
     position: 'relative',
   },
-  primaryStatTopBorder: {
+  glassCardFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: GLASS_FILL,
+  },
+  glassCardTopHighlight: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: Colors.crimson,
+    backgroundColor: GLASS_HIGHLIGHT,
+  },
+  glassCardChildren: {
+    padding: 0,
+  },
+
+  /* Primary stat card */
+  primaryStatCard: {
+    paddingVertical: 18,
+    paddingHorizontal: 20,
   },
   primaryStatValue: {
     ...Typography.heroNumber,
@@ -218,6 +283,7 @@ const styles = StyleSheet.create({
   primaryStatLabel: {
     ...Typography.label,
     color: Colors.stoneGrey,
+    marginTop: 4,
   },
 
   /* Secondary stats */
@@ -227,24 +293,8 @@ const styles = StyleSheet.create({
   },
   secondaryCard: {
     flex: 1,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 6,
     paddingVertical: 14,
     paddingHorizontal: 12,
-    gap: 4,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  secondaryCardTopBorder: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: Colors.crimson,
-    opacity: 0.6,
   },
   secondaryValue: {
     fontFamily: FontFamily.barlowBold,
@@ -257,6 +307,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
     color: Colors.stoneGrey,
     letterSpacing: 2,
+    marginTop: 4,
   },
 
   /* Feedback */
@@ -271,19 +322,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  feedbackBtn: {
+  feedbackBtnOuter: {
     flex: 1,
-    paddingVertical: 13,
-    paddingHorizontal: 6,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    height: 48,
     borderRadius: 6,
-    alignItems: 'center',
-    backgroundColor: Colors.surface,
-  },
-  feedbackSelected: {
-    borderColor: Colors.crimson,
     borderWidth: 1,
+    borderColor: GLASS_BORDER,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  feedbackBtnSelectedOuter: {
+    borderColor: Colors.crimson,
+  },
+  feedbackBtnFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: GLASS_FILL,
+  },
+  feedbackBtnFillSelected: {
+    backgroundColor: 'rgba(155,29,32,0.35)',
+  },
+  feedbackBtnHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: GLASS_HIGHLIGHT,
+  },
+  feedbackBtnHighlightSelected: {
+    backgroundColor: Colors.crimson,
+    opacity: 0.8,
   },
   feedbackLabel: {
     fontFamily: FontFamily.barlowBold,
@@ -295,23 +365,40 @@ const styles = StyleSheet.create({
     color: Colors.crimson,
   },
 
-  /* Done button — white pill */
+  /* Frosted DONE button */
   doneBtn: {
+    height: 56,
     borderRadius: 999,
     overflow: 'hidden',
-  },
-  doneBtnBody: {
-    height: 56,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.white,
+    position: 'relative',
+  },
+  doneBtnFill: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.22)',
     borderRadius: 999,
+  },
+  doneBtnFillPressed: {
+    backgroundColor: 'rgba(255,255,255,0.32)',
+  },
+  doneBtnHighlight: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: 'rgba(255,255,255,0.50)',
+    borderTopLeftRadius: 999,
+    borderTopRightRadius: 999,
   },
   doneBtnText: {
     fontFamily: FontFamily.barlowBold,
     fontSize: 15,
     letterSpacing: 4,
-    color: Colors.arenaBlack,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
 });
