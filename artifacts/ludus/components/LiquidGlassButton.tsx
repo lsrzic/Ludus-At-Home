@@ -1,6 +1,8 @@
 import React, { useImperativeHandle, useRef } from 'react';
 import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Colors } from '@/constants/colors';
+import { CARD_RADIUS } from '@/constants/spacing';
 
 export interface GlassConfig {
   tintColor: string;
@@ -10,27 +12,27 @@ export interface GlassConfig {
 }
 
 export const GOLD_GLASS: GlassConfig = {
-  tintColor: '#FFFFFF',
+  tintColor: Colors.white,
   borderColor: 'transparent',
-  solidFill: '#FFFFFF',
+  solidFill: Colors.white,
 };
 
 export const GHOST_GLASS: GlassConfig = {
-  tintColor: '#ffffff',
-  borderColor: 'rgba(255,255,255,0.22)',
+  tintColor: Colors.white,
+  borderColor: Colors.glass.whiteBorder,
   solidFill: 'transparent',
 };
 
 export const DANGER_GLASS: GlassConfig = {
-  tintColor: '#E84040',
-  borderColor: 'rgba(232,64,64,0.55)',
+  tintColor: Colors.danger,
+  borderColor: Colors.glass.dangerBorder,
   solidFill: 'transparent',
 };
 
 export const MIRROR_GLASS: GlassConfig = {
-  tintColor: '#ffffff',
-  borderColor: 'rgba(220,235,255,0.75)',
-  solidFill: 'rgba(160,185,220,0.18)',
+  tintColor: Colors.white,
+  borderColor: Colors.glass.mirrorBorder,
+  solidFill: Colors.glass.mirrorFill,
   mirror: true,
 };
 
@@ -50,7 +52,7 @@ interface LiquidGlassButtonProps {
 
 export default function LiquidGlassButton({
   glass,
-  borderRadius = 4,
+  borderRadius = CARD_RADIUS,
   children,
   style,
   disabled,
@@ -75,7 +77,7 @@ export default function LiquidGlassButton({
           {
             borderRadius,
             borderColor: glass.borderColor,
-            backgroundColor: glass.solidFill ?? '#1A1A1A',
+            backgroundColor: glass.solidFill ?? Colors.depth.surface,
             opacity: disabled ? 0.45 : 1,
           },
         ]}
@@ -83,23 +85,14 @@ export default function LiquidGlassButton({
         {glass.mirror && (
           <>
             <LinearGradient
-              colors={[
-                'rgba(255,255,255,0.55)',
-                'rgba(200,220,255,0.18)',
-                'rgba(180,160,240,0.10)',
-                'rgba(120,200,255,0.14)',
-                'rgba(255,255,255,0.04)',
-              ]}
+              colors={Colors.gradient.mirrorSheen}
               locations={[0, 0.18, 0.45, 0.72, 1]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={[StyleSheet.absoluteFillObject, { borderRadius }]}
             />
             <LinearGradient
-              colors={[
-                'rgba(255,255,255,0.60)',
-                'rgba(255,255,255,0.00)',
-              ]}
+              colors={Colors.gradient.mirrorTop}
               locations={[0, 1]}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 0.28 }}

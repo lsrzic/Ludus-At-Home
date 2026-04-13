@@ -16,17 +16,17 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import { H_PAD, CARD_RADIUS } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { generateWorkout } from '@/utils/workoutAlgorithm';
 
-const MUTED = 'rgba(255,255,255,0.42)';
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  strength: { label: 'STRENGTH', color: Colors.gold, bg: 'rgba(255,192,3,0.10)' },
-  cardio:   { label: 'CARDIO',   color: Colors.crimson, bg: 'rgba(155,29,32,0.12)' },
-  hybrid:   { label: 'ALL-ROUND', color: MUTED, bg: 'rgba(255,255,255,0.06)' },
+  strength: { label: 'STRENGTH', color: Colors.gold, bg: Colors.gold_dim2 },
+  cardio:   { label: 'CARDIO',   color: Colors.crimson, bg: Colors.crimson_dim },
+  hybrid:   { label: 'ALL-ROUND', color: Colors.muted, bg: Colors.glass.whiteFill },
 };
 
 export default function GenerateScreen() {
@@ -119,20 +119,14 @@ export default function GenerateScreen() {
       />
       <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
       <LinearGradient
-        colors={[
-          'rgba(14,14,14,0.52)',
-          'rgba(14,14,14,0.68)',
-          'rgba(14,14,14,0.90)',
-          'rgba(14,14,14,0.98)',
-          'rgba(14,14,14,1.0)',
-        ]}
+        colors={Colors.gradient.arenaScrim}
         locations={[0, 0.25, 0.5, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
 
       {/* Close button */}
       <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 10 }]}>
-        <Feather name="x" size={20} color={MUTED} />
+        <Feather name="x" size={20} color={Colors.muted} />
       </Pressable>
 
       {/* ── Loading phase ── */}
@@ -287,14 +281,14 @@ const styles = StyleSheet.create({
   },
   ember1: { width: 4, height: 8, backgroundColor: Colors.crimson },
   ember2: { width: 3, height: 6, backgroundColor: Colors.crimson },
-  ember3: { width: 3, height: 5, backgroundColor: '#7A1518' },
+  ember3: { width: 3, height: 5, backgroundColor: Colors.ember },
   outerRing: {
     position: 'absolute',
     width: RING_SIZE + 60,
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.25)',
+    borderColor: Colors.gold_border2,
     borderStyle: 'dashed',
     opacity: 1,
   },
@@ -335,14 +329,14 @@ const styles = StyleSheet.create({
   },
   forgingSub: {
     ...Typography.bodySmall,
-    color: MUTED,
+    color: Colors.muted,
     textAlign: 'center',
   },
 
   /* Reveal */
   reveal: { flex: 1 },
   revealScroll: {
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     paddingTop: 56,
     gap: 0,
   },
@@ -369,25 +363,25 @@ const styles = StyleSheet.create({
   },
   metaItem: {
     ...Typography.label,
-    color: MUTED,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
   metaDot: {
     width: 3,
     height: 3,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.20)',
+    backgroundColor: Colors.glass.whiteMid,
   },
 
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: Colors.glass.whiteFill,
     marginBottom: 20,
   },
 
   sectionLabel: {
     ...Typography.label,
-    color: MUTED,
+    color: Colors.muted,
     textTransform: 'uppercase',
     marginBottom: 14,
   },
@@ -401,7 +395,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.glass.baseFill,
-    borderRadius: 8,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1,
     borderColor: Colors.glass.borderSubtle,
     overflow: 'hidden',
@@ -429,7 +423,7 @@ const styles = StyleSheet.create({
   },
   thumbScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.22)',
+    backgroundColor: Colors.glass.overlayLight,
   },
   exerciseInfo: {
     flex: 1,
@@ -443,7 +437,7 @@ const styles = StyleSheet.create({
   },
   exerciseMetaText: {
     ...Typography.bodySmall,
-    color: MUTED,
+    color: Colors.muted,
   },
 
   /* Category badge — pill */

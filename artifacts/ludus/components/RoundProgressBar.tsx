@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors } from '@/constants/colors';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
 
 interface Props {
   totalRounds: number;
@@ -60,9 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.stoneGrey,
   },
   label: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 11,
-    letterSpacing: 1.5,
+    ...Typography.roundLabel,
     color: Colors.stoneGrey,
     textAlign: 'center',
   },

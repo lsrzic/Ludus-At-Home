@@ -7,7 +7,9 @@ import React, { useEffect, useState } from 'react';
 import { DimensionValue, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, CARD_RADIUS } from '@/constants/spacing';
+import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import {
   calculate30DayActivity,
@@ -15,10 +17,6 @@ import {
   calculatePerformanceArc,
 } from '@/utils/readiness';
 
-const MUTED = 'rgba(255,255,255,0.42)';
-const DIVIDER = 'rgba(255,255,255,0.12)';
-const GOLD_DIM = 'rgba(255,192,3,0.18)';
-const GOLD_GLOW = 'rgba(255,192,3,0.42)';
 
 function getApiBaseUrl(): string {
   const domain = process.env.EXPO_PUBLIC_DOMAIN;
@@ -105,7 +103,7 @@ const heatmapStyles = StyleSheet.create({
     margin: 2,
   },
   cellEmpty: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: Colors.glass.whiteFill,
   },
   cellActive: {
     backgroundColor: Colors.gold,
@@ -150,7 +148,7 @@ function SkeletonLine({ width, height = 14 }: { width: DimensionValue; height?: 
         width,
         height,
         borderRadius: 4,
-        backgroundColor: 'rgba(255,255,255,0.10)',
+        backgroundColor: Colors.glass.whiteFaint,
         marginBottom: 6,
       }}
     />
@@ -227,13 +225,7 @@ export default function ProgressScreen() {
       />
       <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
       <LinearGradient
-        colors={[
-          'rgba(14,14,14,0.52)',
-          'rgba(14,14,14,0.68)',
-          'rgba(14,14,14,0.90)',
-          'rgba(14,14,14,0.98)',
-          'rgba(14,14,14,1.0)',
-        ]}
+        colors={Colors.gradient.arenaScrim}
         locations={[0, 0.25, 0.5, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
@@ -245,7 +237,7 @@ export default function ProgressScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()} style={styles.back}>
-            <Feather name="arrow-left" size={22} color={MUTED} />
+            <Feather name="arrow-left" size={22} color={Colors.muted} />
           </Pressable>
           <View style={styles.headerText}>
             <Text style={styles.title}>PERFORMANCE ARC</Text>
@@ -346,6 +338,7 @@ export default function ProgressScreen() {
         </View>
 
       </ScrollView>
+      <BottomNav />
     </View>
   );
 }
@@ -356,7 +349,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.arenaBlack,
   },
   scroll: {
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     gap: 0,
   },
 
@@ -387,10 +380,8 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   streakHero: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 36,
+    ...Typography.statHero,
     color: Colors.gold,
-    letterSpacing: 1,
     lineHeight: 40,
   },
   statsRow: {
@@ -403,30 +394,27 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statValue: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 24,
+    ...Typography.statValue,
     color: Colors.white,
     lineHeight: 26,
   },
   statLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    color: MUTED,
-    letterSpacing: 2,
+    ...Typography.labelTracked,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,
     height: 28,
-    backgroundColor: DIVIDER,
+    backgroundColor: Colors.divider,
   },
 
   /* Heatmap card */
   heatmapCard: {
-    backgroundColor: 'rgba(26,26,26,0.70)',
+    backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 6,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: CARD_RADIUS,
     padding: 16,
     marginBottom: 16,
     gap: 14,
@@ -446,31 +434,27 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   streakStatValue: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 28,
+    ...Typography.statMedium,
     color: Colors.gold,
-    lineHeight: 30,
   },
   streakStatLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 8,
-    color: MUTED,
-    letterSpacing: 2,
+    ...Typography.labelLoose,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
   streakStatDivider: {
     width: 1,
     height: 32,
-    backgroundColor: DIVIDER,
+    backgroundColor: Colors.divider,
   },
 
   /* Coach card */
   coachCard: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,26,26,0.80)',
+    backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,192,3,0.20)',
-    borderRadius: 6,
+    borderColor: Colors.gold_border,
+    borderRadius: CARD_RADIUS,
     overflow: 'hidden',
     marginBottom: 20,
   },
@@ -485,16 +469,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   coachLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
+    ...Typography.label,
     color: Colors.gold,
     textTransform: 'uppercase',
   },
   coachInsight: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.82)',
+    ...Typography.bodyDetail,
+    color: Colors.glass.whiteSkeleton,
     lineHeight: 22,
   },
 
@@ -504,10 +485,8 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   sectionTitle: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
-    color: MUTED,
+    ...Typography.label,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
 
@@ -521,22 +500,19 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   winBullet: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 14,
+    ...Typography.bodyDetail,
     color: Colors.gold,
     lineHeight: 22,
   },
   winText: {
     flex: 1,
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.75)',
+    ...Typography.bodyDetail,
+    color: Colors.glass.whiteDim,
     lineHeight: 22,
   },
   emptyWins: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 14,
-    color: MUTED,
+    ...Typography.bodyDetail,
+    color: Colors.muted,
     fontStyle: 'italic',
   },
 
@@ -549,10 +525,10 @@ const styles = StyleSheet.create({
   focusCardPrimary: {
     flex: 2,
     flexDirection: 'row',
-    backgroundColor: 'rgba(26,26,26,0.70)',
+    backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 6,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: CARD_RADIUS,
     overflow: 'hidden',
   },
   focusAccent: {
@@ -567,32 +543,26 @@ const styles = StyleSheet.create({
   },
   focusCardSecondary: {
     flex: 1,
-    backgroundColor: 'rgba(26,26,26,0.70)',
+    backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 6,
+    borderColor: Colors.glass.borderSubtle,
+    borderRadius: CARD_RADIUS,
     paddingHorizontal: 12,
     paddingVertical: 14,
     gap: 4,
     justifyContent: 'center',
   },
   focusCardLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
-    color: MUTED,
+    ...Typography.label,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
   focusCardValue: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 22,
+    ...Typography.focusValue,
     color: Colors.white,
-    letterSpacing: 0.5,
   },
   focusCardValueSmall: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
+    ...Typography.focusValueSm,
     color: Colors.white,
-    letterSpacing: 0.5,
   },
 });

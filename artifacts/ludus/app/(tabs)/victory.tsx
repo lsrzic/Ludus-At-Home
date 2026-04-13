@@ -5,7 +5,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 
@@ -190,9 +191,6 @@ export default function VictoryScreen() {
   );
 }
 
-const GLASS_BORDER = 'rgba(255,255,255,0.18)';
-const GLASS_FILL = 'rgba(255,255,255,0.08)';
-const GLASS_HIGHLIGHT = 'rgba(255,255,255,0.35)';
 
 const styles = StyleSheet.create({
   root: {
@@ -202,12 +200,12 @@ const styles = StyleSheet.create({
 
   darkOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.38)',
+    backgroundColor: Colors.glass.overlayLight,
   },
 
   container: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: H_PAD,
   },
 
   content: {
@@ -248,15 +246,15 @@ const styles = StyleSheet.create({
 
   /* Glass card shared base */
   glassCardOuter: {
-    borderRadius: 6,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: Colors.glass.whiteBorder,
     overflow: 'hidden',
     position: 'relative',
   },
   glassCardFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: GLASS_FILL,
+    backgroundColor: Colors.glass.whiteFill,
   },
   glassCardTopHighlight: {
     position: 'absolute',
@@ -264,7 +262,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: GLASS_HIGHLIGHT,
+    backgroundColor: Colors.glass.whiteHighlight,
   },
   glassCardChildren: {
     padding: 0,
@@ -278,7 +276,6 @@ const styles = StyleSheet.create({
   primaryStatValue: {
     ...Typography.heroNumber,
     color: Colors.white,
-    letterSpacing: -2,
   },
   primaryStatLabel: {
     ...Typography.label,
@@ -297,16 +294,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   secondaryValue: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 28,
+    ...Typography.statMedium,
     color: Colors.white,
-    lineHeight: 30,
   },
   secondaryLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
+    ...Typography.labelTracked,
     color: Colors.stoneGrey,
-    letterSpacing: 2,
     marginTop: 4,
   },
 
@@ -325,9 +318,9 @@ const styles = StyleSheet.create({
   feedbackBtnOuter: {
     flex: 1,
     height: 48,
-    borderRadius: 6,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: GLASS_BORDER,
+    borderColor: Colors.glass.whiteBorder,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -338,10 +331,10 @@ const styles = StyleSheet.create({
   },
   feedbackBtnFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: GLASS_FILL,
+    backgroundColor: Colors.glass.whiteFill,
   },
   feedbackBtnFillSelected: {
-    backgroundColor: 'rgba(155,29,32,0.35)',
+    backgroundColor: Colors.glass.crimsonStrong,
   },
   feedbackBtnHighlight: {
     position: 'absolute',
@@ -349,16 +342,14 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: GLASS_HIGHLIGHT,
+    backgroundColor: Colors.glass.whiteHighlight,
   },
   feedbackBtnHighlightSelected: {
     backgroundColor: Colors.crimson,
     opacity: 0.8,
   },
   feedbackLabel: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 11,
-    letterSpacing: 1.5,
+    ...Typography.feedbackLabel,
     color: Colors.stoneGrey,
   },
   feedbackLabelSelected: {
@@ -367,22 +358,22 @@ const styles = StyleSheet.create({
 
   /* Frosted DONE button */
   doneBtn: {
-    height: 56,
-    borderRadius: 999,
+    height: BTN_H,
+    borderRadius: BTN_RADIUS_PILL,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.45)',
+    borderColor: Colors.glass.whiteStrong,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   doneBtnFill: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    borderRadius: 999,
+    backgroundColor: Colors.glass.whiteMid,
+    borderRadius: BTN_RADIUS_PILL,
   },
   doneBtnFillPressed: {
-    backgroundColor: 'rgba(255,255,255,0.32)',
+    backgroundColor: Colors.glass.whitePressHover,
   },
   doneBtnHighlight: {
     position: 'absolute',
@@ -390,14 +381,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: 'rgba(255,255,255,0.50)',
-    borderTopLeftRadius: 999,
-    borderTopRightRadius: 999,
+    backgroundColor: Colors.glass.whiteFull,
+    borderTopLeftRadius: BTN_RADIUS_PILL,
+    borderTopRightRadius: BTN_RADIUS_PILL,
   },
   doneBtnText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
+    ...Typography.buttonLabel,
     color: Colors.white,
     textTransform: 'uppercase',
   },

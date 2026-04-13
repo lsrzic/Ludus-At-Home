@@ -14,14 +14,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
 
-const H_PAD = 22;
-const MUTED = 'rgba(255,255,255,0.42)';
-const DIVIDER = 'rgba(255,255,255,0.12)';
 
 const WORKOUT_LABELS: Record<string, { nameLight: string; nameBold: string; tag: string; duration: string }> = {
   cardio:   { nameLight: 'Engine /',      nameBold: 'Cardio',    tag: 'CONDITIONING', duration: '39 MIN' },
@@ -82,13 +80,7 @@ export default function HomeScreen() {
 
       {/* Dark gradient overlay */}
       <LinearGradient
-        colors={[
-          'rgba(14,14,14,0.52)',
-          'rgba(14,14,14,0.68)',
-          'rgba(14,14,14,0.90)',
-          'rgba(14,14,14,0.98)',
-          'rgba(14,14,14,1.0)',
-        ]}
+        colors={Colors.gradient.arenaScrim}
         locations={[0, 0.25, 0.5, 0.72, 1]}
         style={StyleSheet.absoluteFillObject}
       />
@@ -151,7 +143,7 @@ export default function HomeScreen() {
                 contentPosition="center"
               />
               <LinearGradient
-                colors={['transparent', 'rgba(8,5,0,0.55)', 'rgba(8,5,0,0.95)']}
+                colors={Colors.gradient.warmFade}
                 locations={[0.28, 0.62, 1]}
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
               />
@@ -211,24 +203,22 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: Colors.glass.whiteFill,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: Colors.glass.whiteBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarMonogram: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 16,
+    ...Typography.monogram,
     color: Colors.white,
   },
   iconBtn: {
     padding: 8,
   },
   iconBtnText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 22,
-    color: MUTED,
+    ...Typography.statSection,
+    color: Colors.muted,
   },
 
   /* Greeting */
@@ -242,10 +232,8 @@ const styles = StyleSheet.create({
     lineHeight: 56,
   },
   greetingBadge: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 11,
+    ...Typography.badge,
     color: Colors.gold,
-    letterSpacing: 2,
     textTransform: 'uppercase',
   },
 
@@ -260,21 +248,17 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statValue: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 36,
+    ...Typography.statDisplay,
     color: Colors.white,
-    lineHeight: 38,
   },
   statLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    color: MUTED,
-    letterSpacing: 2,
+    ...Typography.labelTracked,
+    color: Colors.muted,
   },
   statDivider: {
     width: 1,
     height: 36,
-    backgroundColor: DIVIDER,
+    backgroundColor: Colors.divider,
   },
 
   /* Workout section */
@@ -282,10 +266,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   sectionLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    color: MUTED,
-    letterSpacing: 2.5,
+    ...Typography.label,
+    color: Colors.muted,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
@@ -294,24 +276,22 @@ const styles = StyleSheet.create({
   workoutCard: {
     width: '100%',
     height: 230,
-    borderRadius: 6,
+    borderRadius: CARD_RADIUS,
     overflow: 'hidden',
-    backgroundColor: '#181818',
+    backgroundColor: Colors.surface,
   },
   durationChip: {
     position: 'absolute',
     top: 14,
     right: 14,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: Colors.glass.overlay,
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 3,
   },
   durationChipText: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 10,
+    ...Typography.chipText,
     color: Colors.white,
-    letterSpacing: 1.2,
   },
   workoutCardFooter: {
     position: 'absolute',
@@ -322,10 +302,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   workoutTag: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
+    ...Typography.ctaTextGold,
     color: Colors.gold,
-    letterSpacing: 3,
     textTransform: 'uppercase',
   },
   workoutNameRow: {
@@ -334,35 +312,29 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   workoutNameLight: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 28,
-    color: 'rgba(255,255,255,0.60)',
-    lineHeight: 32,
+    ...Typography.cardNameLight,
+    color: Colors.glass.whiteSoft,
   },
   workoutNameBold: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 28,
+    ...Typography.cardNameBold,
     color: Colors.white,
-    lineHeight: 32,
   },
 
   /* CTA */
   ctaOuter: {
-    borderRadius: 999,
+    borderRadius: BTN_RADIUS_PILL,
     marginTop: 2,
     overflow: 'hidden',
   },
   ctaContent: {
-    height: 56,
+    height: BTN_H,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
-    borderRadius: 999,
+    borderRadius: BTN_RADIUS_PILL,
   },
   ctaText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
+    ...Typography.buttonLabel,
     color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },

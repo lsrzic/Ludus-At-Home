@@ -3,7 +3,7 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
 
 const TABS = [
   { label: 'Home',     route: '/home',     icon: HomeIcon },
@@ -149,14 +149,12 @@ const styles = StyleSheet.create({
     bottom: 2,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: 'rgba(155,29,32,0.30)',
-    backgroundColor: 'rgba(155,29,32,0.06)',
+    borderColor: Colors.glass.activeCrimsonBorder,
+    backgroundColor: Colors.glass.activeCrimsonBg,
   },
   tabLabel: {
-    fontFamily: FontFamily.dmSansMedium,
-    fontSize: 10,
+    ...Typography.navLabel,
     color: Colors.stoneGrey,
-    letterSpacing: 0.3,
   },
   tabLabelActive: {
     color: Colors.crimson,

@@ -8,13 +8,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 
-const MUTED = 'rgba(255,255,255,0.42)';
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
 
@@ -180,7 +180,7 @@ export default function WorkoutScreen() {
           />
           <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
           <LinearGradient
-            colors={['rgba(14,14,14,0.55)', 'rgba(14,14,14,0.80)', 'rgba(14,14,14,1.0)']}
+            colors={Colors.gradient.heroScrimLight}
             locations={[0, 0.4, 0.85]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -271,7 +271,7 @@ export default function WorkoutScreen() {
                 resizeMode="cover"
               />
               <LinearGradient
-                colors={['transparent', 'rgba(8,5,0,0.72)', Colors.arenaBlack]}
+                colors={Colors.gradient.warmFadeMd}
                 style={styles.heroGradient}
                 locations={[0, 0.5, 1]}
               />
@@ -353,7 +353,7 @@ export default function WorkoutScreen() {
             </>
           )}
           <LinearGradient
-            colors={['rgba(14,14,14,0.70)', 'rgba(14,14,14,0.88)', 'rgba(14,14,14,1.0)']}
+            colors={Colors.gradient.heroScrimDeep}
             locations={[0, 0.5, 1]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -369,7 +369,7 @@ export default function WorkoutScreen() {
 
             <View style={styles.restArea}>
               <View style={styles.phasePill}>
-                <Text style={[styles.phasePillText, { color: MUTED }]}>REST</Text>
+                <Text style={[styles.phasePillText, { color: Colors.muted }]}>REST</Text>
               </View>
               <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
 
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   /* ── READY ── */
   readyContent: {
     flex: 1,
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     gap: 16,
   },
   progressArea: {},
@@ -435,40 +435,36 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   restTimer: {
-    color: MUTED,
+    color: Colors.muted,
   },
   timerHint: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 11,
-    color: MUTED,
+    ...Typography.timerHint,
+    color: Colors.muted,
     marginTop: 4,
-    letterSpacing: 0.5,
   },
 
   /* Phase pill */
   phasePill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(155,29,32,0.14)',
+    backgroundColor: Colors.glass.tintCrimson,
     borderWidth: 1,
-    borderColor: 'rgba(155,29,32,0.35)',
-    borderRadius: 999,
+    borderColor: Colors.glass.activeCrimsonBorder,
+    borderRadius: BTN_RADIUS_PILL,
     paddingHorizontal: 14,
     paddingVertical: 5,
     marginBottom: 6,
   },
   phasePillWarning: {
-    backgroundColor: 'rgba(232,64,64,0.18)',
-    borderColor: 'rgba(232,64,64,0.50)',
+    backgroundColor: Colors.warn.fill,
+    borderColor: Colors.warn.border,
   },
   phasePillText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 11,
-    letterSpacing: 3,
+    ...Typography.tag,
     color: Colors.crimson,
     textTransform: 'uppercase',
   },
   phasePillTextWarning: {
-    color: '#E84040',
+    color: Colors.danger,
   },
 
   /* Exercise cards in ready phase */
@@ -477,10 +473,10 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(22,22,22,0.88)',
-    borderRadius: 8,
+    backgroundColor: Colors.glass.baseFill,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: Colors.glass.borderSubtle,
     overflow: 'hidden',
     gap: 12,
     paddingRight: 14,
@@ -502,7 +498,7 @@ const styles = StyleSheet.create({
   },
   thumbScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.20)',
+    backgroundColor: Colors.glass.overlayLight,
   },
   exerciseInfo: {
     flex: 1,
@@ -510,38 +506,30 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   exerciseName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 0.5,
+    ...Typography.exerciseName,
     color: Colors.white,
     lineHeight: 18,
   },
   exerciseCat: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: MUTED,
+    ...Typography.exerciseCat,
+    color: Colors.muted,
     textTransform: 'uppercase',
   },
   exerciseReps: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 13,
-    color: MUTED,
-    letterSpacing: 0.5,
+    ...Typography.exerciseRepsSm,
+    color: Colors.muted,
   },
 
   /* START button */
   startBtn: {
-    height: 56,
+    height: BTN_H,
     backgroundColor: Colors.white,
-    borderRadius: 999,
+    borderRadius: BTN_RADIUS_PILL,
     alignItems: 'center',
     justifyContent: 'center',
   },
   startBtnText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
+    ...Typography.buttonLabel,
     color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
@@ -549,12 +537,12 @@ const styles = StyleSheet.create({
   /* ── WORK ── */
   workContent: {
     flex: 1,
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     gap: 16,
   },
   heroContainer: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: CARD_RADIUS + 6,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -580,33 +568,23 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   heroTimer: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 72,
+    ...Typography.heroTimer72,
     color: Colors.white,
-    letterSpacing: -3,
-    lineHeight: 70,
   },
   timerWarning: {
-    color: '#E84040',
+    color: Colors.crimson,
   },
   heroExerciseName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 40,
+    ...Typography.heroExerciseName,
     color: Colors.white,
-    letterSpacing: 1.5,
-    lineHeight: 42,
   },
   heroReps: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 24,
+    ...Typography.heroRepsNum,
     color: Colors.crimson,
-    letterSpacing: 1,
   },
   heroScaler: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 11,
-    color: MUTED,
-    letterSpacing: 0.3,
+    ...Typography.heroScaler,
+    color: Colors.muted,
     marginTop: 2,
   },
   dotsRow: {
@@ -632,7 +610,7 @@ const styles = StyleSheet.create({
   /* ── REST ── */
   restContent: {
     flex: 1,
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     gap: 16,
   },
   restArea: {
@@ -645,10 +623,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   nextUpLabel: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 9,
-    letterSpacing: 2.5,
-    color: MUTED,
+    ...Typography.label,
+    color: Colors.muted,
     textTransform: 'uppercase',
     marginBottom: 4,
   },
@@ -660,17 +636,13 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   nextUpName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 34,
+    ...Typography.statNextUp,
     color: Colors.white,
-    letterSpacing: 0.8,
     lineHeight: 38,
   },
   nextUpReps: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 20,
+    ...Typography.statSmall,
     color: Colors.gold,
-    letterSpacing: 0.5,
     marginTop: 4,
   },
 

@@ -8,7 +8,8 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Colors } from '@/constants/colors';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { BTN_H, BTN_RADIUS_PILL, CARD_RADIUS } from '@/constants/spacing';
 import LiquidGlassButton, {
   DANGER_GLASS,
   GHOST_GLASS,
@@ -40,7 +41,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
       : variant === 'mirror'
       ? MIRROR_GLASS
       : GOLD_GLASS;
-  const borderRadius = variant === 'primary' ? 999 : 6;
+  const borderRadius = variant === 'primary' ? BTN_RADIUS_PILL : CARD_RADIUS;
 
   const textStyle =
     variant === 'primary'
@@ -69,7 +70,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
         style={[styles.pressableBase, pressableStyle]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : variant === 'mirror' ? '#ffffff' : Colors.stoneGrey} />
+          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : variant === 'mirror' ? Colors.white : Colors.stoneGrey} />
         ) : (
           <Text style={textStyle}>{label}</Text>
         )}
@@ -86,37 +87,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressablePrimary: {
-    height: 56,
+    height: BTN_H,
   },
   pressableSecondary: {
     paddingVertical: 15,
   },
   primaryText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
+    ...Typography.buttonLabelPrimary,
     color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
   ghostText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 14,
-    letterSpacing: 1.5,
+    ...Typography.buttonLabelGhost,
     color: Colors.stoneGrey,
     textTransform: 'uppercase',
   },
   dangerText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 16,
-    letterSpacing: 2.5,
-    color: '#FF8080',
+    ...Typography.buttonLabelDanger,
+    color: Colors.danger,
     textTransform: 'uppercase',
   },
   mirrorText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 14,
-    letterSpacing: 2,
-    color: '#ffffff',
+    ...Typography.buttonLabelMirror,
+    color: Colors.white,
     textTransform: 'uppercase',
   },
 });

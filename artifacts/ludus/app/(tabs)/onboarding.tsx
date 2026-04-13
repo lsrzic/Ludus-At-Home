@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Colors as AppColors } from '@/constants/colors';
+import { Colors } from '@/constants/colors';
 import {
   AccessibilityInfo,
   Animated,
@@ -27,14 +27,15 @@ import {
   mapEquipmentLevelToEquipment,
   useUser,
 } from '@/context/UserContext';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, INPUT_RADIUS, TAG_RADIUS } from '@/constants/spacing';
 
-const CRIMSON = '#9B1D20';
-const BG = '#0E0E0E';
-const BG_DARK = '#0E0E0E';
-const TEXT_PRIMARY = '#FFFFFF';
-const TEXT_SECONDARY = '#888888';
-const PROGRESS_INACTIVE = '#2C2C2C';
+const CRIMSON = Colors.crimson;
+const BG = Colors.arenaBlack;
+const BG_DARK = Colors.arenaBlack;
+const TEXT_PRIMARY = Colors.white;
+const TEXT_SECONDARY = Colors.stoneGrey;
+const PROGRESS_INACTIVE = Colors.border;
 
 type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
@@ -260,7 +261,7 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
           ref={inputRef}
           style={styles.nameInput}
           placeholder="Your name..."
-          placeholderTextColor="#555555"
+          placeholderTextColor={Colors.placeholder}
           value={value}
           onChangeText={setValue}
           onSubmitEditing={handleSend}
@@ -339,7 +340,7 @@ function OptionPill({
   const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(255,255,255,0.20)', 'rgba(155,29,32,0.80)'],
+    outputRange: [Colors.glass.whiteMid, Colors.crimsonStrong],
   });
   const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, CRIMSON] });
   const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
@@ -361,9 +362,9 @@ function OptionPill({
         <Animated.View
           style={[styles.optionPill, { borderColor }]}
         >
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: '#1A1A1A', borderRadius: 32 }]} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.surface, borderRadius: TAG_RADIUS }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: 32 }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
@@ -438,7 +439,7 @@ function MultiOptionPill({
   const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(255,255,255,0.20)', 'rgba(155,29,32,0.80)'],
+    outputRange: [Colors.glass.whiteMid, Colors.crimsonStrong],
   });
 
   return (
@@ -457,9 +458,9 @@ function MultiOptionPill({
         style={{ minHeight: 44, justifyContent: 'center' }}
       >
         <Animated.View style={[styles.optionPill, { borderColor }]}>
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: '#1A1A1A', borderRadius: 32 }]} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.surface, borderRadius: TAG_RADIUS }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: 32 }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
           <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
             {label}
@@ -595,7 +596,7 @@ function MultiSelectPanel({
           accessibilityRole="button"
           accessibilityLabel="Confirm selections"
         >
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: 28 }]} />
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: INPUT_RADIUS }]} />
           <Text style={styles.confirmBtnText}>CONFIRM</Text>
         </Pressable>
       </Animated.View>
@@ -982,7 +983,7 @@ const styles = StyleSheet.create({
 
   // ── Progress ───────────────────────────────────────────────────────────────
   progressOuter: {
-    paddingHorizontal: 20,
+    paddingHorizontal: H_PAD,
     paddingTop: 10,
     paddingBottom: 2,
   },
@@ -1013,7 +1014,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 8,
     borderRadius: 3,
-    backgroundColor: 'rgba(155,29,32,0.8)',
+    backgroundColor: Colors.glass.activeCrimsonBorder,
   },
   progressMeta: {
     flexDirection: 'row',
@@ -1022,21 +1023,18 @@ const styles = StyleSheet.create({
     minHeight: 28,
   },
   stepLabel: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: TEXT_SECONDARY,
   },
   skipText: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 11,
-    color: '#555555',
-    letterSpacing: 0.3,
+    ...Typography.skipTextSm,
+    color: Colors.stoneGrey,
   },
 
   // ── Content area ───────────────────────────────────────────────────────────
   contentArea: {
     flex: 1,
-    paddingHorizontal: 28,
+    paddingHorizontal: H_PAD,
     paddingTop: 16,
   },
 
@@ -1071,15 +1069,14 @@ const styles = StyleSheet.create({
     backgroundColor: CRIMSON,
   },
   prevAnswerPill: {
-    backgroundColor: '#2C2C2C',
+    backgroundColor: Colors.border,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
     maxWidth: 180,
   },
   prevAnswerText: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 13,
+    ...Typography.bodyMedium,
     color: TEXT_SECONDARY,
   },
 
@@ -1088,18 +1085,12 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   coachText: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 28,
+    ...Typography.coachText,
     color: TEXT_PRIMARY,
-    lineHeight: 38,
-    letterSpacing: -0.3,
   },
   coachTextQuestion: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 28,
+    ...Typography.coachText,
     color: TEXT_PRIMARY,
-    lineHeight: 38,
-    letterSpacing: -0.3,
     marginTop: 4,
   },
 
@@ -1113,21 +1104,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
-    backgroundColor: '#1A1A1A',
-    borderRadius: 28,
+    backgroundColor: Colors.surface,
+    borderRadius: INPUT_RADIUS,
     paddingHorizontal: 18,
     paddingVertical: 4,
     gap: 8,
     borderWidth: 1,
-    borderColor: '#2C2C2C',
-    shadowColor: '#000000',
+    borderColor: Colors.border,
+    shadowColor: Colors.depth.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 6,
   },
   nameInput: {
     flex: 1,
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 16,
+    ...Typography.pillText,
     color: TEXT_PRIMARY,
     paddingVertical: 10,
     minHeight: 44,
@@ -1145,12 +1135,11 @@ const styles = StyleSheet.create({
     backgroundColor: CRIMSON,
   },
   nameSendIcon: {
-    fontSize: 18,
+    ...Typography.nameSendIcon,
     color: 'transparent',
-    fontFamily: FontFamily.dmSansMedium,
   },
   nameSendIconActive: {
-    color: '#FFFFFF',
+    color: Colors.white,
   },
 
   // ── Option Pills ────────────────────────────────────────────────────────────
@@ -1163,9 +1152,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   pickAllLabel: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 13,
-    color: '#6A6A6A',
+    ...Typography.bodyMedium,
+    color: Colors.stoneGrey,
     width: '100%',
     marginBottom: 2,
     textAlign: 'right',
@@ -1174,9 +1162,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   optionPill: {
-    borderRadius: 32,
+    borderRadius: TAG_RADIUS,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.20)',
+    borderColor: Colors.glass.whiteMid,
     paddingHorizontal: 22,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -1194,15 +1182,12 @@ const styles = StyleSheet.create({
     height: 28,
   },
   optionPillText: {
-    fontFamily: FontFamily.dmSansMedium,
-    fontSize: 16,
+    ...Typography.pillText,
     color: TEXT_PRIMARY,
     textAlign: 'center',
   },
   checkmark: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 14,
-    lineHeight: 18,
+    ...Typography.checkmarkSm,
   },
 
   // ── Confirm button ──────────────────────────────────────────────────────────
@@ -1212,7 +1197,7 @@ const styles = StyleSheet.create({
   },
   confirmBtn: {
     height: 50,
-    borderRadius: 28,
+    borderRadius: INPUT_RADIUS,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -1225,9 +1210,7 @@ const styles = StyleSheet.create({
     height: 14,
   },
   confirmBtnText: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 15,
-    color: '#FFFFFF',
-    letterSpacing: 1.2,
+    ...Typography.confirmBtnText,
+    color: Colors.white,
   },
 });

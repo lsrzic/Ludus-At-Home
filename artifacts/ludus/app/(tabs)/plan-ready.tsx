@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
@@ -239,7 +240,7 @@ export default function PlanReadyScreen() {
                   <Particle
                     key={i}
                     delay={i * 180}
-                    color={i % 2 === 0 ? Colors.crimson : '#7A1518'}
+                    color={i % 2 === 0 ? Colors.crimson : Colors.ember}
                   />
                 ))}
               </View>
@@ -313,7 +314,7 @@ export default function PlanReadyScreen() {
                   {Platform.OS !== 'web' ? (
                     <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
                   ) : (
-                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(14,12,4,0.88)' }]} />
+                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.parchment.bgDark }]} />
                   )}
                   <Text style={styles.ctaText}>CLAIM YOUR 7 DAYS FREE</Text>
                 </View>
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: 'rgba(168,124,40,0.35)',
+    borderColor: Colors.parchment.borderDim,
     borderStyle: 'dashed',
     opacity: 1,
   },
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
     borderWidth: 4,
-    borderColor: 'rgba(168,124,40,0.7)',
+    borderColor: Colors.parchment.borderStrong,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
   },
@@ -402,16 +403,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconText: {
-    fontSize: 40,
+    ...Typography.iconEmoji,
   },
   textBlock: {
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: H_PAD,
   },
   writingLabel: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 22,
-    letterSpacing: 4,
+    ...Typography.statSection,
     color: Colors.crimson,
     textAlign: 'center',
     marginBottom: 12,
@@ -428,9 +427,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.crimson,
   },
   writingSub: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 13,
-    letterSpacing: 1.5,
+    ...Typography.writingSub,
     color: Colors.stoneGrey,
     textAlign: 'center',
     textTransform: 'uppercase',
@@ -445,7 +442,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: H_PAD,
   },
   circleSection: {
     width: COMPLETE_RING + 80,
@@ -460,7 +457,7 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 80,
     borderRadius: (COMPLETE_RING + 80) / 2,
     borderWidth: 1,
-    borderColor: 'rgba(168,124,40,0.35)',
+    borderColor: Colors.parchment.borderDim,
     opacity: 1,
   },
   completeRingMiddle: {
@@ -469,7 +466,7 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 40,
     borderRadius: (COMPLETE_RING + 40) / 2,
     borderWidth: 1.5,
-    borderColor: 'rgba(168,124,40,0.55)',
+    borderColor: Colors.parchment.borderMid,
     opacity: 1,
   },
   completeCircle: {
@@ -478,11 +475,11 @@ const styles = StyleSheet.create({
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: 'rgba(180,140,30,0.6)',
+    borderColor: Colors.parchment.borderBright,
   },
   completeCircleFill: {
     flex: 1,
-    backgroundColor: 'rgba(10,8,2,0.72)',
+    backgroundColor: Colors.parchment.bgDeep,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -501,23 +498,17 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   completeLabel: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 24,
-    letterSpacing: 6,
+    ...Typography.completeLabel,
     color: Colors.white,
     textAlign: 'center',
   },
   completeLabelBold: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 36,
-    letterSpacing: 6,
+    ...Typography.completeLabelBold,
     color: Colors.crimson,
     textAlign: 'center',
   },
   completeSub: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 14,
-    letterSpacing: 1.5,
+    ...Typography.buttonSublabel,
     color: Colors.stoneGrey,
     textAlign: 'center',
     lineHeight: 22,
@@ -534,31 +525,27 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: 'rgba(180,140,30,0.6)',
+    borderColor: Colors.parchment.borderBright,
     overflow: 'hidden',
   },
   ctaBody: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(14,12,4,0.82)',
+    backgroundColor: Colors.parchment.bgDeeper,
     borderRadius: 5,
     overflow: 'hidden',
   },
   ctaText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 14,
-    letterSpacing: 3,
-    color: '#C9A84C',
+    ...Typography.ctaTextGold,
+    color: Colors.gold,
     textTransform: 'uppercase',
   },
   skipBtn: {
     paddingVertical: 8,
   },
   skipText: {
-    fontFamily: FontFamily.barlowRegular,
-    fontSize: 13,
-    letterSpacing: 1.5,
+    ...Typography.buttonSublabel,
     color: Colors.stoneGrey,
     textDecorationLine: 'underline',
   },

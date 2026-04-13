@@ -15,13 +15,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUser } from '@/context/UserContext';
-import { FontFamily } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
 import { Colors } from '@/constants/colors';
+import { H_PAD, BTN_H, CARD_RADIUS } from '@/constants/spacing';
 
 const { width, height } = Dimensions.get('window');
 
 const LOGO_W = width * 0.64;
-const BTN_H = 60;
 
 const PARTICLES = [
   { x: width * 0.22, startY: height * 0.72, size: 3.5 },
@@ -249,7 +249,7 @@ export default function SplashScreen() {
 
       {/* Top vignette: black → transparent */}
       <LinearGradient
-        colors={['rgba(14,14,14,1)', 'rgba(14,14,14,0.88)', 'rgba(14,14,14,0.28)', 'transparent']}
+        colors={Colors.gradient.indexTopScrim}
         locations={[0, 0.16, 0.32, 0.52]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
@@ -257,7 +257,7 @@ export default function SplashScreen() {
 
       {/* Side vignette: cinematic edge darkening */}
       <LinearGradient
-        colors={['rgba(14,14,14,0.60)', 'transparent', 'transparent', 'rgba(14,14,14,0.60)']}
+        colors={Colors.gradient.indexEdgeDim}
         locations={[0, 0.22, 0.78, 1.0]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
@@ -268,7 +268,7 @@ export default function SplashScreen() {
 
       {/* Bottom dark gradient */}
       <LinearGradient
-        colors={['transparent', 'rgba(10,10,10,0.55)', 'rgba(10,10,10,0.92)', Colors.arenaBlack]}
+        colors={Colors.gradient.indexBottomRise}
         locations={[0.38, 0.58, 0.76, 1.0]}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
@@ -335,13 +335,7 @@ export default function SplashScreen() {
             ]}
           >
             <LinearGradient
-              colors={[
-                'rgba(255,255,255,0)',
-                'rgba(255,255,255,0.12)',
-                'rgba(255,255,255,0.22)',
-                'rgba(255,255,255,0.12)',
-                'rgba(255,255,255,0)',
-              ]}
+              colors={Colors.gradient.shimmerPulse}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.headlineShimmer}
@@ -370,13 +364,13 @@ export default function SplashScreen() {
                 {Platform.OS !== 'web' ? (
                   <BlurView intensity={32} tint="dark" style={StyleSheet.absoluteFillObject} />
                 ) : (
-                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: 'rgba(20,20,22,0.92)' }]} />
+                  <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.depth.shadowDeep }]} />
                 )}
 
                 {/* Inner top-edge highlight stripe */}
                 <View style={styles.ctaTopHighlight} pointerEvents="none">
                   <LinearGradient
-                    colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0.0)']}
+                    colors={Colors.gradient.shimmerEdge}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 0, y: 1 }}
                     style={StyleSheet.absoluteFillObject}
@@ -397,11 +391,7 @@ export default function SplashScreen() {
                   pointerEvents="none"
                 >
                   <LinearGradient
-                    colors={[
-                      'rgba(255,255,255,0)',
-                      'rgba(255,255,255,0.12)',
-                      'rgba(255,255,255,0)',
-                    ]}
+                    colors={Colors.gradient.shimmerShort}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.shimmer}
@@ -451,7 +441,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 28,
+    paddingHorizontal: H_PAD,
     gap: 18,
   },
 
@@ -459,11 +449,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   headline: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 74,
-    color: '#FFFFFF',
-    letterSpacing: 1.2,
-    lineHeight: 76,
+    ...Typography.display,
+    color: Colors.white,
     fontStyle: 'italic',
   },
   headlineShimmerWrap: {
@@ -485,9 +472,9 @@ const styles = StyleSheet.create({
 
   ctaButtonBorder: {
     width: '100%',
-    borderRadius: 6,
+    borderRadius: CARD_RADIUS,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.22)',
+    borderColor: Colors.glass.whiteMid,
     marginBottom: 12,
   },
 
@@ -495,7 +482,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: BTN_H,
     overflow: 'hidden',
-    borderRadius: 5,
+    borderRadius: CARD_RADIUS - 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -509,15 +496,13 @@ const styles = StyleSheet.create({
   },
 
   ctaLabel: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 17,
-    letterSpacing: 4,
-    color: '#FFFFFF',
+    ...Typography.ctaLabelLarge,
+    color: Colors.white,
   },
 
   pressOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.22)',
+    backgroundColor: Colors.glass.overlayLight,
   },
 
   shimmerWrap: {
@@ -537,9 +522,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginLabel: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.45)',
-    letterSpacing: 0.5,
+    ...Typography.buttonSublabel,
+    color: Colors.glass.whiteStrong,
   },
 });

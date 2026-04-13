@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
-import { FontFamily, Typography } from '@/constants/typography';
+import { Typography } from '@/constants/typography';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    paddingHorizontal: 22,
+    paddingHorizontal: H_PAD,
     paddingTop: 12,
     paddingBottom: 36,
   },
@@ -203,15 +204,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeNumber: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 56,
+    ...Typography.badgeNumber,
     color: Colors.white,
     lineHeight: 58,
   },
   badgeLabel: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 11,
-    letterSpacing: 3,
+    ...Typography.tag,
     color: Colors.white,
     marginTop: -4,
   },
@@ -222,25 +220,19 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   headlineName: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 30,
-    letterSpacing: 4,
+    ...Typography.headlineName,
     color: Colors.white,
     textAlign: 'center',
     lineHeight: 34,
   },
   headlineArena: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 46,
-    letterSpacing: 5,
+    ...Typography.headlineArena,
     color: Colors.crimson,
     textAlign: 'center',
     lineHeight: 56,
   },
   subHeadline: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 12,
-    letterSpacing: 1.5,
+    ...Typography.subHeadline,
     color: Colors.stoneGrey,
     textAlign: 'center',
     lineHeight: 20,
@@ -263,7 +255,7 @@ const styles = StyleSheet.create({
   perkRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: CARD_RADIUS,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderWidth: 1,
@@ -273,27 +265,24 @@ const styles = StyleSheet.create({
   perkIconWrap: {
     width: 44,
     height: 44,
-    borderRadius: 8,
-    backgroundColor: 'rgba(155,29,32,0.10)',
+    borderRadius: CARD_RADIUS,
+    backgroundColor: Colors.glass.tintCrimson,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
     borderWidth: 1,
-    borderColor: 'rgba(155,29,32,0.25)',
+    borderColor: Colors.glass.crimsonBorder,
   },
   perkText: {
     flex: 1,
   },
   perkTitle: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 13,
-    letterSpacing: 2,
+    ...Typography.perkTitle,
     color: Colors.white,
     marginBottom: 3,
   },
   perkDesc: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: Colors.stoneGrey,
     lineHeight: 17,
   },
@@ -303,13 +292,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   pricingBorderWrapper: {
-    borderRadius: 12,
+    borderRadius: CARD_RADIUS + 6,
     borderWidth: 1,
     borderColor: Colors.crimson,
     overflow: 'hidden',
   },
   pricingInner: {
-    borderRadius: 11,
+    borderRadius: CARD_RADIUS + 5,
     overflow: 'hidden',
     backgroundColor: Colors.surface,
   },
@@ -319,21 +308,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pricingFree: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 22,
-    letterSpacing: 3.5,
+    ...Typography.pricingFree,
     color: Colors.crimson,
     marginBottom: 6,
   },
   pricingAmount: {
-    fontFamily: FontFamily.dmSansSemiBold,
-    fontSize: 14,
+    ...Typography.pricingAmount,
     color: Colors.white,
     marginBottom: 6,
   },
   pricingNote: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 12,
+    ...Typography.bodySmall,
     color: Colors.stoneGrey,
     marginBottom: 4,
   },
@@ -345,16 +330,14 @@ const styles = StyleSheet.create({
   },
   ctaButton: {
     width: '100%',
-    height: 56,
-    borderRadius: 999,
+    height: BTN_H,
+    borderRadius: BTN_RADIUS_PILL,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.white,
   },
   ctaButtonText: {
-    fontFamily: FontFamily.barlowBold,
-    fontSize: 15,
-    letterSpacing: 4,
+    ...Typography.buttonLabel,
     color: Colors.arenaBlack,
     textTransform: 'uppercase',
   },
@@ -365,20 +348,15 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   skipText: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 13,
+    ...Typography.skipTextSm,
     color: Colors.stoneGrey,
     textDecorationLine: 'underline',
-    letterSpacing: 0.3,
   },
 
   /* Legal */
   legalText: {
-    fontFamily: FontFamily.dmSansRegular,
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.18)',
+    ...Typography.legalCaption,
+    color: Colors.glass.whiteFill,
     textAlign: 'center',
-    lineHeight: 16,
-    letterSpacing: 0.2,
   },
 });
