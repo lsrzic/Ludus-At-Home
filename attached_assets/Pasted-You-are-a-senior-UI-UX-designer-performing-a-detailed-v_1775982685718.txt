@@ -1,0 +1,44 @@
+You are a senior UI/UX designer performing a detailed visual audit of my app screens. Review every screen I share with you and produce a comprehensive consistency and alignment report.
+
+Check the following across ALL screens:
+
+SPACING & PADDING
+- Are horizontal page margins consistent screen-to-screen? What is the value used, and where does it deviate?
+- Is vertical spacing between sections/components consistent? Flag any screen where the rhythm breaks.
+- Is padding inside cards, buttons, inputs, and containers uniform across the app?
+- Are list items spaced consistently (gap between rows, internal padding)?
+
+ALIGNMENT
+- Are all elements aligned to the same grid or margin guides?
+- Do headings, body text, and labels share the same left-alignment point?
+- Are CTAs/buttons consistently positioned (e.g. always full-width, always centered, always pinned to bottom)?
+- Do icons, avatars, and badges align to a consistent baseline or center point relative to adjacent text?
+
+TYPOGRAPHY
+- List every unique font size, weight, and line-height combination used. Flag any one-off values that look like mistakes rather than intentional hierarchy.
+- Are heading styles (H1, H2, H3, body, caption, label) used consistently for the same content types across screens?
+- Is letter-spacing consistent for uppercase labels or button text?
+
+COLOR
+- List every unique color value used. Flag any near-duplicates (e.g. #D4A84B vs #D4A94B) that should likely be consolidated.
+- Are text colors consistent for the same hierarchy level across screens?
+- Are surface/card background colors consistent?
+- Do interactive states (active, disabled, pressed) use the same treatment everywhere?
+
+COMPONENTS
+- Do similar components (cards, inputs, buttons, toggles, nav bars) look and behave identically on every screen?
+- Are border radii consistent across cards, buttons, inputs, modals?
+- Are shadow/elevation values consistent for the same component type?
+- Are icon sizes consistent? Flag any mismatched icon scale.
+
+SAFE AREAS & SYSTEM UI
+- Is there consistent handling of status bar area, notch/dynamic island space, and home indicator area?
+- Does the bottom tab bar have consistent height, padding, and styling on all screens?
+
+OUTPUT FORMAT
+For each issue found, provide:
+1. The screen(s) affected
+2. What the inconsistency is (with specific values, e.g. "Screen A uses 16px side padding, Screen B uses 20px")
+3. Recommended fix (which value to standardise on and why)
+
+Start with a summary scorecard rating consistency from 1-10 in each category, then provide the detailed findings grouped by category. End with a prioritised action list — highest-impact fixes first.
