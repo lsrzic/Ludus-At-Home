@@ -2,11 +2,13 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
 import React, { useEffect, useRef } from 'react';
 import {
   Animated,
   Dimensions,
   Easing,
+  LayoutChangeEvent,
   Platform,
   Pressable,
   StyleSheet,
@@ -35,7 +37,6 @@ export default function SplashScreen() {
   const insets = useSafeAreaInsets();
   const { profile, isLoading } = useUser();
 
-  // All animated values use transform/opacity only → useNativeDriver: true
   const bgScale = useRef(new Animated.Value(1.06)).current;
   const bgOpacity = useRef(new Animated.Value(0)).current;
 
@@ -43,17 +44,22 @@ export default function SplashScreen() {
   const logoScale = useRef(new Animated.Value(0.95)).current;
   const headlineOpacity = useRef(new Animated.Value(0)).current;
   const headlineX = useRef(new Animated.Value(-22)).current;
-  // Headline sheen: starts off-screen left, sweeps right once via translateX
   const headlineShimmerX = useRef(new Animated.Value(-width * 0.6)).current;
 
   const ctaOpacity = useRef(new Animated.Value(0)).current;
   const ctaY = useRef(new Animated.Value(18)).current;
 
-  // Button shimmer: animated via translateX (not left)
   const shimmerX = useRef(new Animated.Value(-200)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
-  // Press brightness: white overlay opacity tied to press state
   const pressOverlayAlpha = useRef(new Animated.Value(0)).current;
+
+  // Chevron expand interaction
+  const labelFade = useRef(new Animated.Value(1)).current;
+  const labelX = useRef(new Animated.Value(0)).current;
+  // chevronW is layout-based → useNativeDriver: false
+  const chevronW = useRef(new Animated.Value(BTN_H - 12)).current;
+  const measuredBtnWidth = useRef(0);
+  const navigating = useRef(false);
 
   const particleY = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
   const particleAlpha = useRef(PARTICLES.map(() => new Animated.Value(0))).current;
@@ -63,7 +69,6 @@ export default function SplashScreen() {
   const particleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    // Background: 0–400ms
     Animated.timing(bgOpacity, {
       toValue: 1, duration: 400, delay: 0, easing: easeOut, useNativeDriver: true,
     }).start();
@@ -72,7 +77,6 @@ export default function SplashScreen() {
       easing: Easing.out(Easing.ease), useNativeDriver: true,
     }).start();
 
-    // Logo: 200–800ms
     Animated.parallel([
       Animated.timing(logoOpacity, {
         toValue: 1, duration: 600, delay: 200, easing: easeOut, useNativeDriver: true,
@@ -83,7 +87,6 @@ export default function SplashScreen() {
       }),
     ]).start();
 
-    // Headline: 600–1200ms
     Animated.parallel([
       Animated.timing(headlineOpacity, {
         toValue: 1, duration: 600, delay: 600, easing: easeOut, useNativeDriver: true,
@@ -95,7 +98,6 @@ export default function SplashScreen() {
       startHeadlineShimmer();
     });
 
-    // Button: 1000–1400ms
     Animated.parallel([
       Animated.timing(ctaOpacity, {
         toValue: 1, duration: 400, delay: 1000, easing: easeOut, useNativeDriver: true,
@@ -107,7 +109,6 @@ export default function SplashScreen() {
       startShimmer();
     });
 
-    // Particles: begin ambient drift at 1200ms
     particleTimerRef.current = setTimeout(() => {
       startParticles();
     }, 1200);
@@ -148,11 +149,9 @@ export default function SplashScreen() {
 
   function startParticles() {
     const staggerDelays = [0, 900, 1800];
-
     PARTICLES.forEach((_, i) => {
       particleY[i].setValue(0);
       particleAlpha[i].setValue(0);
-
       const loop = Animated.loop(
         Animated.sequence([
           Animated.delay(staggerDelays[i]),
@@ -182,38 +181,51 @@ export default function SplashScreen() {
     });
   }
 
-  function handlePressIn() {
-    Animated.parallel([
-      Animated.spring(pressScale, {
-        toValue: 0.97,
-        useNativeDriver: true,
-        speed: 40,
-        bounciness: 0,
-      }),
-      Animated.timing(pressOverlayAlpha, {
-        toValue: 0.4,
-        duration: 80,
-        easing: Easing.out(Easing.quad),
-        useNativeDriver: true,
-      }),
-    ]).start();
+  function onBtnLayout(e: LayoutChangeEvent) {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0) {
+      measuredBtnWidth.current = w;
+      chevronW.setValue(BTN_H - 12);
+    }
   }
 
-  function handlePressOut() {
+  function handleBtnPress() {
+    if (isLoading || navigating.current) return;
+    navigating.current = true;
+
+    shimmerLoopRef.current?.stop();
+
     Animated.parallel([
-      Animated.spring(pressScale, {
-        toValue: 1.0,
-        useNativeDriver: true,
-        speed: 20,
-        bounciness: 4,
-      }),
-      Animated.timing(pressOverlayAlpha, {
+      // Label slides left + fades
+      Animated.timing(labelFade, {
         toValue: 0,
-        duration: 180,
+        duration: 240,
         easing: Easing.out(Easing.quad),
         useNativeDriver: true,
       }),
-    ]).start();
+      Animated.timing(labelX, {
+        toValue: -24,
+        duration: 300,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      // Chevron capsule expands to fill button
+      Animated.timing(chevronW, {
+        toValue: (measuredBtnWidth.current || 320) - 8,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }),
+      // Subtle button scale-in
+      Animated.timing(pressScale, {
+        toValue: 0.975,
+        duration: 120,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      handleStart();
+    });
   }
 
   function handleStart() {
@@ -247,7 +259,7 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
-      {/* Top vignette: black → transparent */}
+      {/* Top vignette */}
       <LinearGradient
         colors={Colors.gradient.indexTopScrim}
         locations={[0, 0.16, 0.32, 0.52]}
@@ -255,7 +267,7 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-      {/* Side vignette: cinematic edge darkening */}
+      {/* Side vignette */}
       <LinearGradient
         colors={Colors.gradient.indexEdgeDim}
         locations={[0, 0.22, 0.78, 1.0]}
@@ -265,7 +277,6 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-
       {/* Bottom dark gradient */}
       <LinearGradient
         colors={Colors.gradient.indexBottomRise}
@@ -274,7 +285,7 @@ export default function SplashScreen() {
         pointerEvents="none"
       />
 
-      {/* Ember particles: slow upward drift */}
+      {/* Ember particles */}
       {PARTICLES.map((cfg, i) => (
         <Animated.View
           key={i}
@@ -294,7 +305,7 @@ export default function SplashScreen() {
         />
       ))}
 
-      {/* Logo centered in upper third */}
+      {/* Logo */}
       <Animated.View
         style={[
           styles.logoBlock,
@@ -312,10 +323,10 @@ export default function SplashScreen() {
         />
       </Animated.View>
 
-      {/* Lower section: headline + separator + CTA */}
+      {/* Lower section */}
       <View style={[styles.lowerSection, { paddingBottom: paddingBottom + 20 }]}>
 
-        {/* Headline with metallic sheen overlay */}
+        {/* Headline */}
         <View style={styles.headlineContainer}>
           <Animated.View
             style={{
@@ -326,7 +337,6 @@ export default function SplashScreen() {
             <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
           </Animated.View>
 
-          {/* One-shot metallic sheen sweep via translateX */}
           <Animated.View
             pointerEvents="none"
             style={[
@@ -355,10 +365,9 @@ export default function SplashScreen() {
             {/* Beveled glass border wrapper */}
             <View style={styles.ctaButtonBorder}>
               <Pressable
-                onPress={handleStart}
-                onPressIn={handlePressIn}
-                onPressOut={handlePressOut}
+                onPress={handleBtnPress}
                 style={styles.ctaButton}
+                onLayout={onBtnLayout}
               >
                 {/* Frosted glass base */}
                 {Platform.OS !== 'web' ? (
@@ -377,15 +386,28 @@ export default function SplashScreen() {
                   />
                 </View>
 
-                <Text style={styles.ctaLabel}>BUILD MY PLAN</Text>
+                {/* Label — fades + slides left on press */}
+                <Animated.Text
+                  style={[
+                    styles.ctaLabel,
+                    {
+                      opacity: labelFade,
+                      transform: [{ translateX: labelX }],
+                    },
+                  ]}
+                >
+                  BUILD MY PLAN
+                </Animated.Text>
 
-                {/* Brightness dim overlay: appears on press (sinking effect) */}
+                {/* Expanding chevron capsule — right side, grows to full width */}
                 <Animated.View
+                  style={[styles.chevronCapsule, { width: chevronW }]}
                   pointerEvents="none"
-                  style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
-                />
+                >
+                  <Feather name="chevron-right" size={18} color={Colors.white} />
+                </Animated.View>
 
-                {/* Shimmer sweep: soft white/silver */}
+                {/* Shimmer sweep */}
                 <Animated.View
                   style={[styles.shimmerWrap, { transform: [{ translateX: shimmerX }] }]}
                   pointerEvents="none"
@@ -397,6 +419,12 @@ export default function SplashScreen() {
                     style={styles.shimmer}
                   />
                 </Animated.View>
+
+                {/* Press overlay */}
+                <Animated.View
+                  pointerEvents="none"
+                  style={[styles.pressOverlay, { opacity: pressOverlayAlpha }]}
+                />
               </Pressable>
             </View>
           </Animated.View>
@@ -498,6 +526,17 @@ const styles = StyleSheet.create({
   ctaLabel: {
     ...Typography.ctaLabelLarge,
     color: Colors.white,
+  },
+
+  chevronCapsule: {
+    position: 'absolute',
+    right: 4,
+    top: 4,
+    bottom: 4,
+    borderRadius: CARD_RADIUS - 2,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   pressOverlay: {
