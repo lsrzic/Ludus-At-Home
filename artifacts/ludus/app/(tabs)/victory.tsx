@@ -2,7 +2,17 @@ import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import {
+  Animated,
+  Platform,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
@@ -44,6 +54,163 @@ function GlassCard({ style, children }: { style?: StyleProp<ViewStyle>; children
   );
 }
 
+const RING_SIZE = 110;
+const RING_STROKE = 6;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+interface SummaryCardProps {
+  durationMins: number;
+  durationSecs: number;
+  calDisplay: number;
+  repsDisplay: number;
+  totalReps: number;
+  rounds: number;
+  totalRounds: number;
+}
+
+function SummaryCard({
+  durationMins,
+  durationSecs,
+  calDisplay,
+  repsDisplay,
+  totalReps,
+  rounds,
+  totalRounds,
+}: SummaryCardProps) {
+  const completionFraction = totalRounds > 0 ? rounds / totalRounds : 0;
+  const targetOffset = RING_CIRCUMFERENCE * (1 - completionFraction);
+
+  const ringAnim = useRef(new Animated.Value(RING_CIRCUMFERENCE)).current;
+  const repsBarAnim = useRef(new Animated.Value(0)).current;
+  const roundsBarAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(ringAnim, {
+        toValue: targetOffset,
+        duration: 1400,
+        useNativeDriver: false,
+      }),
+      Animated.timing(repsBarAnim, {
+        toValue: totalReps > 0 ? 1 : 0,
+        duration: 1200,
+        useNativeDriver: false,
+      }),
+      Animated.timing(roundsBarAnim, {
+        toValue: completionFraction,
+        duration: 1400,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [targetOffset, totalReps, completionFraction]);
+
+  return (
+    <GlassCard style={styles.summaryCard}>
+      {/* Top row: duration | ring | calories */}
+      <View style={styles.summaryTopRow}>
+        {/* Duration */}
+        <View style={styles.summaryFlankStat}>
+          <Text style={styles.summaryFlankValue}>
+            {durationMins}:{String(durationSecs).padStart(2, '0')}
+          </Text>
+          <Text style={styles.summaryFlankLabel}>DURATION</Text>
+        </View>
+
+        {/* Circular ring */}
+        <View style={styles.ringContainer}>
+          <Svg width={RING_SIZE} height={RING_SIZE}>
+            {/* Track */}
+            <Circle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              stroke={Colors.glass.whiteFill}
+              strokeWidth={RING_STROKE}
+              fill="none"
+              strokeLinecap="round"
+            />
+            {/* Progress arc */}
+            <AnimatedCircle
+              cx={RING_SIZE / 2}
+              cy={RING_SIZE / 2}
+              r={RING_RADIUS}
+              stroke={Colors.glass.whiteStrong}
+              strokeWidth={RING_STROKE}
+              fill="none"
+              strokeLinecap="round"
+              strokeDasharray={`${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`}
+              strokeDashoffset={ringAnim as unknown as number}
+              transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
+            />
+          </Svg>
+          {/* Centre label */}
+          <View style={styles.ringCentre} pointerEvents="none">
+            <Text style={styles.ringFraction}>{rounds}/{totalRounds}</Text>
+            <Text style={styles.ringLabel}>ROUNDS</Text>
+          </View>
+        </View>
+
+        {/* Calories */}
+        <View style={styles.summaryFlankStat}>
+          <Text style={styles.summaryFlankValue}>{calDisplay}</Text>
+          <Text style={styles.summaryFlankLabel}>KCAL</Text>
+        </View>
+      </View>
+
+      {/* Divider */}
+      <View style={styles.summaryDivider} />
+
+      {/* Progress bars */}
+      <View style={styles.barsSection}>
+        {/* REPS bar */}
+        <View style={styles.barRow}>
+          <View style={styles.barLabelRow}>
+            <Text style={styles.barLabel}>REPS</Text>
+            <Text style={styles.barValue}>{repsDisplay}{totalReps > 0 ? `/${totalReps}` : ''}</Text>
+          </View>
+          <View style={styles.barTrack}>
+            <Animated.View
+              style={[
+                styles.barFill,
+                {
+                  width: repsBarAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0%', '100%'],
+                  }),
+                },
+              ]}
+            />
+          </View>
+        </View>
+
+        {/* ROUNDS bar */}
+        <View style={styles.barRow}>
+          <View style={styles.barLabelRow}>
+            <Text style={styles.barLabel}>ROUNDS</Text>
+            <Text style={styles.barValue}>{rounds}/{totalRounds}</Text>
+          </View>
+          <View style={styles.barTrack}>
+            <Animated.View
+              style={[
+                styles.barFill,
+                {
+                  width: roundsBarAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ['0%', '100%'],
+                  }),
+                },
+              ]}
+            />
+          </View>
+        </View>
+      </View>
+    </GlassCard>
+  );
+}
+
 export default function VictoryScreen() {
   const insets = useSafeAreaInsets();
   const { history, updateLastFeedback } = useUser();
@@ -57,6 +224,7 @@ export default function VictoryScreen() {
   const totalReps = last?.totalReps ?? 0;
   const duration = last?.durationSeconds ?? 0;
   const rounds = last?.totalRounds ?? 0;
+  const totalRounds = workout?.rounds.length ?? 8;
   const calories = Math.round(duration * 0.13);
 
   const repsDisplay = useCountUp(totalReps, 1400);
@@ -81,21 +249,15 @@ export default function VictoryScreen() {
 
   return (
     <View style={styles.root}>
-      {/* Full-bleed background image */}
       <Image
         source={require('@/assets/images/hero-victory.jpg')}
         style={StyleSheet.absoluteFillObject}
         contentFit="cover"
         contentPosition="center"
       />
-
-      {/* Backdrop blur over background image */}
       <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
-
-      {/* Dark overlay for text legibility */}
       <View style={styles.darkOverlay} />
 
-      {/* Content */}
       <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
         <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
@@ -113,27 +275,16 @@ export default function VictoryScreen() {
             </View>
           </View>
 
-          {/* Duration — glass primary card */}
-          <GlassCard style={styles.primaryStatCard}>
-            <Text style={styles.primaryStatValue}>
-              {durationMins}:{String(durationSecs).padStart(2, '0')}
-            </Text>
-            <Text style={styles.primaryStatLabel}>DURATION</Text>
-          </GlassCard>
-
-          {/* Secondary stats — glass cards in a row */}
-          <View style={styles.secondaryStats}>
-            {[
-              { value: String(repsDisplay), label: 'REPS' },
-              { value: String(calDisplay), label: 'KCAL' },
-              { value: `${rounds}/${workout?.rounds.length ?? 8}`, label: 'ROUNDS' },
-            ].map((stat, idx) => (
-              <GlassCard key={idx} style={styles.secondaryCard}>
-                <Text style={styles.secondaryValue}>{stat.value}</Text>
-                <Text style={styles.secondaryLabel}>{stat.label}</Text>
-              </GlassCard>
-            ))}
-          </View>
+          {/* Unified summary card */}
+          <SummaryCard
+            durationMins={durationMins}
+            durationSecs={durationSecs}
+            calDisplay={calDisplay}
+            repsDisplay={repsDisplay}
+            totalReps={totalReps}
+            rounds={rounds}
+            totalRounds={totalRounds}
+          />
 
           {/* Feedback */}
           <View style={styles.feedbackSection}>
@@ -268,39 +419,94 @@ const styles = StyleSheet.create({
     padding: 0,
   },
 
-  /* Primary stat card */
-  primaryStatCard: {
-    paddingVertical: 18,
+  /* Summary card */
+  summaryCard: {
+    paddingVertical: 20,
     paddingHorizontal: 20,
   },
-  primaryStatValue: {
-    ...Typography.heroNumber,
-    color: Colors.white,
-  },
-  primaryStatLabel: {
-    ...Typography.label,
-    color: Colors.stoneGrey,
-    marginTop: 4,
+
+  /* Top row */
+  summaryTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
 
-  /* Secondary stats */
-  secondaryStats: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  secondaryCard: {
+  summaryFlankStat: {
     flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 12,
+    alignItems: 'center',
+    gap: 4,
   },
-  secondaryValue: {
+  summaryFlankValue: {
     ...Typography.statMedium,
     color: Colors.white,
   },
-  secondaryLabel: {
+  summaryFlankLabel: {
+    ...Typography.label,
+    color: Colors.stoneGrey,
+  },
+
+  /* Ring */
+  ringContainer: {
+    width: RING_SIZE,
+    height: RING_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ringCentre: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  ringFraction: {
+    ...Typography.statMedium,
+    color: Colors.white,
+  },
+  ringLabel: {
     ...Typography.labelTracked,
     color: Colors.stoneGrey,
-    marginTop: 4,
+  },
+
+  /* Divider */
+  summaryDivider: {
+    height: 1,
+    backgroundColor: Colors.glass.whiteBorder,
+    marginTop: 18,
+    marginBottom: 16,
+    marginHorizontal: -20,
+  },
+
+  /* Progress bars */
+  barsSection: {
+    gap: 12,
+  },
+  barRow: {
+    gap: 6,
+  },
+  barLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  barLabel: {
+    ...Typography.label,
+    color: Colors.stoneGrey,
+  },
+  barValue: {
+    ...Typography.labelTracked,
+    color: Colors.glass.whiteDim,
+  },
+  barTrack: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: Colors.glass.whiteFill,
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: Colors.glass.whiteStrong,
   },
 
   /* Feedback */
