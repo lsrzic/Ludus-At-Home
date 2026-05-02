@@ -14,5 +14,7 @@ export const modules: ModuleMap = {
   "./components/mockups/trial-variants/HierarchyFirst.tsx": () => import("../components/mockups/trial-variants/HierarchyFirst.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstPricing.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstPricing.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx"),
+  "./components/mockups/trial-variants/HierarchyFirstSharpMag.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharpMag.tsx"),
+  "./components/mockups/trial-variants/HierarchyFirstSharpTight.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharpTight.tsx"),
   "./components/mockups/trial-variants/SoftSunday.tsx": () => import("../components/mockups/trial-variants/SoftSunday.tsx")
 };
