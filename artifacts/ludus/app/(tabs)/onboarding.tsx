@@ -216,7 +216,7 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
   };
 
   const canSend = value.trim().length > 0;
-  const glowShadowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
+  const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
   const glowElevation = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 8] });
   const glowTranslateY = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -1] });
 
@@ -226,12 +226,15 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
         style={[
           styles.nameInputContainer,
           {
-            shadowOpacity: glowShadowOpacity,
             elevation: glowElevation,
             transform: [{ translateY: glowTranslateY }],
           },
         ]}
       >
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.nameInputGlow, { opacity: glowOpacity }]}
+        />
         <TextInput
           ref={inputRef}
           style={styles.nameInput}
@@ -1098,9 +1101,15 @@ const styles = StyleSheet.create({
     gap: 8,
     borderWidth: 1,
     borderColor: Colors.border,
-    shadowColor: Colors.depth.shadow,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
+  },
+  nameInputGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: INPUT_RADIUS,
+    boxShadow: 'rgba(0, 0, 0, 0.22) 0px 2px 6px',
   },
   nameInput: {
     flex: 1,

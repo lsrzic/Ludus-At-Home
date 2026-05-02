@@ -36,17 +36,11 @@ export const CHIP_RADIUS = Radius.sm;       // 8 — small chips, badges
 export const TAG_RADIUS = Radius.pill;      // 999 — option pills
 
 export const SHADOW_CARD = {
-  shadowColor: '#000000',
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.25,
-  shadowRadius: 8,
+  boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.25)',
   elevation: 3,
 } as const;
 
 export const SHADOW_SUBTLE = {
-  shadowColor: '#000000',
-  shadowOffset: { width: 0, height: 1 },
-  shadowOpacity: 0.18,
-  shadowRadius: 4,
+  boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.18)',
   elevation: 2,
 } as const;
