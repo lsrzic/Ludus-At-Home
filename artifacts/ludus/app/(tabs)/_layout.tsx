@@ -1,9 +1,24 @@
-import { Stack } from 'expo-router';
-import React from 'react';
+import { Redirect, Stack } from 'expo-router';
+import React, { useEffect } from 'react';
+import { useAuth } from '@clerk/expo';
 import { Colors } from '@/constants/colors';
+import { registerAuthTokenGetter } from '@/services/api';
+import { UserProvider } from '@/context/UserContext';
+import { WorkoutProvider } from '@/context/WorkoutContext';
 
 export default function TabsLayout() {
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+
+  useEffect(() => {
+    registerAuthTokenGetter(() => getToken());
+  }, [getToken]);
+
+  if (!isLoaded) return null;
+  if (!isSignedIn) return <Redirect href={'/sign-in' as never} />;
+
   return (
+    <UserProvider>
+      <WorkoutProvider>
     <Stack
       screenOptions={{
         headerShown: false,
@@ -20,6 +35,9 @@ export default function TabsLayout() {
       <Stack.Screen name="progress" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="plan-ready" options={{ animation: 'fade' }} />
       <Stack.Screen name="trial" options={{ animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="this-week" options={{ animation: 'slide_from_right' }} />
     </Stack>
+      </WorkoutProvider>
+    </UserProvider>
   );
 }

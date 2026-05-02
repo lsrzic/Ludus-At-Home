@@ -19,6 +19,7 @@ import { Typography } from '@/constants/typography';
 import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
+import { useGetCoachDebrief } from '@workspace/api-client-react';
 
 type Feedback = 'too_hard' | 'just_right' | 'too_easy';
 
@@ -212,19 +213,34 @@ function SummaryCard({
 
 export default function VictoryScreen() {
   const insets = useSafeAreaInsets();
-  const { history, updateLastFeedback } = useUser();
-  const { workout } = useWorkout();
+  const { submitFeedback } = useUser();
+  const { workout, lastCompleted } = useWorkout();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [donePressed, setDonePressed] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
 
-  const last = history[history.length - 1];
-  const totalReps = last?.totalReps ?? 0;
-  const duration = last?.durationSeconds ?? 0;
-  const rounds = last?.totalRounds ?? 0;
-  const totalRounds = workout?.rounds.length ?? 8;
+  // Source of truth: the snapshot the workout screen captured at finish time.
+  // history[length-1] is unreliable here — the recent-sessions cache may not
+  // have refetched yet, and on multi-session days it points at the wrong row.
+  const totalReps = lastCompleted?.totalReps ?? 0;
+  const duration = lastCompleted?.durationSeconds ?? 0;
+  const rounds = lastCompleted?.totalRounds ?? 0;
+  const totalRounds = lastCompleted?.plannedRounds ?? workout?.rounds.length ?? 8;
+  const completedAll = lastCompleted?.completed ?? false;
   const calories = Math.round(duration * 0.13);
+
+  // Fire the AI debrief immediately on mount so the server-side coach copy is
+  // ready by the time the user finishes reading the summary.
+  const debrief = useGetCoachDebrief();
+  const debriefMutate = debrief.mutate;
+  const lastSessionId = lastCompleted?.sessionId;
+  useEffect(() => {
+    if (lastSessionId) {
+      debriefMutate({ data: { sessionId: lastSessionId } });
+    }
+  }, [lastSessionId, debriefMutate]);
+  const debriefText = debrief.data?.text ?? null;
 
   const repsDisplay = useCountUp(totalReps, 1400);
   const calDisplay = useCountUp(calories, 1600);
@@ -240,7 +256,9 @@ export default function VictoryScreen() {
 
   const handleFeedback = async (f: Feedback) => {
     setFeedback(f);
-    await updateLastFeedback(f);
+    if (lastCompleted?.sessionId) {
+      await submitFeedback(lastCompleted.sessionId, f);
+    }
   };
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
@@ -271,10 +289,15 @@ export default function VictoryScreen() {
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
               >
-                {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
+                {completedAll ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
               </Text>
-              {last?.completed && (
+              {completedAll && (
                 <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
+              )}
+              {debriefText && (
+                <Text style={[styles.heroSub, { marginTop: 8 }]} numberOfLines={4}>
+                  {debriefText}
+                </Text>
               )}
             </View>
           </View>

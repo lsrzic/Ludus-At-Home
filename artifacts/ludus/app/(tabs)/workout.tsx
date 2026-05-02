@@ -14,7 +14,7 @@ import { Feather } from '@expo/vector-icons';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
-import { useWorkout } from '@/context/WorkoutContext';
+import { useWorkout, formatPrescription, type WorkoutExercise } from '@/context/WorkoutContext';
 
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
@@ -22,7 +22,7 @@ type Phase = 'ready' | 'work' | 'rest' | 'done';
 export default function WorkoutScreen() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
-  const { workout } = useWorkout();
+  const { workout, setLastCompleted } = useWorkout();
   const { addWorkoutHistory, profile } = useUser();
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -30,7 +30,15 @@ export default function WorkoutScreen() {
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(workout?.workSeconds ?? 240);
   const [paused, setPaused] = useState(false);
-  const [totalReps, setTotalReps] = useState(0);
+  // Source of truth for completion totals lives in refs so that finishWorkout()
+  // and the timer callback never read stale React state.
+  const totalRepsRef = useRef(0);
+  const [, setTotalRepsView] = useState(0); // forces re-render only when needed
+  // Per-exercise actual completed reps. Keyed by exerciseId; sum across rounds.
+  const resultsRef = useRef<Map<string, { completedReps: number; loadKg?: number }>>(new Map());
+  // Dedup key per (round, exerciseId) so the timer-expiry sweep cannot
+  // double-count exercises the user already advanced through manually.
+  const recordedRef = useRef<Set<string>>(new Set());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
 
@@ -56,22 +64,57 @@ export default function WorkoutScreen() {
     }
   }, []);
 
+  const recordExercise = useCallback((ex: WorkoutExercise, roundNum: number) => {
+    const key = `${roundNum}:${ex.id}`;
+    if (recordedRef.current.has(key)) return; // dedupe per round visit
+    recordedRef.current.add(key);
+    const reps = ex.prescription.reps;
+    totalRepsRef.current += reps;
+    setTotalRepsView(totalRepsRef.current);
+    const prev = resultsRef.current.get(ex.id);
+    resultsRef.current.set(ex.id, {
+      completedReps: (prev?.completedReps ?? 0) + reps,
+      loadKg: ex.prescription.loadKg ?? prev?.loadKg,
+    });
+  }, []);
+
   const finishWorkout = useCallback(async () => {
     stopTimer();
     setPhase('done');
     haptic('heavy');
     const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+    const results = Array.from(resultsRef.current.entries()).map(([exerciseId, v]) => ({
+      exerciseId,
+      completedReps: v.completedReps,
+      loadKg: v.loadKg,
+    }));
+    const completedFlag = currentRound >= totalRounds;
+    // Capture an authoritative snapshot of what the user just finished so the
+    // victory screen and feedback target the *just-completed* session, not the
+    // most-recent row in `history` (which can be stale across cache refetch).
+    if (workout?.sessionId) {
+      setLastCompleted({
+        sessionId: workout.sessionId,
+        totalReps: totalRepsRef.current,
+        totalRounds: currentRound,
+        durationSeconds: elapsed,
+        plannedRounds: totalRounds,
+        completed: completedFlag,
+      });
+    }
     await addWorkoutHistory({
+      sessionId: workout?.sessionId,
       date: Date.now(),
       goal: profile?.goal ?? 'hybrid',
       level: profile?.level ?? 'intermediate',
       totalRounds: currentRound,
-      totalReps,
+      totalReps: totalRepsRef.current,
       durationSeconds: elapsed,
-      completed: currentRound >= totalRounds,
+      completed: completedFlag,
+      results,
     });
     router.replace('/victory');
-  }, [currentRound, totalRounds, totalReps, profile]);
+  }, [currentRound, totalRounds, profile, workout?.sessionId, addWorkoutHistory, haptic, setLastCompleted]);
 
   const advanceRound = useCallback(() => {
     haptic('heavy');
@@ -83,7 +126,7 @@ export default function WorkoutScreen() {
     setCurrentExerciseIndex(0);
     setPhase('rest');
     setTimeLeft(restSecs);
-  }, [currentRound, totalRounds, restSecs, finishWorkout]);
+  }, [currentRound, totalRounds, restSecs, finishWorkout, haptic]);
 
   useEffect(() => {
     if (phase === 'done') return;
@@ -95,6 +138,9 @@ export default function WorkoutScreen() {
       setTimeLeft(t => {
         if (t <= 1) {
           if (phase === 'work') {
+            // Auto-record any unrecorded exercises in this round (dedup key
+            // prevents double-counting ones the user already advanced past).
+            currentExercises.forEach((ex) => recordExercise(ex, currentRound));
             advanceRound();
             return restSecs;
           } else if (phase === 'rest') {
@@ -110,20 +156,7 @@ export default function WorkoutScreen() {
       });
     }, 1000);
     return stopTimer;
-  }, [phase, paused, advanceRound]);
-
-  const countExerciseReps = useCallback(() => {
-    const reps = currentExercises.reduce((sum, ex) => {
-      const repStr = profile?.level === 'beginner'
-        ? ex.reps.beginner
-        : profile?.level === 'advanced'
-        ? ex.reps.advanced
-        : ex.reps.intermediate;
-      const match = repStr.match(/\d+/);
-      return sum + (match ? parseInt(match[0]) : 10);
-    }, 0);
-    setTotalReps(r => r + reps);
-  }, [currentExercises, profile]);
+  }, [phase, paused, advanceRound, currentExercises, currentRound, recordExercise, restSecs, workSecs, haptic]);
 
   const handleStart = () => {
     startTimeRef.current = Date.now();
@@ -135,16 +168,16 @@ export default function WorkoutScreen() {
 
   const handleNextMove = () => {
     haptic('light');
+    if (activeExercise) recordExercise(activeExercise, currentRound);
     if (currentExerciseIndex < currentExercises.length - 1) {
       setCurrentExerciseIndex(i => i + 1);
     } else {
-      countExerciseReps();
       advanceRound();
     }
   };
 
   const handleNextRound = () => {
-    countExerciseReps();
+    currentExercises.forEach((ex) => recordExercise(ex, currentRound));
     advanceRound();
   };
 
@@ -156,13 +189,9 @@ export default function WorkoutScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  const getRepCount = (ex: typeof activeExercise) => {
+  const getRepCount = (ex: WorkoutExercise | undefined) => {
     if (!ex) return '';
-    return profile?.level === 'beginner'
-      ? ex.reps.beginner
-      : profile?.level === 'advanced'
-      ? ex.reps.advanced
-      : ex.reps.intermediate;
+    return formatPrescription(ex.prescription);
   };
 
   const isLastExercise = currentExerciseIndex === currentExercises.length - 1;
@@ -170,10 +199,8 @@ export default function WorkoutScreen() {
   return (
     <View style={styles.container}>
 
-      {/* ── READY PHASE ── */}
       {phase === 'ready' && (
         <View style={StyleSheet.absoluteFillObject}>
-          {/* Atmospheric background */}
           <ExpoImage
             source={require('@/assets/images/hero-weights.png')}
             style={StyleSheet.absoluteFillObject}
@@ -186,9 +213,7 @@ export default function WorkoutScreen() {
             style={StyleSheet.absoluteFillObject}
           />
 
-          {/* Content */}
           <View style={[styles.readyContent, { paddingTop: topPad, paddingBottom: botPad }]}>
-            {/* Round tracker */}
             <View style={styles.progressArea}>
               <RoundProgressBar
                 totalRounds={totalRounds}
@@ -197,7 +222,6 @@ export default function WorkoutScreen() {
               />
             </View>
 
-            {/* Timer block */}
             <View style={styles.readyTimerBlock}>
               <View style={styles.phasePill}>
                 <Text style={styles.phasePillText}>READY</Text>
@@ -206,18 +230,15 @@ export default function WorkoutScreen() {
               <Text style={styles.timerHint}>tap start to begin</Text>
             </View>
 
-            {/* Exercise list — cards with thumbnails */}
             <ScrollView
               style={styles.exerciseArea}
               contentContainerStyle={styles.exerciseContent}
               showsVerticalScrollIndicator={false}
               scrollEnabled={currentExercises.length > 3}
             >
-              {currentExercises.map((ex, i) => (
+              {currentExercises.map((ex) => (
                 <View key={ex.id} style={styles.exerciseCard}>
-                  {/* Accent strip — crimson */}
                   <View style={styles.exerciseAccent} />
-                  {/* Thumbnail */}
                   <View style={styles.thumbWrap}>
                     <ExpoImage
                       source={{ uri: ex.imageUrl }}
@@ -226,7 +247,6 @@ export default function WorkoutScreen() {
                     />
                     <View style={styles.thumbScrim} />
                   </View>
-                  {/* Name + category */}
                   <View style={styles.exerciseInfo}>
                     <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
                       {ex.name.toUpperCase()}
@@ -235,13 +255,11 @@ export default function WorkoutScreen() {
                       {ex.category.toUpperCase()}
                     </Text>
                   </View>
-                  {/* Reps */}
                   <Text style={styles.exerciseReps} numberOfLines={1}>{getRepCount(ex)}</Text>
                 </View>
               ))}
             </ScrollView>
 
-            {/* START button */}
             <View style={styles.controls}>
               <Pressable
                 onPress={handleStart}
@@ -254,12 +272,10 @@ export default function WorkoutScreen() {
         </View>
       )}
 
-      {/* ── WORK PHASE ── */}
       {phase === 'work' && activeExercise && (
         <View style={StyleSheet.absoluteFillObject}>
           <View style={[styles.workContent, { paddingTop: topPad, paddingBottom: botPad }]}>
 
-            {/* Round tracker */}
             <View style={styles.progressArea}>
               <RoundProgressBar
                 totalRounds={totalRounds}
@@ -268,7 +284,6 @@ export default function WorkoutScreen() {
               />
             </View>
 
-            {/* Hero image card */}
             <View style={styles.heroContainer}>
               <Image
                 source={{ uri: activeExercise.imageUrl ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80' }}
@@ -284,12 +299,7 @@ export default function WorkoutScreen() {
               <View style={styles.heroOverlay}>
                 <View style={[styles.phasePill, isWarning && styles.phasePillWarning]}>
                   {isWarning && (
-                    <Feather
-                      name="zap"
-                      size={11}
-                      color={Colors.danger}
-                      style={{ marginRight: 4 }}
-                    />
+                    <Feather name="zap" size={11} color={Colors.danger} style={{ marginRight: 4 }} />
                   )}
                   <Text style={[styles.phasePillText, isWarning && styles.phasePillTextWarning]}>
                     {isWarning ? 'PUSH IT' : 'WORK'}
@@ -318,7 +328,6 @@ export default function WorkoutScreen() {
               </View>
             </View>
 
-            {/* Pagination dots */}
             {currentExercises.length > 1 && (
               <View style={styles.dotsRow}>
                 {currentExercises.map((_, i) => (
@@ -334,7 +343,6 @@ export default function WorkoutScreen() {
               </View>
             )}
 
-            {/* Controls */}
             <View style={styles.controls}>
               <View style={styles.controlRow}>
                 <GoldButton
@@ -346,7 +354,7 @@ export default function WorkoutScreen() {
                   <GoldButton
                     label="FINISH"
                     variant="danger"
-                    onPress={finishWorkout}
+                    onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound); finishWorkout(); }}
                     style={styles.nextBtn}
                   />
                 ) : (
@@ -363,10 +371,8 @@ export default function WorkoutScreen() {
         </View>
       )}
 
-      {/* ── REST PHASE ── */}
       {phase === 'rest' && (
         <View style={StyleSheet.absoluteFillObject}>
-          {/* Next exercise image as atmospheric background */}
           {nextRoundFirstExercise?.imageUrl && (
             <>
               <ExpoImage
@@ -440,239 +446,67 @@ export default function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.arenaBlack,
-  },
-
-  /* ── READY ── */
-  readyContent: {
-    flex: 1,
-    paddingHorizontal: H_PAD,
-    gap: 16,
-  },
+  container: { flex: 1, backgroundColor: Colors.arenaBlack },
+  readyContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   progressArea: {},
-  readyTimerBlock: {
-    gap: 4,
-  },
-  timer: {
-    ...Typography.heroTimer,
-    color: Colors.white,
-  },
-  restTimer: {
-    color: Colors.muted,
-  },
-  timerHint: {
-    ...Typography.timerHint,
-    color: Colors.muted,
-    marginTop: 4,
-  },
-
-  /* Phase pill */
+  readyTimerBlock: { gap: 4 },
+  timer: { ...Typography.heroTimer, color: Colors.white },
+  restTimer: { color: Colors.muted },
+  timerHint: { ...Typography.timerHint, color: Colors.muted, marginTop: 4 },
   phasePill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.glass.tintCrimson,
-    borderWidth: 1,
-    borderColor: Colors.glass.activeCrimsonBorder,
-    borderRadius: BTN_RADIUS_PILL,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    marginBottom: 6,
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center',
+    backgroundColor: Colors.glass.tintCrimson, borderWidth: 1,
+    borderColor: Colors.glass.activeCrimsonBorder, borderRadius: BTN_RADIUS_PILL,
+    paddingHorizontal: 14, paddingVertical: 5, marginBottom: 6,
   },
-  phasePillWarning: {
-    backgroundColor: Colors.warn.fill,
-    borderColor: Colors.warn.border,
-  },
-  phasePillText: {
-    ...Typography.tag,
-    color: Colors.crimson,
-    textTransform: 'uppercase',
-  },
-  phasePillTextWarning: {
-    color: Colors.danger,
-  },
-
-  /* Exercise cards in ready phase */
+  phasePillWarning: { backgroundColor: Colors.warn.fill, borderColor: Colors.warn.border },
+  phasePillText: { ...Typography.tag, color: Colors.crimson, textTransform: 'uppercase' },
+  phasePillTextWarning: { color: Colors.danger },
   exerciseArea: { flex: 1 },
   exerciseContent: { gap: 8 },
   exerciseCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.glass.baseFill,
-    borderRadius: CARD_RADIUS,
-    borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
-    overflow: 'hidden',
-    gap: 12,
-    paddingRight: 14,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: Colors.glass.baseFill, borderRadius: CARD_RADIUS,
+    borderWidth: 1, borderColor: Colors.glass.borderSubtle,
+    overflow: 'hidden', gap: 12, paddingRight: 14,
   },
-  exerciseAccent: {
-    width: 3,
-    alignSelf: 'stretch',
-    backgroundColor: Colors.crimson,
-    opacity: 0.70,
-  },
-  thumbWrap: {
-    width: 64,
-    height: 64,
-    flexShrink: 0,
-  },
-  thumb: {
-    width: 64,
-    height: 64,
-  },
-  thumbScrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.glass.overlayLight,
-  },
-  exerciseInfo: {
-    flex: 1,
-    gap: 3,
-    paddingVertical: 12,
-  },
-  exerciseName: {
-    ...Typography.exerciseName,
-    color: Colors.white,
-    lineHeight: 18,
-  },
-  exerciseCat: {
-    ...Typography.exerciseCat,
-    color: Colors.muted,
-    textTransform: 'uppercase',
-  },
-  exerciseReps: {
-    ...Typography.exerciseRepsSm,
-    color: Colors.muted,
-  },
-
-  /* START button */
+  exerciseAccent: { width: 3, alignSelf: 'stretch', backgroundColor: Colors.crimson, opacity: 0.70 },
+  thumbWrap: { width: 64, height: 64, flexShrink: 0 },
+  thumb: { width: 64, height: 64 },
+  thumbScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.glass.overlayLight },
+  exerciseInfo: { flex: 1, gap: 3, paddingVertical: 12 },
+  exerciseName: { ...Typography.exerciseName, color: Colors.white, lineHeight: 18 },
+  exerciseCat: { ...Typography.exerciseCat, color: Colors.muted, textTransform: 'uppercase' },
+  exerciseReps: { ...Typography.exerciseRepsSm, color: Colors.muted },
   startBtn: {
-    height: BTN_H,
-    backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
+    height: BTN_H, backgroundColor: Colors.white,
+    borderRadius: BTN_RADIUS_PILL, alignItems: 'center', justifyContent: 'center',
   },
-  startBtnText: {
-    ...Typography.buttonLabel,
-    color: Colors.arenaBlack,
-    textTransform: 'uppercase',
-  },
-
-  /* ── WORK ── */
-  workContent: {
-    flex: 1,
-    paddingHorizontal: H_PAD,
-    gap: 16,
-  },
+  startBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
+  workContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   heroContainer: {
-    flex: 1,
-    borderRadius: Radius.lg,
-    overflow: 'hidden',
-    position: 'relative',
-    borderWidth: 1,
-    borderColor: Colors.border,
+    flex: 1, borderRadius: Radius.lg, overflow: 'hidden',
+    position: 'relative', borderWidth: 1, borderColor: Colors.border,
   },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
-  heroGradient: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '70%',
-  },
-  heroOverlay: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    padding: 20,
-    gap: 4,
-  },
-  heroTimer: {
-    ...Typography.heroTimer72,
-    color: Colors.white,
-  },
-  timerWarning: {
-    color: Colors.crimson,
-  },
-  heroExerciseName: {
-    ...Typography.heroExerciseName,
-    color: Colors.white,
-  },
-  heroReps: {
-    ...Typography.heroRepsNum,
-    color: Colors.crimson,
-  },
-  heroScaler: {
-    ...Typography.heroScaler,
-    color: Colors.muted,
-    marginTop: 2,
-  },
-  dotsRow: {
-    flexDirection: 'row',
-    gap: 6,
-    justifyContent: 'center',
-    paddingVertical: 2,
-  },
-  dot: {
-    width: 6,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: Colors.border,
-  },
-  dotActive: {
-    backgroundColor: Colors.crimson,
-    width: 20,
-  },
-  dotDone: {
-    backgroundColor: Colors.stoneGrey,
-  },
-
-  /* ── REST ── */
-  restContent: {
-    flex: 1,
-    paddingHorizontal: H_PAD,
-    gap: 16,
-  },
-  restArea: {
-    flex: 1,
-    alignItems: 'flex-start',
-    paddingVertical: 4,
-  },
-  nextUpBlock: {
-    marginTop: 28,
-    gap: 6,
-  },
-  nextUpLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  nextUpAccent: {
-    width: 32,
-    height: 2,
-    backgroundColor: Colors.gold,
-    borderRadius: 1,
-    marginBottom: 8,
-  },
-  nextUpName: {
-    ...Typography.statNextUp,
-    color: Colors.white,
-  },
-  nextUpReps: {
-    ...Typography.statSmall,
-    color: Colors.gold,
-    marginTop: 4,
-  },
-
-  /* Shared controls */
+  heroImage: { width: '100%', height: '100%' },
+  heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '70%' },
+  heroOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, gap: 4 },
+  heroTimer: { ...Typography.heroTimer72, color: Colors.white },
+  timerWarning: { color: Colors.crimson },
+  heroExerciseName: { ...Typography.heroExerciseName, color: Colors.white },
+  heroReps: { ...Typography.heroRepsNum, color: Colors.crimson },
+  heroScaler: { ...Typography.heroScaler, color: Colors.muted, marginTop: 2 },
+  dotsRow: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingVertical: 2 },
+  dot: { width: 6, height: 4, borderRadius: 2, backgroundColor: Colors.border },
+  dotActive: { backgroundColor: Colors.crimson, width: 20 },
+  dotDone: { backgroundColor: Colors.stoneGrey },
+  restContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
+  restArea: { flex: 1, alignItems: 'flex-start', paddingVertical: 4 },
+  nextUpBlock: { marginTop: 28, gap: 6 },
+  nextUpLabel: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase', marginBottom: 4 },
+  nextUpAccent: { width: 32, height: 2, backgroundColor: Colors.gold, borderRadius: 1, marginBottom: 8 },
+  nextUpName: { ...Typography.statNextUp, color: Colors.white },
+  nextUpReps: { ...Typography.statSmall, color: Colors.gold, marginTop: 4 },
   controls: { gap: 10 },
   controlRow: { flexDirection: 'row', gap: 10 },
   pauseBtn: { flex: 1 },

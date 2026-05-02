@@ -1,0 +1,17 @@
+{
+  "name": "@workspace/coach-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./exercises": "./src/exercises.ts"
+  },
+  "scripts": {
+    "test": "tsx --test test/engine.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsx": "catalog:"
+  }
+}

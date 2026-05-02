@@ -14,14 +14,13 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useGenerateWorkout } from '@workspace/api-client-react';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, CARD_RADIUS, Radius } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
-import { useWorkout } from '@/context/WorkoutContext';
-import { generateWorkout } from '@/utils/workoutAlgorithm';
-import type { EquipmentType } from '@/constants/exercises';
+import { useWorkout, formatPrescription } from '@/context/WorkoutContext';
 
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
@@ -34,7 +33,9 @@ export default function GenerateScreen() {
   const insets = useSafeAreaInsets();
   const { profile } = useUser();
   const { setWorkout, workout } = useWorkout();
-  const [phase, setPhase] = useState<'loading' | 'reveal'>('loading');
+  const generate = useGenerateWorkout();
+  const [phase, setPhase] = useState<'loading' | 'reveal' | 'error'>('loading');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const spinAnim = useRef(new Animated.Value(0)).current;
   const outerSpinAnim = useRef(new Animated.Value(0)).current;
@@ -44,14 +45,22 @@ export default function GenerateScreen() {
   const ember2 = useRef(new Animated.Value(0)).current;
   const ember3 = useRef(new Animated.Value(0)).current;
 
-  const forge = () => {
-    const p = profile ?? { level: 'intermediate' as const, goal: 'hybrid' as const, equipment: [] as EquipmentType[] };
-    const w = generateWorkout(p.level, p.goal, p.equipment);
-    setWorkout(w);
-    setTimeout(() => {
-      setPhase('reveal');
-      Animated.timing(revealAnim, { toValue: 1, duration: 500, useNativeDriver: false }).start();
-    }, 2200);
+  const forge = async () => {
+    setPhase('loading');
+    setErrorMsg(null);
+    revealAnim.setValue(0);
+    try {
+      const w = await generate.mutateAsync({ data: {} });
+      setWorkout(w);
+      setTimeout(() => {
+        setPhase('reveal');
+        Animated.timing(revealAnim, { toValue: 1, duration: 500, useNativeDriver: false }).start();
+      }, 1400);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not forge workout. Try again.';
+      setErrorMsg(message);
+      setPhase('error');
+    }
   };
 
   const runEmber = (anim: Animated.Value, delay: number) => {
@@ -101,17 +110,9 @@ export default function GenerateScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
 
-  const repsForLevel = (ex: any) =>
-    (profile?.level ?? 'intermediate') === 'beginner'
-      ? ex.reps.beginner
-      : (profile?.level ?? 'intermediate') === 'advanced'
-      ? ex.reps.advanced
-      : ex.reps.intermediate;
-
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
 
-      {/* Atmospheric background — matches home screen */}
       <Image
         source={require('@/assets/images/hero-weights.png')}
         style={StyleSheet.absoluteFillObject}
@@ -125,12 +126,10 @@ export default function GenerateScreen() {
         style={StyleSheet.absoluteFillObject}
       />
 
-      {/* Close button */}
       <Pressable onPress={() => router.back()} style={[styles.backBtn, { top: topPad + 10 }]}>
         <Feather name="x" size={20} color={Colors.muted} />
       </Pressable>
 
-      {/* ── Loading phase ── */}
       {phase === 'loading' && (
         <View style={styles.loadingContainer}>
           <View style={styles.emberOrigin} pointerEvents="none">
@@ -158,14 +157,22 @@ export default function GenerateScreen() {
         </View>
       )}
 
-      {/* ── Reveal phase ── */}
+      {phase === 'error' && (
+        <View style={styles.loadingContainer}>
+          <Text style={styles.forgingText}>FORGE FAILED</Text>
+          <Text style={styles.forgingSub}>{errorMsg}</Text>
+          <View style={{ marginTop: 24, width: '80%' }}>
+            <GoldButton label="TRY AGAIN" variant="primary" onPress={forge} />
+          </View>
+        </View>
+      )}
+
       {phase === 'reveal' && workout && (
         <Animated.View style={[styles.reveal, { opacity: revealAnim }]}>
           <ScrollView
             contentContainerStyle={[styles.revealScroll, { paddingBottom: botPad + 24 }]}
             showsVerticalScrollIndicator={false}
           >
-            {/* Header */}
             <View style={styles.header}>
               <Text style={styles.headerEyebrow}>TODAY'S SESSION</Text>
               <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
@@ -174,31 +181,22 @@ export default function GenerateScreen() {
                 <View style={styles.metaDot} />
                 <Text style={styles.metaItem}>{Math.floor(workout.workSeconds / 60)} MIN WORK</Text>
                 <View style={styles.metaDot} />
-                <Text style={styles.metaItem}>
-                  {Math.round((workout.rounds.length * (workout.workSeconds + workout.restSeconds)) / 60)} MIN TOTAL
-                </Text>
+                <Text style={styles.metaItem}>{workout.estimatedMinutes} MIN TOTAL</Text>
               </View>
             </View>
 
-            {/* Divider */}
             <View style={styles.divider} />
 
-            {/* Section label */}
             <Text style={styles.sectionLabel}>ROUND 1 — EXERCISE PREVIEW</Text>
 
-            {/* Exercise list */}
             <View style={styles.exerciseList}>
-              {workout.rounds[0].exercises.map((ex: any, i: number) => {
+              {workout.rounds[0]?.exercises.map((ex) => {
                 const cat = CATEGORY_CONFIG[ex.category] ?? CATEGORY_CONFIG.hybrid;
                 return (
                   <View key={ex.id} style={styles.exerciseCard}>
-                    {/* Glass background */}
                     <BlurView intensity={12} tint="dark" style={StyleSheet.absoluteFillObject} />
                     <View style={styles.cardGlassFill} />
-
-                    {/* Category left strip */}
                     <View style={[styles.cardStrip, { backgroundColor: cat.color }]} />
-                    {/* Thumbnail */}
                     <View style={styles.thumbWrap}>
                       <Image
                         source={{ uri: ex.imageUrl }}
@@ -206,21 +204,16 @@ export default function GenerateScreen() {
                         contentFit="cover"
                         contentPosition="center"
                       />
-                      {/* Subtle dark scrim so text doesn't bleed */}
                       <View style={styles.thumbScrim} />
                     </View>
-
-                    {/* Name + reps */}
                     <View style={styles.exerciseInfo}>
                       <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
                         {ex.name}
                       </Text>
                       <Text style={styles.exerciseMetaText} numberOfLines={1}>
-                        {repsForLevel(ex)}
+                        {formatPrescription(ex.prescription)}
                       </Text>
                     </View>
-
-                    {/* Category badge */}
                     <View style={[styles.categoryBadge, { backgroundColor: cat.bg, borderColor: cat.color + '50' }]}>
                       <Text style={[styles.categoryBadgeText, { color: cat.color }]} numberOfLines={1}>
                         {cat.label}
@@ -231,7 +224,6 @@ export default function GenerateScreen() {
               })}
             </View>
 
-            {/* Actions */}
             <View style={styles.actions}>
               <GoldButton
                 label="BEGIN SESSION"
@@ -241,11 +233,7 @@ export default function GenerateScreen() {
               <GoldButton
                 label="SHUFFLE"
                 variant="ghost"
-                onPress={() => {
-                  setPhase('loading');
-                  revealAnim.setValue(0);
-                  forge();
-                }}
+                onPress={forge}
               />
             </View>
           </ScrollView>
@@ -258,210 +246,62 @@ export default function GenerateScreen() {
 const RING_SIZE = 100;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.arenaBlack,
-  },
-  backBtn: {
-    position: 'absolute',
-    right: 20,
-    zIndex: 10,
-    padding: 8,
-  },
-
-  /* Loading */
-  loadingContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 28,
-  },
-  emberOrigin: {
-    position: 'absolute',
-    top: '42%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ember: {
-    position: 'absolute',
-    borderRadius: 2,
-  },
+  container: { flex: 1, backgroundColor: Colors.arenaBlack },
+  backBtn: { position: 'absolute', right: 20, zIndex: 10, padding: 8 },
+  loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 },
+  emberOrigin: { position: 'absolute', top: '42%', alignItems: 'center', justifyContent: 'center' },
+  ember: { position: 'absolute', borderRadius: 2 },
   ember1: { width: 4, height: 8, backgroundColor: Colors.crimson },
   ember2: { width: 3, height: 6, backgroundColor: Colors.crimson },
   ember3: { width: 3, height: 5, backgroundColor: Colors.ember },
   outerRing: {
-    position: 'absolute',
-    width: RING_SIZE + 60,
-    height: RING_SIZE + 60,
-    borderRadius: (RING_SIZE + 60) / 2,
-    borderWidth: 1,
-    borderColor: Colors.gold_border2,
-    borderStyle: 'dashed',
-    opacity: 1,
+    position: 'absolute', width: RING_SIZE + 60, height: RING_SIZE + 60,
+    borderRadius: (RING_SIZE + 60) / 2, borderWidth: 1,
+    borderColor: Colors.gold_border2, borderStyle: 'dashed', opacity: 1,
   },
-  spinRingWrap: {
-    width: RING_SIZE,
-    height: RING_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  spinRingWrap: { width: RING_SIZE, height: RING_SIZE, alignItems: 'center', justifyContent: 'center' },
   spinRing: {
-    width: RING_SIZE,
-    height: RING_SIZE,
-    borderRadius: RING_SIZE / 2,
-    borderWidth: 4,
-    borderColor: Colors.gold,
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
+    width: RING_SIZE, height: RING_SIZE, borderRadius: RING_SIZE / 2,
+    borderWidth: 4, borderColor: Colors.gold,
+    borderTopColor: 'transparent', borderRightColor: 'transparent',
   },
   ringCenter: {
-    position: 'absolute',
-    width: RING_SIZE - 16,
-    height: RING_SIZE - 16,
-    borderRadius: (RING_SIZE - 16) / 2,
-    backgroundColor: Colors.arenaBlack,
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: 'absolute', width: RING_SIZE - 16, height: RING_SIZE - 16,
+    borderRadius: (RING_SIZE - 16) / 2, backgroundColor: Colors.arenaBlack,
+    alignItems: 'center', justifyContent: 'center',
   },
-  ringCenterDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: Colors.gold,
-  },
-  forgingText: {
-    ...Typography.heroTitle,
-    color: Colors.gold,
-    textAlign: 'center',
-  },
-  forgingSub: {
-    ...Typography.bodySmall,
-    color: Colors.muted,
-    textAlign: 'center',
-  },
-
-  /* Reveal */
+  ringCenterDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.gold },
+  forgingText: { ...Typography.heroTitle, color: Colors.gold, textAlign: 'center' },
+  forgingSub: { ...Typography.bodySmall, color: Colors.muted, textAlign: 'center', paddingHorizontal: 32 },
   reveal: { flex: 1 },
-  revealScroll: {
-    paddingHorizontal: H_PAD,
-    paddingTop: 56,
-    gap: 0,
-  },
-
-  /* Header */
-  header: {
-    gap: 8,
-    marginBottom: 24,
-  },
-  headerEyebrow: {
-    ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
-  },
-  workoutName: {
-    ...Typography.heroTitle,
-    color: Colors.white,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  metaItem: {
-    ...Typography.label,
-    color: Colors.muted,
-    textTransform: 'uppercase',
-  },
-  metaDot: {
-    width: 3,
-    height: 3,
-    borderRadius: 999,
-    backgroundColor: Colors.glass.whiteMid,
-  },
-
-  divider: {
-    height: 1,
-    backgroundColor: Colors.glass.whiteFill,
-    marginBottom: 20,
-  },
-
-  sectionLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-    textTransform: 'uppercase',
-    marginBottom: 14,
-  },
-
-  /* Exercise cards */
-  exerciseList: {
-    gap: 8,
-    marginBottom: 28,
-  },
+  revealScroll: { paddingHorizontal: H_PAD, paddingTop: 56, gap: 0 },
+  header: { gap: 8, marginBottom: 24 },
+  headerEyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase' },
+  workoutName: { ...Typography.heroTitle, color: Colors.white },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  metaItem: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
+  metaDot: { width: 3, height: 3, borderRadius: 999, backgroundColor: Colors.glass.whiteMid },
+  divider: { height: 1, backgroundColor: Colors.glass.whiteFill, marginBottom: 20 },
+  sectionLabel: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase', marginBottom: 14 },
+  exerciseList: { gap: 8, marginBottom: 28 },
   exerciseCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.glass.baseFill,
-    borderRadius: CARD_RADIUS,
-    borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
-    overflow: 'hidden',
-    gap: 12,
-    paddingRight: 14,
+    flexDirection: 'row', alignItems: 'center',
+    backgroundColor: Colors.glass.baseFill, borderRadius: CARD_RADIUS,
+    borderWidth: 1, borderColor: Colors.glass.borderSubtle,
+    overflow: 'hidden', gap: 12, paddingRight: 14,
   },
-  cardGlassFill: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.glass.baseFill,
-  },
-  cardStrip: {
-    width: 3,
-    alignSelf: 'stretch',
-    opacity: 0.75,
-  },
-  thumbWrap: {
-    width: 88,
-    height: 88,
-    flexShrink: 0,
-    position: 'relative',
-  },
-  thumb: {
-    width: 88,
-    height: 88,
-  },
-  thumbScrim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.glass.overlayLight,
-  },
-  exerciseInfo: {
-    flex: 1,
-    gap: 4,
-    paddingVertical: 14,
-  },
-  exerciseName: {
-    ...Typography.sectionTitle,
-    color: Colors.white,
-    lineHeight: 20,
-  },
-  exerciseMetaText: {
-    ...Typography.bodySmall,
-    color: Colors.muted,
-  },
-
-  /* Category badge — pill */
+  cardGlassFill: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.glass.baseFill },
+  cardStrip: { width: 3, alignSelf: 'stretch', opacity: 0.75 },
+  thumbWrap: { width: 88, height: 88, flexShrink: 0, position: 'relative' },
+  thumb: { width: 88, height: 88 },
+  thumbScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.glass.overlayLight },
+  exerciseInfo: { flex: 1, gap: 4, paddingVertical: 14 },
+  exerciseName: { ...Typography.sectionTitle, color: Colors.white, lineHeight: 20 },
+  exerciseMetaText: { ...Typography.bodySmall, color: Colors.muted },
   categoryBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radius.sm,
-    borderWidth: 1,
-    alignSelf: 'center',
+    paddingHorizontal: 10, paddingVertical: 5,
+    borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'center',
   },
-  categoryBadgeText: {
-    ...Typography.label,
-    textTransform: 'uppercase',
-  },
-
-  /* Actions */
-  actions: {
-    gap: 10,
-  },
+  categoryBadgeText: { ...Typography.label, textTransform: 'uppercase' },
+  actions: { gap: 10 },
 });

@@ -3,7 +3,9 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+import { useGetCoachBrief, useGetPerformanceArc } from '@workspace/api-client-react';
+import type { PerformanceArc } from '@workspace/api-client-react';
 import { DimensionValue, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
@@ -14,42 +16,31 @@ import { useUser } from '@/context/UserContext';
 import {
   calculate30DayActivity,
   calculateLongestStreak,
-  calculatePerformanceArc,
 } from '@/utils/readiness';
 
 
-function getApiBaseUrl(): string {
-  const domain = process.env.EXPO_PUBLIC_DOMAIN;
-  if (domain) return `https://${domain}`;
-  return 'http://localhost:8080';
-}
-
-function getTodayFocus(metrics: ReturnType<typeof calculatePerformanceArc>): [string, string] {
-  const lowest = (['recovery', 'engine', 'consistency', 'power'] as const).reduce(
-    (a, b) => metrics[a] < metrics[b] ? a : b
+function getTodayFocus(arc: PerformanceArc): [string, string] {
+  const recovery = arc.recovery.value;
+  const engine = arc.engine.value;
+  const consistency = arc.consistency.value;
+  const power = arc.power.value;
+  const mobility = arc.mobility.value;
+  const axes = { recovery, engine, consistency, power } as const;
+  const lowest = (Object.keys(axes) as Array<keyof typeof axes>).reduce(
+    (a, b) => axes[a] < axes[b] ? a : b
   );
 
   let primary: string;
-  if (lowest === 'recovery') {
-    primary = metrics.recovery < 55 ? 'Active Recovery' : 'Conditioning';
-  } else if (lowest === 'engine') {
-    primary = 'Conditioning';
-  } else if (lowest === 'consistency') {
-    primary = 'Conditioning';
-  } else {
-    primary = 'Strength';
-  }
+  if (lowest === 'recovery') primary = recovery < 55 ? 'Active Recovery' : 'Conditioning';
+  else if (lowest === 'engine') primary = 'Conditioning';
+  else if (lowest === 'consistency') primary = 'Conditioning';
+  else primary = 'Strength';
 
   let secondary: string;
-  if (metrics.mobility < 60) {
-    secondary = 'Mobility Flow';
-  } else if (metrics.recovery < 65) {
-    secondary = 'Active Recovery';
-  } else if (metrics.engine < 70) {
-    secondary = 'Conditioning';
-  } else {
-    secondary = 'Strength';
-  }
+  if (mobility < 60) secondary = 'Mobility Flow';
+  else if (recovery < 65) secondary = 'Active Recovery';
+  else if (engine < 70) secondary = 'Conditioning';
+  else secondary = 'Strength';
 
   if (secondary === primary) {
     secondary = primary === 'Conditioning' ? 'Mobility Flow' : 'Conditioning';
@@ -154,7 +145,18 @@ export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
   const { profile, history, streak } = useUser();
 
-  const metrics = calculatePerformanceArc(history);
+  // Performance Arc is computed server-side from all historical sessions
+  // (including imports), keeping the same coach-engine values that drive
+  // workout difficulty/focus selection.
+  const arcQuery = useGetPerformanceArc();
+  const fallbackArc: PerformanceArc = {
+    power: { value: 0, trend: 'flat' },
+    engine: { value: 0, trend: 'flat' },
+    recovery: { value: 0, trend: 'flat' },
+    consistency: { value: 0, trend: 'flat' },
+    mobility: { value: 0, trend: 'flat' },
+  };
+  const arc = arcQuery.data ?? fallbackArc;
   const activity = calculate30DayActivity(history);
   const longestStreak = calculateLongestStreak(history);
 
@@ -164,46 +166,12 @@ export default function ProgressScreen() {
     ? Math.round(history.filter(h => h.completed).reduce((s, h) => s + h.durationSeconds, 0) / completedSessions / 60)
     : 0;
 
-  const [primaryFocus, secondaryFocus] = getTodayFocus(metrics);
+  const [primaryFocus, secondaryFocus] = getTodayFocus(arc);
   const recentWins = getRecentWins(history, streak);
 
-  const [insight, setInsight] = useState<string | null>(null);
-  const [insightLoading, setInsightLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    const fetchInsight = async () => {
-      try {
-        const sessions = history.filter(h => h.completed).slice(-30).map(h => ({
-          date: h.date,
-          totalReps: h.totalReps,
-          durationSeconds: h.durationSeconds,
-          goal: h.goal,
-          feedback: h.feedback,
-        }));
-        const base = getApiBaseUrl();
-        const res = await fetch(`${base}/api/coach-insight`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            sessions,
-            streak,
-            goal: profile?.primaryGoal || profile?.goal || '',
-          }),
-        });
-        if (!cancelled && res.ok) {
-          const data = await res.json();
-          setInsight(data.insight || null);
-        }
-      } catch {
-        // fallback handled below
-      } finally {
-        if (!cancelled) setInsightLoading(false);
-      }
-    };
-    fetchInsight();
-    return () => { cancelled = true; };
-  }, [history.length, streak]);
+  const briefQuery = useGetCoachBrief();
+  const insight = briefQuery.data?.text ?? null;
+  const insightLoading = briefQuery.isLoading;
 
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
   const botPad = Platform.OS === 'web' ? 34 : insets.bottom;

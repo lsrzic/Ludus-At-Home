@@ -19,14 +19,29 @@ import { Typography } from '@/constants/typography';
 import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
-import { calculateReadiness } from '@/utils/readiness';
+import {
+  useGetWeekPlan,
+  useGetReadiness,
+  useGetCoachBrief,
+  useGetTodayWorkout,
+} from '@workspace/api-client-react';
 
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-const WORKOUT_LABELS: Record<string, { nameLight: string; nameBold: string; tag: string; duration: string }> = {
-  cardio:   { nameLight: 'Engine /',      nameBold: 'Cardio',    tag: 'CONDITIONING', duration: '39 MIN' },
-  strength: { nameLight: 'Power /',       nameBold: 'Strength',  tag: 'STRENGTH',     duration: '39 MIN' },
-  hybrid:   { nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND',    duration: '42 MIN' },
-};
+function workoutCopy(focus: string | undefined, mins: number): {
+  nameLight: string;
+  nameBold: string;
+  tag: string;
+  duration: string;
+} {
+  const duration = `${Math.max(1, Math.round(mins))} MIN`;
+  const f = (focus ?? '').toLowerCase();
+  if (f === 'conditioning' || f === 'cardio') return { nameLight: 'Engine /', nameBold: 'Cardio', tag: 'CONDITIONING', duration };
+  if (f === 'push' || f === 'pull' || f === 'legs' || f === 'strength' || f === 'upper' || f === 'lower' || f === 'full_body')
+    return { nameLight: 'Power /', nameBold: 'Strength', tag: f.toUpperCase().replace('_', ' '), duration };
+  if (f === 'mobility' || f === 'recovery') return { nameLight: 'Flow /', nameBold: 'Mobility', tag: 'MOBILITY', duration };
+  return { nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND', duration };
+}
 
 function getTierLabel(score: number, tier?: string): string {
   if (tier) return tier;
@@ -40,8 +55,26 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { profile, history, streak } = useUser();
 
-  const readiness = useMemo(() => calculateReadiness(history), [history]);
-  const workout = WORKOUT_LABELS[profile?.goal ?? 'hybrid'];
+  // Server-driven readiness — same coach engine that powers session generation,
+  // so what the user sees here matches what their workout is actually tuned to.
+  const readinessQuery = useGetReadiness();
+  const readiness = readinessQuery.data ?? { score: 0, status: '', statusColor: '', delta: 0 };
+
+  // Server picks today's planned workout (focus + estimated minutes), so the
+  // home tile, the generate screen, and the workout player all agree.
+  const todayWorkoutQuery = useGetTodayWorkout();
+  const workout = workoutCopy(
+    todayWorkoutQuery.data?.focus ?? profile?.goal,
+    todayWorkoutQuery.data?.estimatedMinutes ?? 35,
+  );
+
+  // Daily Coach L brief — AI-generated server-side, cached per user/day.
+  const briefQuery = useGetCoachBrief();
+  const brief = briefQuery.data?.text ?? null;
+
+  const weekPlanQuery = useGetWeekPlan();
+  const weekDays = weekPlanQuery.data?.days ?? [];
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const now = Date.now();
   const dayMs = 86400000;
@@ -123,6 +156,13 @@ export default function HomeScreen() {
           </Text>
         </View>
 
+        {brief && (
+          <View style={styles.briefCard}>
+            <Text style={styles.briefLabel}>COACH L</Text>
+            <Text style={styles.briefText} numberOfLines={4}>{brief}</Text>
+          </View>
+        )}
+
         {/* ── Stats — bare numbers, no cards ── */}
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
@@ -135,6 +175,44 @@ export default function HomeScreen() {
             <Text style={styles.statLabel}>This week</Text>
           </View>
         </View>
+
+        {/* ── This Week ── */}
+        {weekDays.length > 0 && (
+          <View style={styles.weekSection}>
+            <Text style={styles.sectionLabel}>THIS WEEK</Text>
+            <View style={styles.weekRow}>
+              {weekDays.map((d, i) => {
+                const isToday = d.date === todayIso;
+                const completed = !!d.completed;
+                const rest = d.isRest;
+                return (
+                  <View
+                    key={d.date}
+                    style={[
+                      styles.dayPill,
+                      isToday && styles.dayPillToday,
+                      completed && styles.dayPillDone,
+                      rest && styles.dayPillRest,
+                    ]}
+                  >
+                    <Text style={[styles.dayLetter, isToday && styles.dayLetterToday]}>
+                      {DAY_LETTERS[i]}
+                    </Text>
+                    <View style={styles.dayDot}>
+                      {completed ? (
+                        <Feather name="check" size={10} color={Colors.gold} />
+                      ) : rest ? (
+                        <View style={styles.dayDotRest} />
+                      ) : (
+                        <View style={[styles.dayDotPlanned, isToday && styles.dayDotToday]} />
+                      )}
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         {/* ── Today's Workout ── */}
         <View style={styles.workoutSection}>
@@ -269,6 +347,49 @@ const styles = StyleSheet.create({
     height: 36,
     backgroundColor: Colors.divider,
   },
+
+  briefCard: {
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+    borderRadius: CARD_RADIUS,
+    padding: 14,
+    marginBottom: 28,
+    gap: 6,
+    backgroundColor: Colors.glass.baseFill,
+  },
+  briefLabel: {
+    ...Typography.label,
+    color: Colors.gold,
+    textTransform: 'uppercase',
+  },
+  briefText: {
+    ...Typography.bodyDetail,
+    color: Colors.glass.whiteSkeleton,
+    lineHeight: 22,
+  },
+
+  /* This Week */
+  weekSection: { gap: 10, marginBottom: 28 },
+  weekRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
+  dayPill: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.glass.baseFill,
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    gap: 8,
+  },
+  dayPillToday: { borderColor: Colors.gold, backgroundColor: Colors.glass.baseFill },
+  dayPillDone: { borderColor: Colors.gold + '60' },
+  dayPillRest: { opacity: 0.55 },
+  dayLetter: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
+  dayLetterToday: { color: Colors.gold },
+  dayDot: { height: 12, alignItems: 'center', justifyContent: 'center' },
+  dayDotPlanned: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.muted },
+  dayDotToday: { backgroundColor: Colors.gold },
+  dayDotRest: { width: 8, height: 1, backgroundColor: Colors.muted },
 
   /* Workout section */
   workoutSection: {

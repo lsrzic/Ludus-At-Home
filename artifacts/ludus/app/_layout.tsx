@@ -16,6 +16,8 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
+import { ClerkProvider, ClerkLoaded } from '@clerk/expo';
+import { tokenCache } from '@clerk/expo/token-cache';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,18 +28,30 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DevHomeButton } from '@/components/DevHomeButton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { UserProvider } from '@/context/UserContext';
-import { WorkoutProvider } from '@/context/WorkoutContext';
+import { initApiClient } from '@/services/api';
 
 SplashScreen.preventAutoHideAsync();
+initApiClient();
 
 const queryClient = new QueryClient();
+
+const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const proxyUrl = process.env.EXPO_PUBLIC_CLERK_PROXY_URL || undefined;
+if (!publishableKey) {
+  // Fail loudly at module init so we never silently mount an unconfigured
+  // ClerkProvider — that path produces opaque "missing publishable key"
+  // errors deep inside Clerk that look like generic auth failures.
+  throw new Error(
+    'EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not set. Wire it through the Replit env (CLERK_PUBLISHABLE_KEY → EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY) before starting the Expo workflow.',
+  );
+}
 
 function RootLayoutNav() {
   return (
     <View style={{ flex: 1 }}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       </Stack>
       <DevHomeButton />
     </View>
@@ -68,20 +82,20 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <SafeAreaProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <KeyboardProvider>
-              <UserProvider>
-                <WorkoutProvider>
+    <ClerkProvider publishableKey={publishableKey!} tokenCache={tokenCache} proxyUrl={proxyUrl}>
+      <ClerkLoaded>
+        <SafeAreaProvider>
+          <ErrorBoundary>
+            <QueryClientProvider client={queryClient}>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <KeyboardProvider>
                   <RootLayoutNav />
-                </WorkoutProvider>
-              </UserProvider>
-            </KeyboardProvider>
-          </GestureHandlerRootView>
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </SafeAreaProvider>
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </QueryClientProvider>
+          </ErrorBoundary>
+        </SafeAreaProvider>
+      </ClerkLoaded>
+    </ClerkProvider>
   );
 }

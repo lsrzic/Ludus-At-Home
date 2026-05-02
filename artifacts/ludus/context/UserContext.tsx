@@ -1,5 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useAuth } from '@clerk/expo';
+import { useQueryClient } from '@tanstack/react-query';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
+import {
+  useGetProfile,
+  useSubmitOnboarding,
+  useCompleteSession,
+  useSessionFeedback,
+  useListRecentSessions,
+  useImportSessions,
+  getGetProfileQueryKey,
+  getListRecentSessionsQueryKey,
+  type Profile as ApiProfile,
+  type RecentSession,
+} from '@workspace/api-client-react';
 import { EquipmentType, GoalType, LevelType } from '@/constants/exercises';
 
 export type ConsistencyType = 'scratch' | 'some_weeks' | 'consistent';
@@ -47,78 +61,241 @@ export interface WorkoutHistoryEntry {
   feedback?: 'too_hard' | 'just_right' | 'too_easy';
 }
 
+export interface SessionExerciseResult {
+  exerciseId: string;
+  completedReps: number;
+  loadKg?: number;
+}
+
 interface UserContextType {
   profile: UserProfile | null;
   history: WorkoutHistoryEntry[];
   isLoading: boolean;
   saveProfile: (profile: UserProfile) => Promise<void>;
-  addWorkoutHistory: (entry: Omit<WorkoutHistoryEntry, 'id'>) => Promise<void>;
+  addWorkoutHistory: (entry: Omit<WorkoutHistoryEntry, 'id'> & {
+    sessionId?: string;
+    results?: SessionExerciseResult[];
+  }) => Promise<void>;
   updateLastFeedback: (feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
+  submitFeedback: (sessionId: string, feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
   streak: number;
 }
 
-const PROFILE_KEY = '@ludus_profile';
-const HISTORY_KEY = '@ludus_history';
+const PROFILE_CACHE_KEY = '@ludus_profile_cache';
+const LEGACY_PROFILE_KEY = '@ludus_profile';
+const LEGACY_HISTORY_KEY = '@ludus_history';
+const LAST_SESSION_KEY = '@ludus_last_session_id';
+const MIGRATED_KEY = '@ludus_migrated_v1';
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-export function UserProvider({ children }: { children: React.ReactNode }) {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [history, setHistory] = useState<WorkoutHistoryEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+function apiProfileToLocal(p: ApiProfile): UserProfile {
+  return {
+    name: p.name,
+    level: p.level as LevelType,
+    goal: p.goal as GoalType,
+    equipment: (p.equipment ?? []) as EquipmentType[],
+    onboardingComplete: p.onboardingComplete,
+    tier: p.tier as TierType | undefined,
+    trainingDays: p.trainingDays as TrainingDaysType | undefined,
+    sessionDuration: p.sessionDuration as SessionDurationType | undefined,
+    primaryGoal: p.primaryGoal as PrimaryGoalType | undefined,
+    planSummary: p.planSummary ?? undefined,
+    planFocus: p.planFocus ?? undefined,
+    coachSignOff: p.coachSignOff ?? undefined,
+  };
+}
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const [profileStr, historyStr] = await Promise.all([
-          AsyncStorage.getItem(PROFILE_KEY),
-          AsyncStorage.getItem(HISTORY_KEY),
-        ]);
-        if (profileStr) setProfile(JSON.parse(profileStr));
-        if (historyStr) setHistory(JSON.parse(historyStr));
-      } catch (_) {}
-      setIsLoading(false);
-    })();
-  }, []);
+function recentSessionToHistory(s: RecentSession): WorkoutHistoryEntry {
+  return {
+    id: s.id,
+    date: s.date,
+    goal: (s.goal ?? 'hybrid') as GoalType,
+    level: 'intermediate' as LevelType,
+    totalRounds: s.totalRounds,
+    totalReps: s.totalReps,
+    durationSeconds: s.durationSeconds,
+    completed: s.completed,
+    feedback: s.feedback as WorkoutHistoryEntry['feedback'],
+  };
+}
+
+function computeStreak(history: WorkoutHistoryEntry[]): number {
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const dayMs = 86400000;
+  let count = 0;
+  for (let i = 0; i < 365; i++) {
+    const dayStart = todayMidnight - i * dayMs;
+    const dayEnd = dayStart + dayMs;
+    const hasWorkout = history.some(h => h.completed && h.date >= dayStart && h.date < dayEnd);
+    if (hasWorkout) count++;
+    else if (i > 0) break;
+  }
+  return count;
+}
+
+export function UserProvider({ children }: { children: React.ReactNode }) {
+  const qc = useQueryClient();
+  const { isSignedIn, userId } = useAuth();
+  const profileQuery = useGetProfile();
+  const recentQuery = useListRecentSessions({ limit: 30 });
+  const submitOnboarding = useSubmitOnboarding();
+  const completeSession = useCompleteSession();
+  const sessionFeedback = useSessionFeedback();
+  const importSessions = useImportSessions();
+
+  const profile = useMemo<UserProfile | null>(() => {
+    if (profileQuery.data) return apiProfileToLocal(profileQuery.data);
+    return null;
+  }, [profileQuery.data]);
+
+  const history = useMemo<WorkoutHistoryEntry[]>(() => {
+    const list = recentQuery.data?.sessions ?? [];
+    return list.map(recentSessionToHistory).sort((a, b) => a.date - b.date);
+  }, [recentQuery.data]);
+
+  const isLoading = profileQuery.isLoading;
+  const streak = useMemo(() => computeStreak(history), [history]);
 
   const saveProfile = useCallback(async (p: UserProfile) => {
-    setProfile(p);
-    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(p));
-  }, []);
+    // Server requires non-empty name (1..60 chars). Onboarding "skip" and any
+    // path that doesn't collect a name still needs to satisfy validation, so
+    // fall back to a neutral default rather than 400-ing.
+    const safeName = (p.name ?? '').trim() || 'Athlete';
+    await submitOnboarding.mutateAsync({
+      data: {
+        name: safeName,
+        consistency: ((p.trainingConsistency ?? p.consistency ?? 'some_weeks') === 'scratch'
+          ? 'starting'
+          : (p.trainingConsistency ?? p.consistency ?? 'some_weeks')) as 'starting' | 'some_weeks' | 'consistent',
+        primaryGoal: (p.primaryGoal ?? 'strength') as 'strength' | 'fat_loss' | 'endurance' | 'wellness',
+        equipmentLevel: (p.equipmentLevel ?? 'basic') as 'bodyweight' | 'basic' | 'full_gym',
+        trainingDays: (p.trainingDays ?? '3') as '2' | '3' | '4plus',
+        sessionDuration: (p.sessionDuration ?? '20-30') as '10-15' | '20-30' | '30+',
+      },
+    });
+    await qc.invalidateQueries({ queryKey: getGetProfileQueryKey() });
+    // Cache locally for fast launches.
+    try { await AsyncStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(p)); } catch {}
+  }, [submitOnboarding, qc]);
 
-  const addWorkoutHistory = useCallback(async (entry: Omit<WorkoutHistoryEntry, 'id'>) => {
-    const id = Date.now().toString() + Math.random().toString(36).substring(2, 9);
-    const full: WorkoutHistoryEntry = { ...entry, id };
-    const next = [...history, full];
-    setHistory(next);
-    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  }, [history]);
+  const addWorkoutHistory = useCallback(async (entry: Omit<WorkoutHistoryEntry, 'id'> & {
+    sessionId?: string;
+    results?: SessionExerciseResult[];
+  }) => {
+    let sid = entry.sessionId ?? null;
+    if (!sid) {
+      try { sid = await AsyncStorage.getItem(LAST_SESSION_KEY); } catch {}
+    }
+    if (!sid) return; // No session to attach to; skip silently.
+    await completeSession.mutateAsync({
+      id: sid,
+      data: {
+        totalRounds: entry.totalRounds,
+        totalReps: entry.totalReps,
+        durationSeconds: entry.durationSeconds,
+        feedback: entry.feedback,
+        results: entry.results ?? [],
+      },
+    });
+    await qc.invalidateQueries({ queryKey: getListRecentSessionsQueryKey({ limit: 30 }) });
+  }, [completeSession, qc]);
+
+  // One-time migration: on first signed-in mount, if local AsyncStorage has a
+  // legacy profile and the server has none, replay onboarding.
+  const migratedRef = useRef(false);
+  useEffect(() => {
+    if (!isSignedIn || !userId || migratedRef.current) return;
+    if (profileQuery.isLoading) return;
+    if (profileQuery.data?.onboardingComplete) return;
+    migratedRef.current = true;
+    (async () => {
+      try {
+        const flag = await AsyncStorage.getItem(`${MIGRATED_KEY}:${userId}`);
+        if (flag) return;
+        const raw = await AsyncStorage.getItem(LEGACY_PROFILE_KEY);
+        if (!raw) return;
+        const legacy = JSON.parse(raw) as Partial<UserProfile>;
+        if (!legacy?.onboardingComplete) return;
+        const tc = legacy.trainingConsistency ?? legacy.consistency;
+        const mappedConsistency: 'starting' | 'some_weeks' | 'consistent' =
+          tc === 'scratch' || tc === 'starting'
+            ? 'starting'
+            : tc === 'consistent'
+              ? 'consistent'
+              : 'some_weeks';
+        await submitOnboarding.mutateAsync({
+          data: {
+            name: (legacy.name ?? '').trim() || 'Athlete',
+            consistency: mappedConsistency,
+            primaryGoal: (legacy.primaryGoal ?? 'strength') as 'strength' | 'fat_loss' | 'endurance' | 'wellness',
+            equipmentLevel: (legacy.equipmentLevel ?? 'basic') as 'bodyweight' | 'basic' | 'full_gym',
+            trainingDays: (legacy.trainingDays ?? '3') as '2' | '3' | '4plus',
+            sessionDuration: (legacy.sessionDuration ?? '20-30') as '10-15' | '20-30' | '30+',
+          },
+        });
+        await qc.invalidateQueries({ queryKey: getGetProfileQueryKey() });
+
+        // Backfill legacy workout history into the server. The import endpoint
+        // creates one completed session row per entry, preserving the original
+        // date so streak / week-plan / performance views match what users had
+        // locally before signing in.
+        try {
+          const histRaw = await AsyncStorage.getItem(LEGACY_HISTORY_KEY);
+          if (histRaw) {
+            const legacyHistory = JSON.parse(histRaw) as Array<{
+              date?: number;
+              goal?: string;
+              totalRounds?: number;
+              totalReps?: number;
+              durationSeconds?: number;
+              completed?: boolean;
+              feedback?: 'too_hard' | 'just_right' | 'too_easy';
+            }>;
+            const toImport = (Array.isArray(legacyHistory) ? legacyHistory : [])
+              .filter((h) => typeof h?.date === 'number' && h.date > 0)
+              .slice(-500)
+              .map((h) => ({
+                date: h.date as number,
+                focus: typeof h.goal === 'string' ? h.goal : undefined,
+                totalRounds: Math.max(0, Math.min(50, Math.round(h.totalRounds ?? 0))),
+                totalReps: Math.max(0, Math.min(10000, Math.round(h.totalReps ?? 0))),
+                durationSeconds: Math.max(0, Math.min(86400, Math.round(h.durationSeconds ?? 0))),
+                completed: h.completed !== false,
+                feedback: h.feedback,
+              }));
+            if (toImport.length > 0) {
+              await importSessions.mutateAsync({ data: { sessions: toImport } });
+              await qc.invalidateQueries({ queryKey: getListRecentSessionsQueryKey({ limit: 30 }) });
+            }
+          }
+        } catch {
+          // Best-effort backfill; do not block the migration flag below.
+        }
+
+        await AsyncStorage.setItem(`${MIGRATED_KEY}:${userId}`, '1');
+      } catch {
+        // Best-effort migration; swallow errors so onboarding flow still works.
+      }
+    })();
+  }, [isSignedIn, userId, profileQuery.isLoading, profileQuery.data, submitOnboarding, importSessions, qc]);
 
   const updateLastFeedback = useCallback(async (feedback: 'too_hard' | 'just_right' | 'too_easy') => {
     if (history.length === 0) return;
-    const next = [...history];
-    next[next.length - 1] = { ...next[next.length - 1], feedback };
-    setHistory(next);
-    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  }, [history]);
+    const last = history[history.length - 1];
+    await sessionFeedback.mutateAsync({ id: last.id, data: { feedback } });
+    await qc.invalidateQueries({ queryKey: getListRecentSessionsQueryKey({ limit: 30 }) });
+  }, [history, sessionFeedback, qc]);
 
-  const streak = (() => {
-    const now = new Date();
-    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const dayMs = 86400000;
-    let count = 0;
-    for (let i = 0; i < 365; i++) {
-      const dayStart = todayMidnight - i * dayMs;
-      const dayEnd = dayStart + dayMs;
-      const hasWorkout = history.some(h => h.completed && h.date >= dayStart && h.date < dayEnd);
-      if (hasWorkout) count++;
-      else if (i > 0) break;
-    }
-    return count;
-  })();
+  const submitFeedback = useCallback(async (sessionId: string, feedback: 'too_hard' | 'just_right' | 'too_easy') => {
+    if (!sessionId) return;
+    await sessionFeedback.mutateAsync({ id: sessionId, data: { feedback } });
+    await qc.invalidateQueries({ queryKey: getListRecentSessionsQueryKey({ limit: 30 }) });
+  }, [sessionFeedback, qc]);
 
   return (
-    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, addWorkoutHistory, updateLastFeedback, streak }}>
+    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, addWorkoutHistory, updateLastFeedback, submitFeedback, streak }}>
       {children}
     </UserContext.Provider>
   );
