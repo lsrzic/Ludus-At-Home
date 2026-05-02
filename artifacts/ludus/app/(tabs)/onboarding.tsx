@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Feather } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
 import {
   AccessibilityInfo,
@@ -167,43 +168,17 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
 
 // ─── Glow Orb ─────────────────────────────────────────────────────────────────
 function GlowOrb({ isTyping }: { isTyping: boolean }) {
-  const pulse = useRef(new Animated.Value(1)).current;
   const opacity = useRef(new Animated.Value(0.7)).current;
-  const animRef = useRef<Animated.CompositeAnimation | null>(null);
 
   useEffect(() => {
-    if (isTyping) {
-      animRef.current = Animated.loop(
-        Animated.sequence([
-          Animated.parallel([
-            Animated.timing(pulse, { toValue: 1.25, duration: 550, useNativeDriver: true }),
-            Animated.timing(opacity, { toValue: 1, duration: 550, useNativeDriver: true }),
-          ]),
-          Animated.parallel([
-            Animated.timing(pulse, { toValue: 1, duration: 550, useNativeDriver: true }),
-            Animated.timing(opacity, { toValue: 0.55, duration: 550, useNativeDriver: true }),
-          ]),
-        ])
-      );
-      animRef.current.start();
-    } else {
-      animRef.current?.stop();
-      Animated.parallel([
-        Animated.timing(pulse, { toValue: 1, duration: 250, useNativeDriver: true }),
-        Animated.timing(opacity, { toValue: 0.7, duration: 250, useNativeDriver: true }),
-      ]).start();
-    }
-    return () => { animRef.current?.stop(); };
+    Animated.timing(opacity, {
+      toValue: isTyping ? 1 : 0.7,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
   }, [isTyping]);
 
-  return (
-    <Animated.View
-      style={[
-        styles.glowOrb,
-        { transform: [{ scale: pulse }], opacity },
-      ]}
-    />
-  );
+  return <Animated.View style={[styles.glowOrb, { opacity }]} />;
 }
 
 // ─── Name Input ───────────────────────────────────────────────────────────────
@@ -281,7 +256,11 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
             accessibilityRole="button"
             accessibilityLabel="Send name"
           >
-            <Text style={[styles.nameSendIcon, canSend && styles.nameSendIconActive]}>→</Text>
+            <Feather
+              name="arrow-right"
+              size={18}
+              color={canSend ? Colors.white : Colors.muted}
+            />
           </Pressable>
         </Animated.View>
       </Animated.View>
@@ -366,7 +345,11 @@ function OptionPill({
           <Animated.View
             style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
-          <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
+          <Animated.Text
+            style={[styles.optionPillText, { color: textClr }]}
+            numberOfLines={2}
+            ellipsizeMode="tail"
+          >
             {label}
           </Animated.Text>
           <Animated.Text style={[styles.checkmark, { color: checkClr, transform: [{ scale: checkScale }] }]}>
@@ -462,7 +445,11 @@ function MultiOptionPill({
           <Animated.View
             style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
-          <Animated.Text style={[styles.optionPillText, { color: textClr }]}>
+          <Animated.Text
+            style={[styles.optionPillText, { color: textClr }]}
+            numberOfLines={2}
+            ellipsizeMode="tail"
+          >
             {label}
           </Animated.Text>
           <Animated.Text style={[styles.checkmark, { color: checkClr, transform: [{ scale: checkScale }] }]}>

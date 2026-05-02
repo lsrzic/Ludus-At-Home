@@ -15,7 +15,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD } from '@/constants/spacing';
+import { Feather } from '@expo/vector-icons';
+import { H_PAD, Radius } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
@@ -231,7 +232,7 @@ export default function PlanReadyScreen() {
 
               <View style={styles.ringCenter}>
                 <View style={styles.iconInner}>
-                  <Text style={styles.iconText}>⚡</Text>
+                  <Feather name="zap" size={32} color={Colors.gold} />
                 </View>
               </View>
 
@@ -523,7 +524,7 @@ const styles = StyleSheet.create({
   /* Glass CTA */
   ctaWrap: {
     width: '100%',
-    borderRadius: 6,
+    borderRadius: Radius.md,
     borderWidth: 1.5,
     borderColor: Colors.parchment.borderBright,
     overflow: 'hidden',
@@ -533,7 +534,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.parchment.bgDeeper,
-    borderRadius: 5,
+    borderRadius: Radius.md,
     overflow: 'hidden',
   },
   ctaText: {

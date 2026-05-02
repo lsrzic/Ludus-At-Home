@@ -13,7 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
@@ -292,13 +292,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   pricingBorderWrapper: {
-    borderRadius: CARD_RADIUS + 6,
+    borderRadius: Radius.lg,
     borderWidth: 1,
     borderColor: Colors.crimson,
     overflow: 'hidden',
   },
   pricingInner: {
-    borderRadius: CARD_RADIUS + 5,
+    borderRadius: Radius.lg,
     overflow: 'hidden',
     backgroundColor: Colors.surface,
   },

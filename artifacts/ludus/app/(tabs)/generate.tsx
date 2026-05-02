@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Radius } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
@@ -211,13 +211,19 @@ export default function GenerateScreen() {
 
                     {/* Name + reps */}
                     <View style={styles.exerciseInfo}>
-                      <Text style={styles.exerciseName}>{ex.name}</Text>
-                      <Text style={styles.exerciseMetaText}>{repsForLevel(ex)}</Text>
+                      <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
+                        {ex.name}
+                      </Text>
+                      <Text style={styles.exerciseMetaText} numberOfLines={1}>
+                        {repsForLevel(ex)}
+                      </Text>
                     </View>
 
                     {/* Category badge */}
                     <View style={[styles.categoryBadge, { backgroundColor: cat.bg, borderColor: cat.color + '50' }]}>
-                      <Text style={[styles.categoryBadgeText, { color: cat.color }]}>{cat.label}</Text>
+                      <Text style={[styles.categoryBadgeText, { color: cat.color }]} numberOfLines={1}>
+                        {cat.label}
+                      </Text>
                     </View>
                   </View>
                 );
@@ -444,7 +450,7 @@ const styles = StyleSheet.create({
   categoryBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 4,
+    borderRadius: Radius.sm,
     borderWidth: 1,
     alignSelf: 'center',
   },

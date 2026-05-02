@@ -1,3 +1,4 @@
+import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
@@ -15,7 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import { calculateReadiness } from '@/utils/readiness';
@@ -86,7 +87,7 @@ export default function HomeScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: topPad + 12, paddingBottom: 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: 24 }]}
         showsVerticalScrollIndicator={false}
       >
 
@@ -100,15 +101,24 @@ export default function HomeScreen() {
           <Pressable
             onPress={() => router.push('/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Open progress"
           >
-            <Text style={styles.iconBtnText}>◎</Text>
+            <Feather name="bar-chart-2" size={22} color={Colors.muted} />
           </Pressable>
         </View>
 
         {/* ── Greeting ── */}
         <View style={styles.greeting}>
-          <Text style={styles.greetingName}>{displayName.toUpperCase()}</Text>
-          <Text style={styles.greetingBadge}>
+          <Text
+            style={styles.greetingName}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            {displayName.toUpperCase()}
+          </Text>
+          <Text style={styles.greetingBadge} numberOfLines={1}>
             {readiness.score} · {tierLabel}
           </Text>
         </View>
@@ -155,8 +165,8 @@ export default function HomeScreen() {
               <View style={styles.workoutCardFooter}>
                 <Text style={styles.workoutTag}>{workout.tag}</Text>
                 <View style={styles.workoutNameRow}>
-                  <Text style={styles.workoutNameLight}>{workout.nameLight} </Text>
-                  <Text style={styles.workoutNameBold}>{workout.nameBold}</Text>
+                  <Text style={styles.workoutNameLight} numberOfLines={1} ellipsizeMode="tail">{workout.nameLight} </Text>
+                  <Text style={styles.workoutNameBold} numberOfLines={1} ellipsizeMode="tail">{workout.nameBold}</Text>
                 </View>
               </View>
             </Animated.View>
@@ -229,7 +239,6 @@ const styles = StyleSheet.create({
   greetingName: {
     ...Typography.heading,
     color: Colors.white,
-    lineHeight: 56,
   },
   greetingBadge: {
     ...Typography.badge,
@@ -287,7 +296,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.glass.overlay,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 3,
+    borderRadius: Radius.sm,
   },
   durationChipText: {
     ...Typography.chipText,

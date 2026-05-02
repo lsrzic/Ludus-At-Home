@@ -9,7 +9,8 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
+import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { Feather } from '@expo/vector-icons';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
@@ -186,7 +187,7 @@ export default function WorkoutScreen() {
           />
 
           {/* Content */}
-          <View style={[styles.readyContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+          <View style={[styles.readyContent, { paddingTop: topPad, paddingBottom: botPad }]}>
             {/* Round tracker */}
             <View style={styles.progressArea}>
               <RoundProgressBar
@@ -227,11 +228,15 @@ export default function WorkoutScreen() {
                   </View>
                   {/* Name + category */}
                   <View style={styles.exerciseInfo}>
-                    <Text style={styles.exerciseName}>{ex.name.toUpperCase()}</Text>
-                    <Text style={styles.exerciseCat}>{ex.category.toUpperCase()}</Text>
+                    <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
+                      {ex.name.toUpperCase()}
+                    </Text>
+                    <Text style={styles.exerciseCat} numberOfLines={1}>
+                      {ex.category.toUpperCase()}
+                    </Text>
                   </View>
                   {/* Reps */}
-                  <Text style={styles.exerciseReps}>{getRepCount(ex)}</Text>
+                  <Text style={styles.exerciseReps} numberOfLines={1}>{getRepCount(ex)}</Text>
                 </View>
               ))}
             </ScrollView>
@@ -252,7 +257,7 @@ export default function WorkoutScreen() {
       {/* ── WORK PHASE ── */}
       {phase === 'work' && activeExercise && (
         <View style={StyleSheet.absoluteFillObject}>
-          <View style={[styles.workContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+          <View style={[styles.workContent, { paddingTop: topPad, paddingBottom: botPad }]}>
 
             {/* Round tracker */}
             <View style={styles.progressArea}>
@@ -278,15 +283,35 @@ export default function WorkoutScreen() {
 
               <View style={styles.heroOverlay}>
                 <View style={[styles.phasePill, isWarning && styles.phasePillWarning]}>
+                  {isWarning && (
+                    <Feather
+                      name="zap"
+                      size={11}
+                      color={Colors.danger}
+                      style={{ marginRight: 4 }}
+                    />
+                  )}
                   <Text style={[styles.phasePillText, isWarning && styles.phasePillTextWarning]}>
-                    {isWarning ? '⚡ PUSH IT' : 'WORK'}
+                    {isWarning ? 'PUSH IT' : 'WORK'}
                   </Text>
                 </View>
-                <Text style={[styles.heroTimer, isWarning && styles.timerWarning]}>
+                <Text
+                  style={[styles.heroTimer, isWarning && styles.timerWarning]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
                   {timerStr}
                 </Text>
-                <Text style={styles.heroExerciseName}>{activeExercise.name.toUpperCase()}</Text>
-                <Text style={styles.heroReps}>{getRepCount(activeExercise)}</Text>
+                <Text
+                  style={styles.heroExerciseName}
+                  numberOfLines={2}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.65}
+                >
+                  {activeExercise.name.toUpperCase()}
+                </Text>
+                <Text style={styles.heroReps} numberOfLines={1}>{getRepCount(activeExercise)}</Text>
                 {activeExercise.scaler ? (
                   <Text style={styles.heroScaler}>{activeExercise.scaler}</Text>
                 ) : null}
@@ -358,7 +383,7 @@ export default function WorkoutScreen() {
             style={StyleSheet.absoluteFillObject}
           />
 
-          <View style={[styles.restContent, { paddingTop: topPad + 8, paddingBottom: botPad }]}>
+          <View style={[styles.restContent, { paddingTop: topPad, paddingBottom: botPad }]}>
             <View style={styles.progressArea}>
               <RoundProgressBar
                 totalRounds={totalRounds}
@@ -446,6 +471,8 @@ const styles = StyleSheet.create({
   /* Phase pill */
   phasePill: {
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: Colors.glass.tintCrimson,
     borderWidth: 1,
     borderColor: Colors.glass.activeCrimsonBorder,
@@ -542,7 +569,7 @@ const styles = StyleSheet.create({
   },
   heroContainer: {
     flex: 1,
-    borderRadius: CARD_RADIUS + 6,
+    borderRadius: Radius.lg,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -638,7 +665,6 @@ const styles = StyleSheet.create({
   nextUpName: {
     ...Typography.statNextUp,
     color: Colors.white,
-    lineHeight: 38,
   },
   nextUpReps: {
     ...Typography.statSmall,

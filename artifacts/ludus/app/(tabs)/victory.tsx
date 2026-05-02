@@ -48,7 +48,6 @@ function GlassCard({ style, children }: { style?: StyleProp<ViewStyle>; children
     <View style={[styles.glassCardOuter, style]}>
       <BlurView intensity={24} tint="dark" style={StyleSheet.absoluteFillObject} />
       <View style={styles.glassCardFill} />
-      <View style={styles.glassCardTopHighlight} />
       <View style={styles.glassCardChildren}>{children}</View>
     </View>
   );
@@ -258,7 +257,7 @@ export default function VictoryScreen() {
       <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
       <View style={styles.darkOverlay} />
 
-      <View style={[styles.container, { paddingTop: topPad + 16, paddingBottom: botPad + 16 }]}>
+      <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
         <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
           {/* Header */}
@@ -266,7 +265,12 @@ export default function VictoryScreen() {
             <View style={styles.heroAccent} />
             <View style={styles.heroText}>
               <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
-              <Text style={styles.heroTitle}>
+              <Text
+                style={styles.heroTitle}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
                 {last?.completed ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
               </Text>
               {last?.completed && (
@@ -307,14 +311,15 @@ export default function VictoryScreen() {
                       styles.feedbackBtnFill,
                       isSelected && styles.feedbackBtnFillSelected,
                     ]} />
-                    <View style={[
-                      styles.feedbackBtnHighlight,
-                      isSelected && styles.feedbackBtnHighlightSelected,
-                    ]} />
-                    <Text style={[
-                      styles.feedbackLabel,
-                      isSelected && styles.feedbackLabelSelected,
-                    ]}>
+                    <Text
+                      style={[
+                        styles.feedbackLabel,
+                        isSelected && styles.feedbackLabelSelected,
+                      ]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                    >
                       {f.label}
                     </Text>
                   </Pressable>
@@ -332,7 +337,6 @@ export default function VictoryScreen() {
           >
             <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
             <View style={[styles.doneBtnFill, donePressed && styles.doneBtnFillPressed]} />
-            <View style={styles.doneBtnHighlight} />
             <Text style={styles.doneBtnText}>DONE</Text>
           </Pressable>
 

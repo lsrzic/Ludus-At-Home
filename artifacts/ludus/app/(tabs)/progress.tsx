@@ -111,11 +111,6 @@ const heatmapStyles = StyleSheet.create({
   },
   cellActiveStreak: {
     backgroundColor: Colors.gold,
-    shadowColor: Colors.gold,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 4,
-    elevation: 3,
   },
 });
 
@@ -231,7 +226,7 @@ export default function ProgressScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: topPad + 8, paddingBottom: botPad + 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: botPad + 24 }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
@@ -240,7 +235,14 @@ export default function ProgressScreen() {
             <Feather name="arrow-left" size={22} color={Colors.muted} />
           </Pressable>
           <View style={styles.headerText}>
-            <Text style={styles.title}>PERFORMANCE ARC</Text>
+            <Text
+              style={styles.title}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
+              PERFORMANCE ARC
+            </Text>
           </View>
         </View>
 
@@ -297,7 +299,9 @@ export default function ProgressScreen() {
                 <SkeletonLine width="70%" />
               </View>
             ) : (
-              <Text style={styles.coachInsight}>{insight || fallbackInsight}</Text>
+              <Text style={styles.coachInsight} numberOfLines={5} ellipsizeMode="tail">
+                {insight || fallbackInsight}
+              </Text>
             )}
           </View>
         </View>
@@ -310,7 +314,7 @@ export default function ProgressScreen() {
               {recentWins.map((win, i) => (
                 <View key={i} style={styles.winRow}>
                   <Text style={styles.winBullet}>—</Text>
-                  <Text style={styles.winText}>{win}</Text>
+                  <Text style={styles.winText} numberOfLines={3} ellipsizeMode="tail">{win}</Text>
                 </View>
               ))}
             </View>
@@ -327,12 +331,16 @@ export default function ProgressScreen() {
               <View style={styles.focusAccent} />
               <View style={styles.focusCardContent}>
                 <Text style={styles.focusCardLabel}>PRIMARY</Text>
-                <Text style={styles.focusCardValue}>{primaryFocus}</Text>
+                <Text style={styles.focusCardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                  {primaryFocus}
+                </Text>
               </View>
             </View>
             <View style={styles.focusCardSecondary}>
               <Text style={styles.focusCardLabel}>ALSO</Text>
-              <Text style={styles.focusCardValueSmall}>{secondaryFocus}</Text>
+              <Text style={styles.focusCardValueSmall} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {secondaryFocus}
+              </Text>
             </View>
           </View>
         </View>
@@ -371,7 +379,6 @@ const styles = StyleSheet.create({
   title: {
     ...Typography.heading,
     color: Colors.white,
-    lineHeight: 56,
   },
 
   /* Streak hero */
