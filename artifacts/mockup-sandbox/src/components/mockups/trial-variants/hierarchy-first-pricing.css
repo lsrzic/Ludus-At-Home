@@ -1,0 +1,269 @@
+/* ── Tokens ── */
+:root {
+  --tva2-bg: #0E0E0E;
+  --tva2-surface: #141414;
+  --tva2-border: rgba(255, 255, 255, 0.12);
+  --tva2-text: #FFFFFF;
+  --tva2-text-dim: #888888;
+  --tva2-crimson: #9B1D20;
+  --tva2-gold: #ffc003;
+  --tva2-gold-dim: rgba(255, 192, 3, 0.16);
+  --tva2-white: #FFFFFF;
+  
+  --tva2-font-display: 'Barlow Condensed', sans-serif;
+  --tva2-font-body: 'DM Sans', sans-serif;
+}
+
+/* ── Shell ── */
+.tva2-shell {
+  width: 390px;
+  min-height: 844px;
+  background: var(--tva2-bg);
+  display: flex;
+  flex-direction: column;
+  padding: 60px 22px 34px;
+  position: relative;
+  box-sizing: border-box;
+  font-family: var(--tva2-font-body);
+  color: var(--tva2-text);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ── Eyebrow Labels ── */
+.tva2-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--tva2-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--tva2-text-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.tva2-eyebrow-dash {
+  width: 4px;
+  height: 12px;
+  background: var(--tva2-gold);
+  border-radius: 1px;
+}
+
+/* ── Separator ── */
+.tva2-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--tva2-gold-dim);
+  margin: 36px 0;
+}
+
+/* ── Level 1: THE OFFER ── */
+.tva2-offer-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 16px;
+  width: 100%;
+}
+
+.tva2-offer-title {
+  font-family: var(--tva2-font-display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  color: var(--tva2-text);
+  margin: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tva2-offer-subtitle {
+  font-family: var(--tva2-font-body);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tva2-text-dim);
+  margin-top: 8px;
+  margin-bottom: 24px;
+}
+
+.tva2-offer-subtitle span {
+  color: var(--tva2-crimson);
+  font-weight: 600;
+}
+
+/* ── Pricing Card ── */
+.tva2-pricing-card {
+  width: 100%;
+  border: 1px solid var(--tva2-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.tva2-pricing-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--tva2-border);
+}
+
+.tva2-pricing-row:last-child {
+  border-bottom: none;
+}
+
+.tva2-pricing-label {
+  font-family: var(--tva2-font-display);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--tva2-text-dim);
+  text-transform: uppercase;
+}
+
+.tva2-pricing-value {
+  font-family: var(--tva2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tva2-text);
+  letter-spacing: 0.5px;
+}
+
+.tva2-pricing-value.tva2-crimson-text {
+  color: var(--tva2-crimson);
+}
+
+/* ── Level 2: THE VALUE ── */
+.tva2-value-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tva2-perks-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--tva2-border);
+}
+
+.tva2-perk-row {
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--tva2-border);
+  gap: 16px;
+}
+
+.tva2-perk-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tva2-text);
+  opacity: 0.9;
+}
+
+.tva2-perk-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tva2-perk-title {
+  font-family: var(--tva2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tva2-text);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+.tva2-perk-desc {
+  font-family: var(--tva2-font-body);
+  font-size: 12px;
+  color: var(--tva2-text-dim);
+  line-height: 1.3;
+}
+
+/* ── Level 3: THE ACTION ── */
+.tva2-action-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+  width: 100%;
+}
+
+.tva2-confidence-line {
+  font-family: var(--tva2-font-body);
+  font-size: 13px;
+  color: #6A8A6A;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tva2-cta-btn {
+  width: 100%;
+  height: 56px;
+  background: var(--tva2-white);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--tva2-gold);
+  box-shadow: inset 0 0 0 1px var(--tva2-gold), 0 4px 20px rgba(255, 192, 3, 0.15);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.2s, box-shadow 0.14s ease;
+  margin-bottom: 16px;
+}
+
+.tva2-cta-btn:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 0 0 1px var(--tva2-gold), 0 2px 10px rgba(255, 192, 3, 0.1);
+  opacity: 0.9;
+}
+
+.tva2-cta-text {
+  font-family: var(--tva2-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tva2-bg);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.tva2-skip-btn {
+  background: none;
+  border: none;
+  padding: 12px;
+  cursor: pointer;
+  margin-bottom: 24px;
+  transition: opacity 0.2s;
+}
+
+.tva2-skip-btn:hover {
+  opacity: 0.8;
+}
+
+.tva2-skip-text {
+  font-family: var(--tva2-font-body);
+  font-size: 14px;
+  color: var(--tva2-text-dim);
+  font-weight: 500;
+}
+
+.tva2-legal {
+  font-family: var(--tva2-font-body);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.2);
+  text-align: center;
+  line-height: 1.5;
+  width: 100%;
+}

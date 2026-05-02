@@ -1,0 +1,215 @@
+/* ── Tokens ── */
+:root {
+  --tva1-bg: #0E0E0E;
+  --tva1-surface: #141414;
+  --tva1-border: rgba(255, 192, 3, 0.18);
+  --tva1-text: #FFFFFF;
+  --tva1-text-dim: #888888;
+  --tva1-crimson: #9B1D20;
+  --tva1-gold: #ffc003;
+  --tva1-white: #FFFFFF;
+  
+  --tva1-font-display: 'Barlow Condensed', sans-serif;
+  --tva1-font-body: 'DM Sans', sans-serif;
+}
+
+/* ── Shell ── */
+.tva1-shell {
+  width: 390px;
+  min-height: 844px;
+  background: var(--tva1-bg);
+  display: flex;
+  flex-direction: column;
+  padding: 56px 24px 34px;
+  position: relative;
+  box-sizing: border-box;
+  font-family: var(--tva1-font-body);
+  color: var(--tva1-text);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ── Eyebrow Labels ── */
+.tva1-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--tva1-font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--tva1-text-dim);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.tva1-eyebrow-square {
+  width: 6px;
+  height: 6px;
+  background: var(--tva1-gold);
+}
+
+/* ── Separator ── */
+.tva1-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--tva1-border);
+  margin: 32px 0;
+}
+
+/* ── Level 1: THE OFFER ── */
+.tva1-offer-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+.tva1-offer-title {
+  font-family: var(--tva1-font-display);
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--tva1-text);
+  margin: 0;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tva1-offer-title-top {
+  font-size: 72px;
+  letter-spacing: 0px;
+}
+
+.tva1-offer-title-bottom {
+  font-size: 72px;
+  letter-spacing: 12.5px;
+}
+
+.tva1-offer-subtitle {
+  font-family: var(--tva1-font-body);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--tva1-crimson);
+  margin-top: 16px;
+}
+
+/* ── Level 2: THE VALUE ── */
+.tva1-value-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tva1-perks-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.tva1-perk-row {
+  display: flex;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(255, 192, 3, 0.18);
+}
+
+.tva1-perk-row:last-child {
+  border-bottom: none;
+}
+
+.tva1-perk-num {
+  font-family: var(--tva1-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 192, 3, 0.5); /* Dim gold */
+  width: 32px;
+  letter-spacing: 1px;
+}
+
+.tva1-perk-label {
+  font-family: var(--tva1-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tva1-text);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  flex: 1;
+}
+
+/* ── Level 3: THE ACTION ── */
+.tva1-action-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto; /* push to bottom */
+}
+
+.tva1-price-recap {
+  font-family: var(--tva1-font-body);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+}
+
+.tva1-cta-btn {
+  width: 100%;
+  height: 56px;
+  background: var(--tva1-white);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 192, 3, 0.4), 0 4px 24px rgba(255, 192, 3, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  margin-bottom: 12px;
+}
+
+.tva1-cta-btn:active {
+  transform: scale(0.98);
+  box-shadow: inset 0 0 0 1px rgba(255, 192, 3, 0.2), 0 2px 12px rgba(255, 192, 3, 0.1);
+}
+
+.tva1-cta-text {
+  font-family: var(--tva1-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tva1-bg);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.tva1-skip-btn {
+  background: none;
+  border: none;
+  padding: 16px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: opacity 0.2s;
+}
+
+.tva1-skip-text {
+  font-family: var(--tva1-font-body);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.42);
+  text-decoration: none;
+}
+
+.tva1-skip-btn:hover .tva1-skip-text,
+.tva1-skip-btn:active .tva1-skip-text {
+  text-decoration: underline;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tva1-legal {
+  font-family: var(--tva1-font-body);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.3);
+  text-align: center;
+  line-height: 1.5;
+}
