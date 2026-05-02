@@ -10,7 +10,9 @@ export const modules: ModuleMap = {
   "./components/mockups/progress-vibes/StadiumRoar.tsx": () => import("../components/mockups/progress-vibes/StadiumRoar.tsx"),
   "./components/mockups/trial-variants/AccessibilityFirst.tsx": () => import("../components/mockups/trial-variants/AccessibilityFirst.tsx"),
   "./components/mockups/trial-variants/AffordanceFirst.tsx": () => import("../components/mockups/trial-variants/AffordanceFirst.tsx"),
+  "./components/mockups/trial-variants/ConversionStack.tsx": () => import("../components/mockups/trial-variants/ConversionStack.tsx"),
   "./components/mockups/trial-variants/HierarchyFirst.tsx": () => import("../components/mockups/trial-variants/HierarchyFirst.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstPricing.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstPricing.tsx"),
-  "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx")
+  "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx"),
+  "./components/mockups/trial-variants/SoftSunday.tsx": () => import("../components/mockups/trial-variants/SoftSunday.tsx")
 };
