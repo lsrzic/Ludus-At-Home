@@ -1,0 +1,342 @@
+/* ── Tokens ── */
+:root {
+  --tvb-bg: #0E0E0E;
+  --tvb-surface: #1A1A1A;
+  --tvb-border: #2C2C2C;
+  --tvb-crimson: #9B1D20;
+  --tvb-crimson-dim: rgba(155, 29, 32, 0.12);
+  --tvb-gold: #ffc003;
+  --tvb-gold-dim: rgba(255, 192, 3, 0.15);
+  --tvb-white: #FFFFFF;
+  --tvb-text: #E0E0E0;
+  --tvb-muted: #888888;
+}
+
+/* ── Shell ── */
+.tvb-shell {
+  width: 390px;
+  height: 844px;
+  background: var(--tvb-bg);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, 'SF Pro Display', sans-serif;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  color: var(--tvb-white);
+}
+
+.tvb-shell * {
+  box-sizing: border-box;
+}
+
+.tvb-fade-in {
+  animation: tvb-fade-in 0.4s ease forwards;
+}
+
+@keyframes tvb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Scroll Area ── */
+.tvb-scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 40px 20px 0;
+}
+
+/* ── Header ── */
+.tvb-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.tvb-badge {
+  background: var(--tvb-crimson);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.tvb-badge-num {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.tvb-badge-text {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.tvb-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+}
+
+.tvb-subtitle {
+  font-size: 12px;
+  color: var(--tvb-muted);
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+/* ── Two Top Cards ── */
+.tvb-top-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tvb-btn-primary-card,
+.tvb-btn-secondary-card {
+  width: 100%;
+  min-height: 72px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+
+.tvb-btn-primary-card {
+  background: linear-gradient(135deg, var(--tvb-crimson), #7A1518);
+  border: 1px solid rgba(255, 192, 3, 0.4);
+  color: var(--tvb-white);
+}
+
+.tvb-btn-secondary-card {
+  background: transparent;
+  border: 1px solid var(--tvb-border);
+  color: var(--tvb-text);
+}
+
+.tvb-btn-primary-card:hover,
+.tvb-btn-secondary-card:hover {
+  box-shadow: 0 0 0 2px var(--tvb-gold-dim);
+}
+
+.tvb-btn-primary-card:active,
+.tvb-btn-secondary-card:active {
+  transform: scale(0.98);
+  filter: brightness(0.9);
+}
+
+.tvb-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tvb-card-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tvb-btn-primary-card .tvb-card-subtitle {
+  color: var(--tvb-gold);
+}
+
+.tvb-card-subtitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tvb-muted);
+}
+
+.tvb-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.tvb-btn-primary-card .tvb-card-icon {
+  color: var(--tvb-gold);
+}
+
+/* ── Pricing Strip ── */
+.tvb-pricing-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--tvb-surface);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tvb-text);
+  margin-bottom: 32px;
+}
+
+.tvb-dot {
+  color: var(--tvb-muted);
+}
+
+/* ── Perks Accordion ── */
+.tvb-perks {
+  margin-bottom: 24px;
+}
+
+.tvb-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--tvb-muted);
+  margin: 0 0 16px 0;
+}
+
+.tvb-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tvb-accordion-item {
+  background: var(--tvb-surface);
+  border: 1px solid var(--tvb-border);
+  border-radius: 8px;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  overflow: hidden;
+  color: var(--tvb-text);
+}
+
+.tvb-accordion-item:hover {
+  background: #222;
+}
+
+.tvb-accordion-item:active {
+  transform: scale(0.98);
+}
+
+.tvb-accordion-header {
+  min-height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tvb-accordion-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.tvb-accordion-icon {
+  color: var(--tvb-muted);
+  transition: transform 0.3s ease;
+}
+
+.tvb-icon-rotated {
+  transform: rotate(180deg);
+  color: var(--tvb-gold);
+}
+
+.tvb-accordion-body-wrap {
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease;
+}
+
+.tvb-expanded .tvb-accordion-body-wrap {
+  max-height: 100px;
+  opacity: 1;
+  padding: 0 16px 16px 16px;
+}
+
+.tvb-accordion-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tvb-muted);
+}
+
+.tvb-bottom-spacer {
+  height: 160px;
+}
+
+/* ── Sticky Bottom Bar ── */
+.tvb-sticky-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to top, rgba(14,14,14,1) 80%, rgba(14,14,14,0));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 32px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tvb-btn-primary,
+.tvb-btn-skip {
+  width: 100%;
+  height: 56px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, filter 0.15s;
+  border: none;
+}
+
+.tvb-btn-primary {
+  background: var(--tvb-white);
+  color: #000;
+}
+
+.tvb-btn-primary:active {
+  transform: scale(0.98);
+  filter: brightness(0.9);
+}
+
+.tvb-btn-skip {
+  background: transparent;
+  color: var(--tvb-muted);
+  border: 1px solid var(--tvb-border);
+}
+
+.tvb-btn-skip:active {
+  transform: scale(0.98);
+  background: var(--tvb-surface);
+}
+
+.tvb-legal {
+  font-size: 10px;
+  color: #666;
+  text-align: center;
+  margin: 8px 0 0 0;
+  line-height: 1.4;
+}
