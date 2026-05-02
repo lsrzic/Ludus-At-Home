@@ -1,0 +1,315 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+
+:root {
+  --pvd-bg: #15110D;
+  --pvd-surface: #1F1A12;
+  --pvd-border: #3A2E1C;
+  --pvd-text-primary: #F2E4C8;
+  --pvd-text-secondary: #B59770;
+  --pvd-accent: #C8A35E;
+  --pvd-streak: #E8B96A;
+  --pvd-bg-top: #2A2218;
+  --pvd-bg-bottom: #1a1612;
+}
+
+.pvd-shell {
+  width: 390px;
+  min-height: 844px;
+  background: linear-gradient(to bottom, var(--pvd-bg-top) 0%, var(--pvd-bg-bottom) 100%);
+  position: relative;
+  overflow-y: auto;
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--pvd-text-primary);
+  box-sizing: border-box;
+  padding: 60px 24px 32px;
+}
+
+.pvd-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pvd-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Typography */
+.pvd-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.pvd-serif-italic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+}
+
+/* Header */
+.pvd-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pvd-back-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--pvd-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pvd-title {
+  font-size: 28px;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.5px;
+}
+
+/* Streak Hero */
+.pvd-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pvd-streak-headline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 36px;
+  color: var(--pvd-streak);
+}
+
+.pvd-flame-icon {
+  stroke: var(--pvd-accent);
+}
+
+.pvd-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pvd-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pvd-stat-val {
+  font-size: 32px;
+  color: var(--pvd-text-primary);
+  line-height: 1;
+}
+
+.pvd-stat-lbl {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--pvd-text-secondary);
+}
+
+.pvd-stat-divider {
+  width: 1px;
+  height: 32px;
+  background-color: var(--pvd-accent);
+  opacity: 0.3;
+}
+
+/* Section Common */
+.pvd-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--pvd-text-secondary);
+  margin-bottom: 16px;
+}
+
+/* Cards */
+.pvd-card {
+  background-color: var(--pvd-surface);
+  border: 1px solid var(--pvd-border);
+  border-radius: 8px;
+  padding: 24px;
+}
+
+/* 30-Day Activity */
+.pvd-heatmap-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.pvd-heatmap-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pvd-heatmap-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pvd-heatmap-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.pvd-heatmap-cell.empty {
+  background-color: var(--pvd-bg-top);
+  border: 1px solid var(--pvd-border);
+}
+
+.pvd-heatmap-cell.filled {
+  background-color: var(--pvd-accent);
+  opacity: 0.85;
+}
+
+.pvd-streak-stats {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.pvd-streak-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pvd-streak-stat-val {
+  font-size: 28px;
+  color: var(--pvd-text-primary);
+  line-height: 1;
+}
+
+.pvd-streak-stat-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--pvd-text-secondary);
+}
+
+.pvd-streak-stat-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--pvd-accent);
+  opacity: 0.3;
+}
+
+/* Coach L Card */
+.pvd-coach-card {
+  position: relative;
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.pvd-coach-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--pvd-accent);
+}
+
+.pvd-coach-label {
+  font-size: 16px;
+  color: var(--pvd-text-secondary);
+  margin-bottom: 12px;
+}
+
+.pvd-coach-text {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--pvd-text-primary);
+}
+
+/* Recent Wins */
+.pvd-wins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pvd-win-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pvd-win-bullet {
+  color: var(--pvd-accent);
+  font-size: 18px;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.pvd-win-text {
+  font-size: 15px;
+  color: var(--pvd-text-primary);
+  line-height: 1.5;
+}
+
+/* Today's Focus */
+.pvd-focus-row {
+  display: flex;
+  gap: 12px;
+}
+
+.pvd-focus-primary {
+  flex: 2;
+  position: relative;
+  padding: 20px 16px;
+}
+
+.pvd-focus-primary-accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--pvd-accent);
+}
+
+.pvd-focus-secondary {
+  flex: 1;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pvd-focus-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--pvd-accent);
+  margin-bottom: 8px;
+}
+
+.pvd-focus-val-primary {
+  font-size: 24px;
+  color: var(--pvd-text-primary);
+}
+
+.pvd-focus-val-secondary {
+  font-size: 20px;
+  color: var(--pvd-text-primary);
+}

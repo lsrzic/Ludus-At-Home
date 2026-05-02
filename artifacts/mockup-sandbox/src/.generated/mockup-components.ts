@@ -2,12 +2,15 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/enter-arena/EnterArena.tsx": () => import("../components/mockups/enter-arena/EnterArena.tsx"),
+  "./components/mockups/ludus-home/MissionScreen.tsx": () => import("../components/mockups/ludus-home/MissionScreen.tsx"),
+  "./components/mockups/ludus-home/TempleRising.tsx": () => import("../components/mockups/ludus-home/TempleRising.tsx"),
+  "./components/mockups/ludus-home/VitalsReadout.tsx": () => import("../components/mockups/ludus-home/VitalsReadout.tsx"),
+  "./components/mockups/progress-vibes/DawnRitual.tsx": () => import("../components/mockups/progress-vibes/DawnRitual.tsx"),
+  "./components/mockups/progress-vibes/LabReport.tsx": () => import("../components/mockups/progress-vibes/LabReport.tsx"),
+  "./components/mockups/progress-vibes/StadiumRoar.tsx": () => import("../components/mockups/progress-vibes/StadiumRoar.tsx"),
   "./components/mockups/trial-variants/AccessibilityFirst.tsx": () => import("../components/mockups/trial-variants/AccessibilityFirst.tsx"),
   "./components/mockups/trial-variants/AffordanceFirst.tsx": () => import("../components/mockups/trial-variants/AffordanceFirst.tsx"),
   "./components/mockups/trial-variants/HierarchyFirst.tsx": () => import("../components/mockups/trial-variants/HierarchyFirst.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstPricing.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstPricing.tsx"),
-  "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx"),
-  "./components/mockups/ludus-home/MissionScreen.tsx": () => import("../components/mockups/ludus-home/MissionScreen.tsx"),
-  "./components/mockups/ludus-home/TempleRising.tsx": () => import("../components/mockups/ludus-home/TempleRising.tsx"),
-  "./components/mockups/ludus-home/VitalsReadout.tsx": () => import("../components/mockups/ludus-home/VitalsReadout.tsx")
+  "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx")
 };

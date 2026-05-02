@@ -1,0 +1,407 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:ital,wght@0,400;0,600;0,700;1,700&display=swap');
+
+/* ── Tokens ── */
+:root {
+  --pvs-bg-top: #4A0F11;
+  --pvs-bg-bot: #0A0606;
+  
+  --pvs-scrim-top: rgba(155, 29, 32, 0.32);
+  --pvs-scrim-bot: rgba(10, 6, 6, 0.95);
+  
+  --pvs-surface: #18090A;
+  --pvs-border: rgba(155, 29, 32, 0.45);
+  
+  --pvs-text-primary: #FFFFFF;
+  --pvs-text-secondary: rgba(255, 235, 235, 0.62);
+  
+  --pvs-crimson: #B82428;
+  --pvs-crimson-glow: rgba(184, 36, 40, 0.6);
+  --pvs-crimson-glow-strong: rgba(184, 36, 40, 0.85);
+  
+  --pvs-gold: #ffc003;
+}
+
+/* ── Shell ── */
+.pvs-shell {
+  width: 390px;
+  min-height: 844px;
+  background: radial-gradient(circle at top center, var(--pvs-bg-top) 0%, var(--pvs-bg-bot) 100%);
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  color: var(--pvs-text-primary);
+}
+
+.pvs-shell * {
+  box-sizing: border-box;
+}
+
+/* Scrim overlay */
+.pvs-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--pvs-scrim-top) 0%, var(--pvs-scrim-bot) 60%, var(--pvs-bg-bot) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pvs-content {
+  position: relative;
+  z-index: 1;
+  padding: 52px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── Typography Helpers ── */
+.pvs-heading {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pvs-body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── 1. Header ── */
+.pvs-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pvs-back-btn {
+  background: none;
+  border: none;
+  color: var(--pvs-text-secondary);
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pvs-header-title {
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 12px var(--pvs-crimson-glow);
+  margin: 0;
+  line-height: 1;
+}
+
+/* ── 2. Streak Hero + Stats ── */
+.pvs-hero-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pvs-streak-headline {
+  font-size: 42px;
+  margin: 0;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.pvs-streak-flames {
+  font-style: normal;
+}
+
+.pvs-streak-number {
+  font-style: italic;
+  position: relative;
+}
+
+.pvs-streak-number::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--pvs-crimson);
+}
+
+.pvs-streak-text {
+  letter-spacing: 2px;
+}
+
+.pvs-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pvs-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.pvs-stat-value {
+  font-size: 28px;
+  font-style: italic;
+  color: var(--pvs-crimson);
+  line-height: 1;
+}
+
+.pvs-stat-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--pvs-text-secondary);
+}
+
+.pvs-stat-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--pvs-crimson);
+  box-shadow: 0 0 4px rgba(184, 36, 40, 0.5);
+  margin: 0 12px;
+}
+
+/* ── Common Card ── */
+.pvs-card {
+  background: var(--pvs-surface);
+  border: 1px solid var(--pvs-border);
+  border-radius: 4px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pvs-section-title {
+  font-size: 16px;
+  letter-spacing: 1px;
+  color: var(--pvs-text-secondary);
+  margin: 0 0 12px 0;
+}
+
+/* ── 3. 30-Day Activity ── */
+.pvs-heatmap-card {
+  box-shadow: inset 0 0 20px rgba(155, 29, 32, 0.1);
+}
+
+.pvs-heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  gap: 4px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.pvs-heatmap-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.pvs-heatmap-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 1px;
+}
+
+.pvs-heatmap-cell.empty {
+  background: rgba(24, 9, 10, 0.8);
+  border: 1px solid rgba(155, 29, 32, 0.2);
+}
+
+.pvs-heatmap-cell.filled {
+  background: var(--pvs-crimson);
+  opacity: 0.6;
+}
+
+.pvs-heatmap-cell.streak {
+  background: var(--pvs-crimson);
+  opacity: 1;
+  box-shadow: 0 0 6px var(--pvs-crimson-glow-strong);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.pvs-streak-stats-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.pvs-streak-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pvs-streak-stat-value {
+  font-size: 24px;
+  font-style: italic;
+}
+
+.pvs-streak-stat-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--pvs-text-secondary);
+}
+
+.pvs-streak-stat-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ── 4. Coach L Card ── */
+.pvs-coach-card {
+  flex-direction: row;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pvs-coach-accent {
+  width: 4px;
+  background: var(--pvs-crimson);
+}
+
+.pvs-coach-content {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pvs-coach-eyebrow {
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--pvs-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pvs-coach-eyebrow::before {
+  content: '•';
+  color: var(--pvs-gold);
+  font-size: 18px;
+  line-height: 0;
+  position: relative;
+  top: -1px;
+}
+
+.pvs-coach-insight {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ── 5. Recent Wins ── */
+.pvs-wins-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.pvs-wins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pvs-win-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pvs-win-bullet {
+  color: var(--pvs-crimson);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.pvs-win-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* ── 6. Today's Focus ── */
+.pvs-focus-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.pvs-focus-row {
+  display: flex;
+  gap: 12px;
+}
+
+.pvs-focus-primary {
+  flex: 2;
+  background: var(--pvs-crimson);
+  border: 1px solid var(--pvs-crimson);
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+}
+
+.pvs-focus-primary-accent {
+  width: 1px;
+  background: var(--pvs-gold);
+}
+
+.pvs-focus-primary-content {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pvs-focus-primary-label {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+}
+
+.pvs-focus-primary-value {
+  font-size: 24px;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.pvs-focus-also {
+  flex: 1;
+  background: var(--pvs-surface);
+  border: 1px solid var(--pvs-border);
+  border-radius: 4px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pvs-focus-also-label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--pvs-text-secondary);
+  margin: 0;
+}
+
+.pvs-focus-also-value {
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
