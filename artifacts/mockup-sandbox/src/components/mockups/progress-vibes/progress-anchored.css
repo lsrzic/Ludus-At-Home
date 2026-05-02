@@ -1,0 +1,444 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+.pva-shell {
+  width: 390px;
+  height: 844px;
+  background: #0E0E0E;
+  position: relative;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.pva-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14,14,14,0.6) 0%, #0E0E0E 40%, rgba(255,192,3,0.04) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pva-content {
+  flex: 1;
+  overflow-y: auto;
+  z-index: 1;
+  padding: 67px 20px 100px; /* Top pad, bottom pad for nav */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography */
+.pva-font-display {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Header */
+.pva-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pva-back-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.42);
+  padding: 4px;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.pva-header-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pva-temporal-anchor {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.42);
+  text-transform: uppercase;
+}
+
+.pva-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pva-title {
+  font-size: 52px;
+  line-height: 52px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  margin: 0;
+}
+
+.pva-30d-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #ffc003;
+  border: 1px solid rgba(255,192,3,0.3);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255,192,3,0.05);
+}
+
+/* Streak Hero */
+.pva-hero-section {
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pva-streak-hero {
+  font-size: 36px;
+  color: #ffc003;
+  letter-spacing: 1px;
+  line-height: 40px;
+  margin: 0;
+}
+
+.pva-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.pva-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pva-stat-value {
+  font-size: 28px;
+  line-height: 30px;
+  color: #fff;
+}
+
+.pva-stat-label {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.42);
+  text-transform: uppercase;
+}
+
+/* Section Shared */
+.pva-section {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pva-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pva-section-title {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  color: rgba(255,255,255,0.42);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.pva-section-icon {
+  color: rgba(255,192,3,0.5);
+}
+
+.pva-divider {
+  height: 1px;
+  background: rgba(255,192,3,0.12);
+  margin: 4px 0 24px;
+}
+
+/* Cards */
+.pva-card {
+  background: rgba(26,26,26,0.95);
+  border: 1px solid #2C2C2C;
+  border-radius: 12px;
+}
+
+/* Heatmap Card */
+.pva-heatmap-card {
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.pva-heatmap-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pva-heatmap-grid-container {
+  display: flex;
+  gap: 12px;
+}
+
+.pva-heatmap-row-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding-bottom: 8px;
+}
+
+.pva-heatmap-row-label {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.3);
+}
+
+.pva-heatmap-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pva-heatmap-row {
+  display: flex;
+  gap: 3px;
+}
+
+.pva-heatmap-cell {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.pva-heatmap-cell.empty {
+  border: 1px solid rgba(255,192,3,0.2);
+  background: rgba(255,255,255,0.02);
+}
+
+.pva-heatmap-cell.filled {
+  background: rgba(255,192,3,0.7);
+}
+
+.pva-heatmap-cell.streak {
+  background: rgba(255,192,3,0.8);
+  border: 1px solid #9B1D20;
+  box-shadow: 0 0 4px rgba(155,29,32,0.4);
+}
+
+.pva-streak-stats-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.pva-streak-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pva-streak-stat-value {
+  font-size: 28px;
+  line-height: 28px;
+  color: #ffc003;
+}
+
+.pva-streak-stat-label {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.42);
+  text-transform: uppercase;
+}
+
+.pva-streak-stat-delta {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.pva-streak-stat-delta.positive {
+  color: rgba(255,192,3,0.7);
+}
+
+.pva-streak-stat-delta.neutral {
+  color: rgba(255,255,255,0.3);
+}
+
+/* Coach Card */
+.pva-coach-card {
+  display: flex;
+  overflow: hidden;
+  border-color: rgba(255,192,3,0.2);
+  margin-bottom: 24px;
+}
+
+.pva-coach-accent {
+  width: 3px;
+  background: #ffc003;
+}
+
+.pva-coach-content {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pva-coach-insight {
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255,255,255,0.82);
+  margin: 0;
+}
+
+/* Recent Wins */
+.pva-wins-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pva-win-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pva-win-bullet {
+  color: #ffc003;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.pva-win-text {
+  font-size: 14px;
+  line-height: 22px;
+  color: rgba(255,255,255,0.75);
+}
+
+/* Today's Focus */
+.pva-focus-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.pva-focus-card-primary {
+  flex: 5;
+  display: flex;
+  overflow: hidden;
+}
+
+.pva-focus-primary-content {
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pva-focus-card-secondary {
+  flex: 4;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pva-focus-label {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.42);
+  text-transform: uppercase;
+}
+
+.pva-focus-value {
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  color: #fff;
+  line-height: 28px;
+}
+
+.pva-focus-reasoning {
+  font-size: 11px;
+  line-height: 16px;
+  color: rgba(255,255,255,0.6);
+  margin-top: 4px;
+}
+
+/* Bottom Nav */
+.pva-bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: rgba(14,14,14,0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(255,192,3,0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 12px;
+  z-index: 10;
+}
+
+.pva-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: rgba(255,255,255,0.42);
+  position: relative;
+}
+
+.pva-nav-item.active {
+  color: #9B1D20;
+}
+
+.pva-nav-indicator {
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 2px;
+  background: #9B1D20;
+  border-radius: 0 0 2px 2px;
+}
+
+.pva-nav-label {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
