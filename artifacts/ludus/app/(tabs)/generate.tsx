@@ -21,6 +21,7 @@ import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { generateWorkout } from '@/utils/workoutAlgorithm';
+import type { EquipmentType } from '@/constants/exercises';
 
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
@@ -44,7 +45,7 @@ export default function GenerateScreen() {
   const ember3 = useRef(new Animated.Value(0)).current;
 
   const forge = () => {
-    const p = profile ?? { level: 'intermediate' as const, goal: 'hybrid' as const, equipment: [] as string[] };
+    const p = profile ?? { level: 'intermediate' as const, goal: 'hybrid' as const, equipment: [] as EquipmentType[] };
     const w = generateWorkout(p.level, p.goal, p.equipment);
     setWorkout(w);
     setTimeout(() => {
