@@ -2,6 +2,9 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/enter-arena/EnterArena.tsx": () => import("../components/mockups/enter-arena/EnterArena.tsx"),
+  "./components/mockups/ludus-home/MissionScreen.tsx": () => import("../components/mockups/ludus-home/MissionScreen.tsx"),
+  "./components/mockups/ludus-home/TempleRising.tsx": () => import("../components/mockups/ludus-home/TempleRising.tsx"),
+  "./components/mockups/ludus-home/VitalsReadout.tsx": () => import("../components/mockups/ludus-home/VitalsReadout.tsx"),
   "./components/mockups/progress-vibes/DawnRitual.tsx": () => import("../components/mockups/progress-vibes/DawnRitual.tsx"),
   "./components/mockups/progress-vibes/LabReport.tsx": () => import("../components/mockups/progress-vibes/LabReport.tsx"),
   "./components/mockups/progress-vibes/ProgressAnchored.tsx": () => import("../components/mockups/progress-vibes/ProgressAnchored.tsx"),
@@ -15,8 +18,5 @@ export const modules: ModuleMap = {
   "./components/mockups/trial-variants/HierarchyFirstSharp.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharp.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstSharpMag.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharpMag.tsx"),
   "./components/mockups/trial-variants/HierarchyFirstSharpTight.tsx": () => import("../components/mockups/trial-variants/HierarchyFirstSharpTight.tsx"),
-  "./components/mockups/trial-variants/SoftSunday.tsx": () => import("../components/mockups/trial-variants/SoftSunday.tsx"),
-  "./components/mockups/ludus-home/MissionScreen.tsx": () => import("../components/mockups/ludus-home/MissionScreen.tsx"),
-  "./components/mockups/ludus-home/TempleRising.tsx": () => import("../components/mockups/ludus-home/TempleRising.tsx"),
-  "./components/mockups/ludus-home/VitalsReadout.tsx": () => import("../components/mockups/ludus-home/VitalsReadout.tsx")
+  "./components/mockups/trial-variants/SoftSunday.tsx": () => import("../components/mockups/trial-variants/SoftSunday.tsx")
 };
