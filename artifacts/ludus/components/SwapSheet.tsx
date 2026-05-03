@@ -21,6 +21,7 @@ import {
   getSubstituteOptions,
   substituteExercise,
   type Exercise,
+  type SwapSkipReason,
 } from '@workspace/api-client-react';
 
 type Props = {
@@ -29,8 +30,15 @@ type Props = {
   sessionId: string | null;
   currentExerciseId: string | null;
   currentExerciseName: string | null;
-  onSwapped: (replacement: Exercise) => void;
+  onSwapped: (replacement: Exercise, reason?: SwapSkipReason) => void;
 };
+
+const REASON_OPTIONS: { id: SwapSkipReason; label: string }[] = [
+  { id: 'hurts', label: 'Hurts' },
+  { id: 'no_equipment', label: 'No gear' },
+  { id: 'too_easy', label: 'Too easy' },
+  { id: 'boring', label: 'Boring' },
+];
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
 
@@ -47,6 +55,7 @@ export default function SwapSheet({
   const [alternatives, setAlternatives] = useState<Exercise[]>([]);
   const [applyingId, setApplyingId] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [reason, setReason] = useState<SwapSkipReason | null>(null);
 
   useEffect(() => {
     if (!visible) {
@@ -54,6 +63,7 @@ export default function SwapSheet({
       setAlternatives([]);
       setApplyingId(null);
       setErrorText(null);
+      setReason(null);
       return;
     }
     if (!sessionId || !currentExerciseId) {
@@ -98,9 +108,10 @@ export default function SwapSheet({
       const res = await substituteExercise(sessionId, {
         exerciseId: currentExerciseId,
         replacementId: alt.id,
+        reason: reason ?? undefined,
       });
       haptic('medium');
-      onSwapped(res.replacement);
+      onSwapped(res.replacement, reason ?? undefined);
       onClose();
     } catch (err) {
       setErrorText(err instanceof Error ? err.message : 'Swap failed.');
@@ -138,6 +149,39 @@ export default function SwapSheet({
               <Feather name="x" size={20} color={Colors.white} />
             </Pressable>
           </View>
+
+          {(state === 'ready' || state === 'empty') && (
+            <View style={styles.reasonsBlock}>
+              <Text style={styles.reasonsLabel}>Tell Coach L why (optional)</Text>
+              <View style={styles.reasonsRow}>
+                {REASON_OPTIONS.map((opt) => {
+                  const active = reason === opt.id;
+                  return (
+                    <Pressable
+                      key={opt.id}
+                      onPress={() => {
+                        haptic('light');
+                        setReason((cur) => (cur === opt.id ? null : opt.id));
+                      }}
+                      hitSlop={6}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={`Reason: ${opt.label}`}
+                      style={({ pressed }) => [
+                        styles.reasonChip,
+                        active && styles.reasonChipActive,
+                        pressed && styles.reasonChipPressed,
+                      ]}
+                    >
+                      <Text style={[styles.reasonChipText, active && styles.reasonChipTextActive]}>
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {state === 'loading' && (
             <View style={styles.statusBlock}>
@@ -286,6 +330,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   list: { gap: 10, paddingBottom: 8 },
+  reasonsBlock: { marginBottom: 12, gap: 8 },
+  reasonsLabel: { ...Typography.label, color: Colors.muted },
+  reasonsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reasonChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    backgroundColor: Colors.glass.baseFill,
+  },
+  reasonChipPressed: { opacity: 0.7 },
+  reasonChipActive: { borderColor: Colors.accent, backgroundColor: Colors.glass.overlayLight },
+  reasonChipText: { ...Typography.label, color: Colors.muted },
+  reasonChipTextActive: { color: Colors.accent },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

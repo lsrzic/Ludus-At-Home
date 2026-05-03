@@ -5,9 +5,11 @@
  * Ludus backend API
  * OpenAPI spec version: 0.1.0
  */
+import type { SwapSkipReason } from "./swapSkipReason";
 
 export interface SubstituteInput {
   exerciseId: string;
   /** Specific replacement to apply. If omitted, server picks the best candidate. */
   replacementId?: string;
+  reason?: SwapSkipReason;
 }

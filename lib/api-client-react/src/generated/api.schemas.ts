@@ -54,6 +54,20 @@ export const Feedback = {
   too_easy: "too_easy",
 } as const;
 
+/**
+ * One-tap reason a user gave for swapping or skipping a prescribed move.
+ */
+export type SwapSkipReason =
+  (typeof SwapSkipReason)[keyof typeof SwapSkipReason];
+
+export const SwapSkipReason = {
+  hurts: "hurts",
+  no_equipment: "no_equipment",
+  too_easy: "too_easy",
+  boring: "boring",
+  other: "other",
+} as const;
+
 export type InjuryArea = (typeof InjuryArea)[keyof typeof InjuryArea];
 
 export const InjuryArea = {
@@ -344,6 +358,7 @@ export interface ExerciseResult {
   skipped?: boolean;
   /** Original exercise id that this entry replaced via in-workout swap. */
   substitutedFor?: string;
+  reason?: SwapSkipReason;
 }
 
 export interface CompleteSessionInput {
@@ -392,6 +407,7 @@ export interface SubstituteInput {
   exerciseId: string;
   /** Specific replacement to apply. If omitted, server picks the best candidate. */
   replacementId?: string;
+  reason?: SwapSkipReason;
 }
 
 export interface SubstituteResult {

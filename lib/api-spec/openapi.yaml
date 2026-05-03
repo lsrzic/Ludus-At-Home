@@ -660,6 +660,11 @@ components:
       type: string
       enum: [too_hard, just_right, too_easy]
 
+    SwapSkipReason:
+      type: string
+      description: One-tap reason a user gave for swapping or skipping a prescribed move.
+      enum: [hurts, no_equipment, too_easy, boring, other]
+
     InjuryArea:
       type: string
       enum: [none, knee, lower_back, shoulder, neck, hip, wrist_elbow, ankle_foot]
@@ -987,6 +992,8 @@ components:
         substitutedFor:
           type: string
           description: Original exercise id that this entry replaced via in-workout swap.
+        reason:
+          $ref: "#/components/schemas/SwapSkipReason"
 
     CompleteSessionInput:
       type: object
@@ -1067,6 +1074,8 @@ components:
         replacementId:
           type: string
           description: Specific replacement to apply. If omitted, server picks the best candidate.
+        reason:
+          $ref: "#/components/schemas/SwapSkipReason"
 
     SubstituteResult:
       type: object

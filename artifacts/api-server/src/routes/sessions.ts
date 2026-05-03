@@ -15,6 +15,8 @@ import { loadProfile, loadUserContext } from "../lib/userContext";
 const router: IRouter = Router();
 router.use(requireAuth);
 
+const swapSkipReasonSchema = z.enum(["hurts", "no_equipment", "too_easy", "boring", "other"]);
+
 const completeSchema = z.object({
   totalRounds: z.number().int().min(0).max(50),
   totalReps: z.number().int().min(0).max(10000),
@@ -28,6 +30,7 @@ const completeSchema = z.object({
     loadKg: z.number().min(0).max(500).optional(),
     skipped: z.boolean().optional(),
     substitutedFor: z.string().min(1).max(80).optional(),
+    reason: swapSkipReasonSchema.optional(),
   })).max(200),
 });
 
@@ -163,7 +166,11 @@ router.post("/sessions/:id/complete", async (req, res, next) => {
         sessionId: id,
         kind: "skip",
         payload: {
-          entries: skipped.map((r) => ({ exerciseId: r.exerciseId, roundNumber: r.roundNumber ?? null })),
+          entries: skipped.map((r) => ({
+            exerciseId: r.exerciseId,
+            roundNumber: r.roundNumber ?? null,
+            reason: r.reason ?? null,
+          })),
         },
       });
     }
@@ -297,6 +304,7 @@ router.post("/sessions/:id/feedback", async (req, res, next) => {
 const subSchema = z.object({
   exerciseId: z.string().min(1).max(80),
   replacementId: z.string().min(1).max(80).optional(),
+  reason: swapSkipReasonSchema.optional(),
 });
 
 const subOptionsParamsSchema = z.object({
@@ -348,7 +356,7 @@ router.post("/sessions/:id/substitute", async (req, res, next) => {
   try {
     const userId = req.user!.id;
     const id = req.params.id;
-    const { exerciseId, replacementId } = subSchema.parse(req.body);
+    const { exerciseId, replacementId, reason } = subSchema.parse(req.body);
     const session = await loadOwnedSession(userId, id);
     if (!session) { res.status(404).json({ error: "no_session" }); return; }
     const profile = await loadProfile(userId);
@@ -391,7 +399,7 @@ router.post("/sessions/:id/substitute", async (req, res, next) => {
       userId,
       sessionId: id,
       kind: "substitute",
-      payload: { from: exerciseId, to: replacement.id },
+      payload: { from: exerciseId, to: replacement.id, reason: reason ?? null },
     });
 
     res.json({ originalId: exerciseId, replacement: replacementShape });

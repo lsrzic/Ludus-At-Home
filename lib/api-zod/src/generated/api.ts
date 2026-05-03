@@ -277,6 +277,12 @@ export const CompleteSessionBody = zod.object({
         .describe(
           "Original exercise id that this entry replaced via in-workout swap.",
         ),
+      reason: zod
+        .enum(["hurts", "no_equipment", "too_easy", "boring", "other"])
+        .optional()
+        .describe(
+          "One-tap reason a user gave for swapping or skipping a prescribed move.",
+        ),
     }),
   ),
 });
@@ -386,6 +392,12 @@ export const SubstituteExerciseBody = zod.object({
     .optional()
     .describe(
       "Specific replacement to apply. If omitted, server picks the best candidate.",
+    ),
+  reason: zod
+    .enum(["hurts", "no_equipment", "too_easy", "boring", "other"])
+    .optional()
+    .describe(
+      "One-tap reason a user gave for swapping or skipping a prescribed move.",
     ),
 });
 

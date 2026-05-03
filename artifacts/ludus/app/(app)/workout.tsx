@@ -17,7 +17,15 @@ import GoldButton from '@/components/GoldButton';
 import SwapSheet from '@/components/SwapSheet';
 import { useUser } from '@/context/UserContext';
 import { useWorkout, formatPrescription, type WorkoutExercise } from '@/context/WorkoutContext';
-import type { Exercise as ApiExercise } from '@workspace/api-client-react';
+import type { Exercise as ApiExercise, SwapSkipReason } from '@workspace/api-client-react';
+
+const SKIP_REASON_OPTIONS: { id: SwapSkipReason; label: string }[] = [
+  { id: 'hurts', label: 'Hurts' },
+  { id: 'no_equipment', label: 'No gear' },
+  { id: 'too_easy', label: 'Too easy' },
+  { id: 'boring', label: 'Boring' },
+];
+const SKIP_PROMPT_TIMEOUT_MS = 6000;
 
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
@@ -35,6 +43,22 @@ export default function WorkoutScreen() {
   const [timeLeft, setTimeLeft] = useState(workout?.workSeconds ?? 240);
   const [paused, setPaused] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
+  // After Skip, surface a one-tap prompt so the user can tell Coach L why.
+  // Tracks which (round,slot) we're prompting about so the chip tap updates
+  // the matching record (markSkipped has already written the slot, so the
+  // resultsRef entry exists when the chip is tapped). Swaps collect reason
+  // up front in SwapSheet, which sends it on the /substitute call — no
+  // post-action prompt needed.
+  const [reasonPrompt, setReasonPrompt] = useState<
+    | { key: string; label: string }
+    | null
+  >(null);
+  const reasonTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // When the user skips the final move of the final round, we defer the
+  // session-complete POST + nav to /victory until the reason prompt is
+  // resolved (chip tap, dismiss, or timeout). Otherwise the complete payload
+  // is sent before the user has a chance to tag the skip.
+  const pendingFinishRef = useRef(false);
   // Source of truth for completion totals lives in refs so that finishWorkout()
   // and the timer callback never read stale React state.
   const totalRepsRef = useRef(0);
@@ -42,7 +66,7 @@ export default function WorkoutScreen() {
   // Per-(round, slot) actual completed reps. Keyed by `${round}:${slot}` so
   // the same exercise appearing across multiple rounds keeps independent
   // records — skipping it in round 2 must not wipe a completion in round 1.
-  const resultsRef = useRef<Map<string, { exerciseId: string; roundNumber: number; completedReps: number; loadKg?: number; skipped?: boolean; substitutedFor?: string }>>(new Map());
+  const resultsRef = useRef<Map<string, { exerciseId: string; roundNumber: number; completedReps: number; loadKg?: number; skipped?: boolean; substitutedFor?: string; reason?: SwapSkipReason }>>(new Map());
   // Maps a current exercise id to the *true original* id it was substituted
   // for (chasing chains: X→X'→Y collapses to Y→X). Used to stamp
   // substitutedFor on every record of the replacement, in any round.
@@ -119,6 +143,7 @@ export default function WorkoutScreen() {
       loadKg: v.loadKg,
       skipped: v.skipped || undefined,
       substitutedFor: v.substitutedFor,
+      reason: v.reason,
     }));
     const completedFlag = currentRound >= totalRounds;
     // Capture an authoritative snapshot of what the user just finished so the
@@ -162,7 +187,11 @@ export default function WorkoutScreen() {
 
   useEffect(() => {
     if (phase === 'done') return;
-    if (paused || phase === 'ready') {
+    // Halt the timer while a reason chip prompt is open so a tick-driven
+    // advanceRound()/finishWorkout() can't fire before the user has a chance
+    // to tag the just-completed action. Resumes naturally when the prompt
+    // is dismissed (chip tap, manual close, or auto-timeout).
+    if (paused || phase === 'ready' || reasonPrompt) {
       stopTimer();
       return;
     }
@@ -191,7 +220,7 @@ export default function WorkoutScreen() {
       });
     }, 1000);
     return stopTimer;
-  }, [phase, paused, advanceRound, currentExercises, currentRound, recordExercise, restSecs, workSecs, haptic]);
+  }, [phase, paused, reasonPrompt, advanceRound, currentExercises, currentRound, recordExercise, restSecs, workSecs, haptic]);
 
   // Guard against accidentally leaving an active workout (e.g. via system
   // back, gesture, or a future tab tap that propagates here). The 'ready'
@@ -238,25 +267,88 @@ export default function WorkoutScreen() {
     }
   };
 
+  // Resolve any deferred finish (final-skip case). Always runs after the
+  // user resolves the reason prompt so the complete POST carries the chip
+  // selection if one was made.
+  const resolvePendingFinish = useCallback(() => {
+    if (!pendingFinishRef.current) return;
+    pendingFinishRef.current = false;
+    finishWorkout();
+  }, [finishWorkout]);
+
+  const showReasonPrompt = useCallback((key: string, label: string) => {
+    if (reasonTimerRef.current) clearTimeout(reasonTimerRef.current);
+    setReasonPrompt({ key, label });
+    reasonTimerRef.current = setTimeout(() => {
+      setReasonPrompt(null);
+      resolvePendingFinish();
+    }, SKIP_PROMPT_TIMEOUT_MS);
+  }, [resolvePendingFinish]);
+
+  const applyReasonToPrompt = useCallback((reason: SwapSkipReason) => {
+    if (!reasonPrompt) return;
+    haptic('light');
+    const cur = resultsRef.current.get(reasonPrompt.key);
+    if (cur) resultsRef.current.set(reasonPrompt.key, { ...cur, reason });
+    if (reasonTimerRef.current) clearTimeout(reasonTimerRef.current);
+    setReasonPrompt(null);
+    resolvePendingFinish();
+  }, [reasonPrompt, haptic, resolvePendingFinish]);
+
+  const dismissReasonPrompt = useCallback(() => {
+    if (reasonTimerRef.current) clearTimeout(reasonTimerRef.current);
+    setReasonPrompt(null);
+    resolvePendingFinish();
+  }, [resolvePendingFinish]);
+
+  useEffect(() => {
+    return () => {
+      if (reasonTimerRef.current) clearTimeout(reasonTimerRef.current);
+    };
+  }, []);
+
   // Skip the current/upcoming exercise without recording reps. Works in both
   // work and rest phases — during rest it advances the index so when work
   // resumes, the skipped slot is bypassed.
   const handleSkip = useCallback(() => {
     haptic('medium');
-    if (activeExercise) markSkipped(activeExercise, currentRound, currentExerciseIndex);
-    if (currentExerciseIndex < currentExercises.length - 1) {
+    const skippedEx = activeExercise;
+    const skippedRound = currentRound;
+    const skippedSlot = currentExerciseIndex;
+    if (skippedEx) markSkipped(skippedEx, skippedRound, skippedSlot);
+    const isLastSlot = currentExerciseIndex >= currentExercises.length - 1;
+    const isFinalSkip = isLastSlot && currentRound >= totalRounds;
+    if (isFinalSkip) {
+      // Defer the session-complete POST + nav to /victory until the user has
+      // had a chance to tag the skip. The prompt's resolve paths (chip tap,
+      // dismiss, timeout) all call resolvePendingFinish() → finishWorkout().
+      pendingFinishRef.current = true;
+    } else if (currentExerciseIndex < currentExercises.length - 1) {
       setCurrentExerciseIndex(i => i + 1);
     } else {
       advanceRound();
     }
-  }, [activeExercise, currentExerciseIndex, currentExercises.length, currentRound, markSkipped, advanceRound, haptic]);
+    if (skippedEx) {
+      showReasonPrompt(`${skippedRound}:${skippedSlot}`, `Skipped ${skippedEx.name}`);
+    } else if (isFinalSkip) {
+      // No exercise to attach a reason to (defensive); finish immediately.
+      pendingFinishRef.current = false;
+      finishWorkout();
+    }
+  }, [activeExercise, currentExerciseIndex, currentExercises.length, currentRound, totalRounds, markSkipped, advanceRound, haptic, showReasonPrompt, finishWorkout]);
 
   // Replace the current exercise in-place across every remaining round so the
   // user doesn't get the original back next round. Resets the work timer (if
   // currently in work) to give them a fresh window for the new movement.
-  const handleSwapApplied = useCallback((replacement: ApiExercise) => {
+  const handleSwapApplied = useCallback((replacement: ApiExercise, _swapReason?: SwapSkipReason) => {
     if (!workout || !activeExercise) return;
     const originalId = activeExercise.id;
+    // Note: _swapReason was already sent to the server via the /substitute
+    // call inside SwapSheet. The server logged a feedback_events row with
+    // it, which the coach engine reads on the next session generation. No
+    // local result mutation needed here — and crucially no post-swap chip
+    // prompt, because there's no slot result record to attach to until the
+    // user advances past this slot.
     // Resolve back to the very first id this slot held so substitutedFor on
     // every recorded round always points to the user's original prescription.
     const trueOrigin = substitutionOriginRef.current.get(originalId) ?? originalId;
@@ -277,6 +369,7 @@ export default function WorkoutScreen() {
     if (phase === 'work') {
       setTimeLeft(workSecs);
     }
+
   }, [workout, setWorkout, activeExercise, phase, workSecs]);
 
   const handleNextRound = () => {
@@ -502,6 +595,45 @@ export default function WorkoutScreen() {
         onSwapped={handleSwapApplied}
       />
 
+      {reasonPrompt && (
+        <View
+          pointerEvents="box-none"
+          style={[styles.reasonPromptWrap, { bottom: Math.max(insets.bottom, 16) + 96 }]}
+        >
+          <View style={styles.reasonPrompt}>
+            <View style={styles.reasonPromptHeader}>
+              <Text style={styles.reasonPromptTitle} numberOfLines={1}>
+                {reasonPrompt.label} — tell Coach L why?
+              </Text>
+              <Pressable
+                onPress={dismissReasonPrompt}
+                hitSlop={10}
+                accessibilityLabel="Dismiss reason prompt"
+              >
+                <Feather name="x" size={16} color={Colors.muted} />
+              </Pressable>
+            </View>
+            <View style={styles.reasonPromptRow}>
+              {SKIP_REASON_OPTIONS.map((opt) => (
+                <Pressable
+                  key={opt.id}
+                  onPress={() => applyReasonToPrompt(opt.id)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Reason: ${opt.label}`}
+                  style={({ pressed }) => [
+                    styles.reasonPromptChip,
+                    pressed && styles.reasonPromptChipPressed,
+                  ]}
+                >
+                  <Text style={styles.reasonPromptChipText}>{opt.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </View>
+      )}
+
       {phase === 'rest' && (
         <View style={StyleSheet.absoluteFillObject}>
           {nextRoundFirstExercise?.imageUrl && (
@@ -670,4 +802,39 @@ const styles = StyleSheet.create({
   },
   miniBtnPressed: { opacity: 0.7, borderColor: Colors.accent },
   miniBtnText: { ...Typography.label, color: Colors.white, letterSpacing: 1 },
+  reasonPromptWrap: {
+    position: 'absolute',
+    left: H_PAD,
+    right: H_PAD,
+    alignItems: 'stretch',
+  },
+  reasonPrompt: {
+    backgroundColor: Colors.glass.baseFill,
+    borderColor: Colors.glass.borderSubtle,
+    borderWidth: 1,
+    borderRadius: CARD_RADIUS,
+    padding: 12,
+    gap: 10,
+  },
+  reasonPromptHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  reasonPromptTitle: {
+    ...Typography.label,
+    color: Colors.white,
+    flex: 1,
+  },
+  reasonPromptRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  reasonPromptChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    backgroundColor: Colors.glass.overlayLight,
+  },
+  reasonPromptChipPressed: { borderColor: Colors.accent, opacity: 0.85 },
+  reasonPromptChipText: { ...Typography.label, color: Colors.white },
 });

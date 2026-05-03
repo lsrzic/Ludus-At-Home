@@ -79,10 +79,16 @@ export interface WorkoutHistoryEntry {
   workoutSetName?: string | null;
 }
 
+export type SessionSwapSkipReason = 'hurts' | 'no_equipment' | 'too_easy' | 'boring' | 'other';
+
 export interface SessionExerciseResult {
   exerciseId: string;
   completedReps: number;
   loadKg?: number;
+  roundNumber?: number;
+  skipped?: boolean;
+  substitutedFor?: string;
+  reason?: SessionSwapSkipReason;
 }
 
 interface UserContextType {

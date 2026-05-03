@@ -5,6 +5,7 @@
  * Ludus backend API
  * OpenAPI spec version: 0.1.0
  */
+import type { SwapSkipReason } from "./swapSkipReason";
 
 export interface ExerciseResult {
   exerciseId: string;
@@ -20,4 +21,5 @@ export interface ExerciseResult {
   skipped?: boolean;
   /** Original exercise id that this entry replaced via in-workout swap. */
   substitutedFor?: string;
+  reason?: SwapSkipReason;
 }

@@ -72,6 +72,15 @@ export interface RecentSession {
   exerciseIds: string[];
 }
 
+export type SwapSkipReason = "hurts" | "no_equipment" | "too_easy" | "boring" | "other";
+
+export interface RecentRejection {
+  exerciseId: string;
+  reason: SwapSkipReason;
+  kind: "skip" | "substitute";
+  at: number; // ms
+}
+
 export interface UserContext {
   level: LevelType;
   goal: GoalType;
@@ -80,6 +89,7 @@ export interface UserContext {
   sessionDuration: "10-15" | "20-30" | "30+";
   performance: PerformanceRow[];
   recentSessions: RecentSession[];
+  recentRejections?: RecentRejection[];
 }
 
 // ─── Weekly split selection ─────────────────────────────────────────────────
@@ -162,13 +172,30 @@ const PATTERNS_FOR_FOCUS: Record<SplitFocus, Pattern[]> = {
   recovery: ["core", "hinge"],
 };
 
+// Exercises the user has recently flagged as painful are dropped from the pool
+// outright for a cool-down window. Other reasons (boring / too_easy /
+// no_equipment) only apply a soft scoring penalty via rejectionPenalty().
+const HURTS_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+function hurtingExerciseIds(ctx: UserContext, now = Date.now()): Set<string> {
+  const out = new Set<string>();
+  const rejs = ctx.recentRejections;
+  if (!rejs) return out;
+  for (const r of rejs) {
+    if (r.reason === "hurts" && now - r.at < HURTS_COOLDOWN_MS) out.add(r.exerciseId);
+  }
+  return out;
+}
+
 export function filterPool(
   ctx: UserContext,
   focus: SplitFocus,
 ): ExerciseDef[] {
   const maxDiff = ctx.level === "beginner" ? 1 : ctx.level === "intermediate" ? 2 : 3;
   const allowedPatterns = new Set<Pattern>(PATTERNS_FOR_FOCUS[focus]);
+  const blocked = hurtingExerciseIds(ctx);
   return EXERCISES.filter((e) => {
+    if (blocked.has(e.id)) return false;
     if (e.difficulty > maxDiff) return false;
     const equipOk = e.equipment.some((eq) => eq === "bodyweight" || ctx.equipment.includes(eq));
     if (!equipOk) return false;
@@ -176,6 +203,34 @@ export function filterPool(
     if (focus === "conditioning" && e.category === "strength" && !e.isCompound) return false;
     return true;
   });
+}
+
+// Soft penalty for non-"hurts" rejections so the scorer demotes (but does not
+// outright forbid) exercises the user keeps swapping or skipping. Lower = more
+// preferred. Recent events weigh more than older ones.
+const REJECTION_LOOKBACK_MS = 21 * 24 * 60 * 60 * 1000; // 21 days
+export function rejectionPenalty(
+  ex: ExerciseDef,
+  rejections: RecentRejection[] | undefined,
+  now = Date.now(),
+): number {
+  if (!rejections || rejections.length === 0) return 0;
+  let score = 0;
+  for (const r of rejections) {
+    if (r.exerciseId !== ex.id) continue;
+    const age = now - r.at;
+    if (age > REJECTION_LOOKBACK_MS) continue;
+    // Decay linearly from 1.0 (now) → 0.0 (lookback boundary).
+    const recency = Math.max(0, 1 - age / REJECTION_LOOKBACK_MS);
+    const weight =
+      r.reason === "hurts" ? 40
+      : r.reason === "no_equipment" ? 25
+      : r.reason === "boring" ? 18
+      : r.reason === "too_easy" ? 10
+      : 8; // other
+    score += weight * recency;
+  }
+  return score;
 }
 
 // ─── Variety scoring ────────────────────────────────────────────────────────
@@ -313,6 +368,7 @@ export function generateSession(
         ex,
         score:
           varietyScore(ex, ctx.recentSessions) +
+          rejectionPenalty(ex, ctx.recentRejections) +
           (perfMap.get(ex.id)?.timesSeen ?? 0) * 0.3 +
           ((seed + r * 17 + ex.id.charCodeAt(0)) % 7),
       }))
