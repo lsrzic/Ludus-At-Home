@@ -30,10 +30,14 @@ import type {
   HealthStatus,
   ImportSessionsInput,
   ImportSessionsResult,
+  ListCoachWorkoutSets200,
+  ListCoachWorkoutSetsParams,
   ListExercises200,
   ListExercisesParams,
   ListRecentSessions200,
   ListRecentSessionsParams,
+  ListWorkoutSets200,
+  ListWorkoutSetsParams,
   OnboardingInput,
   PerformanceArc,
   Profile,
@@ -44,6 +48,8 @@ import type {
   SubstituteResult,
   WeekPlan,
   Workout,
+  WorkoutSet,
+  WorkoutSetInput,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1852,6 +1858,715 @@ export const useDeleteExercise = <
   TContext
 > => {
   return useMutation(getDeleteExerciseMutationOptions(options));
+};
+
+/**
+ * @summary List the current user's workout sets (member or coach scope)
+ */
+export const getListWorkoutSetsUrl = (params?: ListWorkoutSetsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/workout-sets?${stringifiedParams}`
+    : `/api/workout-sets`;
+};
+
+export const listWorkoutSets = async (
+  params?: ListWorkoutSetsParams,
+  options?: RequestInit,
+): Promise<ListWorkoutSets200> => {
+  return customFetch<ListWorkoutSets200>(getListWorkoutSetsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListWorkoutSetsQueryKey = (params?: ListWorkoutSetsParams) => {
+  return [`/api/workout-sets`, ...(params ? [params] : [])] as const;
+};
+
+export const getListWorkoutSetsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listWorkoutSets>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListWorkoutSetsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listWorkoutSets>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListWorkoutSetsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkoutSets>>> = ({
+    signal,
+  }) => listWorkoutSets(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listWorkoutSets>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListWorkoutSetsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listWorkoutSets>>
+>;
+export type ListWorkoutSetsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List the current user's workout sets (member or coach scope)
+ */
+
+export function useListWorkoutSets<
+  TData = Awaited<ReturnType<typeof listWorkoutSets>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListWorkoutSetsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listWorkoutSets>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListWorkoutSetsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new workout set
+ */
+export const getCreateWorkoutSetUrl = () => {
+  return `/api/workout-sets`;
+};
+
+export const createWorkoutSet = async (
+  workoutSetInput: WorkoutSetInput,
+  options?: RequestInit,
+): Promise<WorkoutSet> => {
+  return customFetch<WorkoutSet>(getCreateWorkoutSetUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(workoutSetInput),
+  });
+};
+
+export const getCreateWorkoutSetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWorkoutSet>>,
+    TError,
+    { data: BodyType<WorkoutSetInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWorkoutSet>>,
+  TError,
+  { data: BodyType<WorkoutSetInput> },
+  TContext
+> => {
+  const mutationKey = ["createWorkoutSet"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWorkoutSet>>,
+    { data: BodyType<WorkoutSetInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createWorkoutSet(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateWorkoutSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWorkoutSet>>
+>;
+export type CreateWorkoutSetMutationBody = BodyType<WorkoutSetInput>;
+export type CreateWorkoutSetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new workout set
+ */
+export const useCreateWorkoutSet = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWorkoutSet>>,
+    TError,
+    { data: BodyType<WorkoutSetInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createWorkoutSet>>,
+  TError,
+  { data: BodyType<WorkoutSetInput> },
+  TContext
+> => {
+  return useMutation(getCreateWorkoutSetMutationOptions(options));
+};
+
+/**
+ * @summary Browse published coach-authored workout sets (visible to all members)
+ */
+export const getListCoachWorkoutSetsUrl = (
+  params?: ListCoachWorkoutSetsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/workout-sets/coach?${stringifiedParams}`
+    : `/api/workout-sets/coach`;
+};
+
+export const listCoachWorkoutSets = async (
+  params?: ListCoachWorkoutSetsParams,
+  options?: RequestInit,
+): Promise<ListCoachWorkoutSets200> => {
+  return customFetch<ListCoachWorkoutSets200>(
+    getListCoachWorkoutSetsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListCoachWorkoutSetsQueryKey = (
+  params?: ListCoachWorkoutSetsParams,
+) => {
+  return [`/api/workout-sets/coach`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCoachWorkoutSetsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCoachWorkoutSets>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCoachWorkoutSetsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCoachWorkoutSets>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCoachWorkoutSetsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCoachWorkoutSets>>
+  > = ({ signal }) =>
+    listCoachWorkoutSets(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCoachWorkoutSets>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCoachWorkoutSetsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCoachWorkoutSets>>
+>;
+export type ListCoachWorkoutSetsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Browse published coach-authored workout sets (visible to all members)
+ */
+
+export function useListCoachWorkoutSets<
+  TData = Awaited<ReturnType<typeof listCoachWorkoutSets>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCoachWorkoutSetsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCoachWorkoutSets>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCoachWorkoutSetsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get one workout set by id
+ */
+export const getGetWorkoutSetUrl = (id: string) => {
+  return `/api/workout-sets/${id}`;
+};
+
+export const getWorkoutSet = async (
+  id: string,
+  options?: RequestInit,
+): Promise<WorkoutSet> => {
+  return customFetch<WorkoutSet>(getGetWorkoutSetUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWorkoutSetQueryKey = (id: string) => {
+  return [`/api/workout-sets/${id}`] as const;
+};
+
+export const getGetWorkoutSetQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkoutSet>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorkoutSet>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWorkoutSetQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkoutSet>>> = ({
+    signal,
+  }) => getWorkoutSet(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWorkoutSet>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWorkoutSetQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWorkoutSet>>
+>;
+export type GetWorkoutSetQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get one workout set by id
+ */
+
+export function useGetWorkoutSet<
+  TData = Awaited<ReturnType<typeof getWorkoutSet>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWorkoutSet>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWorkoutSetQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a workout set you own
+ */
+export const getUpdateWorkoutSetUrl = (id: string) => {
+  return `/api/workout-sets/${id}`;
+};
+
+export const updateWorkoutSet = async (
+  id: string,
+  workoutSetInput: WorkoutSetInput,
+  options?: RequestInit,
+): Promise<WorkoutSet> => {
+  return customFetch<WorkoutSet>(getUpdateWorkoutSetUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(workoutSetInput),
+  });
+};
+
+export const getUpdateWorkoutSetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWorkoutSet>>,
+    TError,
+    { id: string; data: BodyType<WorkoutSetInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateWorkoutSet>>,
+  TError,
+  { id: string; data: BodyType<WorkoutSetInput> },
+  TContext
+> => {
+  const mutationKey = ["updateWorkoutSet"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateWorkoutSet>>,
+    { id: string; data: BodyType<WorkoutSetInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateWorkoutSet(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateWorkoutSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateWorkoutSet>>
+>;
+export type UpdateWorkoutSetMutationBody = BodyType<WorkoutSetInput>;
+export type UpdateWorkoutSetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a workout set you own
+ */
+export const useUpdateWorkoutSet = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWorkoutSet>>,
+    TError,
+    { id: string; data: BodyType<WorkoutSetInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateWorkoutSet>>,
+  TError,
+  { id: string; data: BodyType<WorkoutSetInput> },
+  TContext
+> => {
+  return useMutation(getUpdateWorkoutSetMutationOptions(options));
+};
+
+/**
+ * @summary Delete a workout set you own
+ */
+export const getDeleteWorkoutSetUrl = (id: string) => {
+  return `/api/workout-sets/${id}`;
+};
+
+export const deleteWorkoutSet = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteWorkoutSetUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteWorkoutSetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteWorkoutSet"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteWorkoutSet>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteWorkoutSet(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteWorkoutSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteWorkoutSet>>
+>;
+
+export type DeleteWorkoutSetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a workout set you own
+ */
+export const useDeleteWorkoutSet = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteWorkoutSetMutationOptions(options));
+};
+
+/**
+ * @summary Clone a set into a new draft owned by the current user
+ */
+export const getDuplicateWorkoutSetUrl = (id: string) => {
+  return `/api/workout-sets/${id}/duplicate`;
+};
+
+export const duplicateWorkoutSet = async (
+  id: string,
+  options?: RequestInit,
+): Promise<WorkoutSet> => {
+  return customFetch<WorkoutSet>(getDuplicateWorkoutSetUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getDuplicateWorkoutSetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof duplicateWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof duplicateWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["duplicateWorkoutSet"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof duplicateWorkoutSet>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return duplicateWorkoutSet(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DuplicateWorkoutSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof duplicateWorkoutSet>>
+>;
+
+export type DuplicateWorkoutSetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Clone a set into a new draft owned by the current user
+ */
+export const useDuplicateWorkoutSet = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof duplicateWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof duplicateWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDuplicateWorkoutSetMutationOptions(options));
+};
+
+/**
+ * @summary Launch an authored set as today's workout session
+ */
+export const getLaunchWorkoutSetUrl = (id: string) => {
+  return `/api/workout-sets/${id}/launch`;
+};
+
+export const launchWorkoutSet = async (
+  id: string,
+  options?: RequestInit,
+): Promise<Workout> => {
+  return customFetch<Workout>(getLaunchWorkoutSetUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getLaunchWorkoutSetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof launchWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof launchWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["launchWorkoutSet"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof launchWorkoutSet>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return launchWorkoutSet(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LaunchWorkoutSetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof launchWorkoutSet>>
+>;
+
+export type LaunchWorkoutSetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Launch an authored set as today's workout session
+ */
+export const useLaunchWorkoutSet = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof launchWorkoutSet>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof launchWorkoutSet>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getLaunchWorkoutSetMutationOptions(options));
 };
 
 /**

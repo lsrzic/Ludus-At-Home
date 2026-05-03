@@ -18,6 +18,7 @@ tags:
   - name: coach
   - name: subscription
   - name: exercises
+  - name: workout-sets
 security:
   - bearerAuth: []
 paths:
@@ -411,6 +412,155 @@ paths:
       responses:
         "204":
           description: Deleted
+
+  /workout-sets:
+    get:
+      operationId: listWorkoutSets
+      tags: [workout-sets]
+      summary: List the current user's workout sets (member or coach scope)
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/WorkoutSetScope"
+      responses:
+        "200":
+          description: Workout sets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sets]
+                properties:
+                  sets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkoutSet"
+    post:
+      operationId: createWorkoutSet
+      tags: [workout-sets]
+      summary: Create a new workout set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutSetInput"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSet"
+
+  /workout-sets/coach:
+    get:
+      operationId: listCoachWorkoutSets
+      tags: [workout-sets]
+      summary: Browse published coach-authored workout sets (visible to all members)
+      parameters:
+        - name: published
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: true
+      responses:
+        "200":
+          description: Coach workout sets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sets]
+                properties:
+                  sets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WorkoutSet"
+
+  /workout-sets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getWorkoutSet
+      tags: [workout-sets]
+      summary: Get one workout set by id
+      responses:
+        "200":
+          description: Workout set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSet"
+    put:
+      operationId: updateWorkoutSet
+      tags: [workout-sets]
+      summary: Update a workout set you own
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutSetInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSet"
+    delete:
+      operationId: deleteWorkoutSet
+      tags: [workout-sets]
+      summary: Delete a workout set you own
+      responses:
+        "204":
+          description: Deleted
+
+  /workout-sets/{id}/duplicate:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: duplicateWorkoutSet
+      tags: [workout-sets]
+      summary: Clone a set into a new draft owned by the current user
+      responses:
+        "200":
+          description: New WorkoutSet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutSet"
+
+  /workout-sets/{id}/launch:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: launchWorkoutSet
+      tags: [workout-sets]
+      summary: Launch an authored set as today's workout session
+      responses:
+        "200":
+          description: Workout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workout"
 
   /coach/chat:
     post:
@@ -920,6 +1070,13 @@ components:
           type: integer
         feedback:
           $ref: "#/components/schemas/Feedback"
+        workoutSetId:
+          type: string
+          nullable: true
+          description: Source authored Set, if the session was launched from one
+        workoutSetName:
+          type: string
+          nullable: true
 
     PlannedDay:
       type: object
@@ -1088,3 +1245,163 @@ components:
         source:
           type: string
           enum: [ai, fallback]
+
+    WorkoutSetScope:
+      type: string
+      enum: [member, coach]
+
+    WorkoutSetOutcome:
+      type: string
+      enum: [strength, cardio, hybrid]
+
+    WorkoutSetFormat:
+      type: string
+      description: >
+        Ludus framework set format. Only `tabata` is implemented in v1; the
+        other values exist so coaches can request them and the server can
+        gate them behind Pro entitlement.
+      enum:
+        - tabata
+        - monsters
+        - pyramids
+        - amrap
+        - circuits
+        - pattern_runs
+        - emom
+        - vines
+        - game
+        - partner
+        - competition
+
+    WorkoutSetRoundInput:
+      type: object
+      required: [roundNumber, exerciseId]
+      properties:
+        roundNumber:
+          type: integer
+          minimum: 1
+        exerciseId:
+          type: string
+        prescribedReps:
+          type: ["integer", "null"]
+          minimum: 1
+          maximum: 2000
+        prescribedUnit:
+          type: ["string", "null"]
+          enum: [reps, sec, m, each, null]
+        cues:
+          type: array
+          items:
+            type: string
+        regressions:
+          type: array
+          items:
+            type: string
+        alternatives:
+          type: array
+          items:
+            type: string
+
+    WorkoutSetRound:
+      type: object
+      required: [roundNumber, exerciseId, exercise, prescription, cues, regressions, alternatives]
+      properties:
+        roundNumber:
+          type: integer
+        exerciseId:
+          type: string
+        exercise:
+          $ref: "#/components/schemas/ExerciseLibraryItem"
+        prescription:
+          $ref: "#/components/schemas/Prescription"
+        cues:
+          type: array
+          items:
+            type: string
+        regressions:
+          type: array
+          items:
+            type: string
+        alternatives:
+          type: array
+          items:
+            type: string
+
+    WorkoutSet:
+      type: object
+      required:
+        - id
+        - ownerId
+        - scope
+        - name
+        - outcome
+        - level
+        - format
+        - workSeconds
+        - restSeconds
+        - totalRounds
+        - published
+        - canEdit
+        - rounds
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+        ownerId:
+          type: string
+        scope:
+          $ref: "#/components/schemas/WorkoutSetScope"
+        name:
+          type: string
+        outcome:
+          $ref: "#/components/schemas/WorkoutSetOutcome"
+        level:
+          $ref: "#/components/schemas/LevelType"
+        format:
+          $ref: "#/components/schemas/WorkoutSetFormat"
+        workSeconds:
+          type: integer
+        restSeconds:
+          type: integer
+        totalRounds:
+          type: integer
+        published:
+          type: boolean
+        canEdit:
+          type: boolean
+        rounds:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutSetRound"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    WorkoutSetInput:
+      type: object
+      required: [scope, name, outcome, level, format, rounds]
+      properties:
+        scope:
+          $ref: "#/components/schemas/WorkoutSetScope"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        outcome:
+          $ref: "#/components/schemas/WorkoutSetOutcome"
+        level:
+          $ref: "#/components/schemas/LevelType"
+        format:
+          $ref: "#/components/schemas/WorkoutSetFormat"
+        published:
+          type: boolean
+        rounds:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/WorkoutSetRoundInput"

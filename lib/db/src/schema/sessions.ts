@@ -18,6 +18,11 @@ export const sessions = pgTable("sessions", {
   durationSeconds: integer("duration_seconds"),
   rpe: integer("rpe"),
   feedback: text("feedback"),
+  // When the session was launched from an authored Workout Set, capture the
+  // source set id so history/post-workout summary can attribute completion
+  // back to the Set the user actually ran.
+  workoutSetId: uuid("workout_set_id"),
+  workoutSetName: text("workout_set_name"),
   plannedAt: timestamp("planned_at", { withTimezone: true }).defaultNow().notNull(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });

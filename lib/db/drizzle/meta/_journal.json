@@ -22,6 +22,20 @@
       "when": 1777787925171,
       "tag": "0002_old_living_lightning",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1777793738339,
+      "tag": "0003_workout_sets",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1777793748021,
+      "tag": "0004_sessions_workout_set_ref",
+      "breakpoints": true
     }
   ]
 }

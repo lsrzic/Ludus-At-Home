@@ -254,6 +254,15 @@ export default function HomeScreen() {
               variant="primary"
               onPress={() => router.push('/generate')}
             />
+            <Pressable
+              onPress={() => router.push('/my-workouts' as never)}
+              style={({ pressed }) => [styles.savedSetLink, pressed && { opacity: 0.7 }]}
+              accessibilityRole="button"
+              accessibilityLabel="Pick a saved Set"
+            >
+              <Feather name="bookmark" size={13} color={Colors.muted} />
+              <Text style={styles.savedSetText}>OR PICK A SAVED SET</Text>
+            </Pressable>
           </View>
         </View>
 
@@ -469,6 +478,15 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
 
+  savedSetLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingVertical: 8,
+  },
+  savedSetText: { ...Typography.label, color: Colors.muted, letterSpacing: 1.6, fontSize: 11 },
   ctaOuter: {
     marginTop: 2,
   },

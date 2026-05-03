@@ -229,6 +229,11 @@ export const ListRecentSessionsResponse = zod.object({
       totalRounds: zod.number(),
       totalReps: zod.number(),
       feedback: zod.enum(["too_hard", "just_right", "too_easy"]).optional(),
+      workoutSetId: zod
+        .string()
+        .nullish()
+        .describe("Source authored Set, if the session was launched from one"),
+      workoutSetName: zod.string().nullish(),
     }),
   ),
 });
@@ -855,6 +860,856 @@ export const UpdateExerciseResponse = zod.object({
  */
 export const DeleteExerciseParams = zod.object({
   id: zod.coerce.string(),
+});
+
+/**
+ * @summary List the current user's workout sets (member or coach scope)
+ */
+export const ListWorkoutSetsQueryParams = zod.object({
+  scope: zod.enum(["member", "coach"]).optional(),
+});
+
+export const listWorkoutSetsResponseSetsItemRoundsItemExerciseDifficultyMax = 3;
+
+export const listWorkoutSetsResponseSetsItemRoundsItemExerciseClubbaTagsMax = 6;
+
+export const ListWorkoutSetsResponse = zod.object({
+  sets: zod.array(
+    zod.object({
+      id: zod.string(),
+      ownerId: zod.string(),
+      scope: zod.enum(["member", "coach"]),
+      name: zod.string(),
+      outcome: zod.enum(["strength", "cardio", "hybrid"]),
+      level: zod.enum(["beginner", "intermediate", "advanced"]),
+      format: zod
+        .enum([
+          "tabata",
+          "monsters",
+          "pyramids",
+          "amrap",
+          "circuits",
+          "pattern_runs",
+          "emom",
+          "vines",
+          "game",
+          "partner",
+          "competition",
+        ])
+        .describe(
+          "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+        ),
+      workSeconds: zod.number(),
+      restSeconds: zod.number(),
+      totalRounds: zod.number(),
+      published: zod.boolean(),
+      canEdit: zod.boolean(),
+      rounds: zod.array(
+        zod.object({
+          roundNumber: zod.number(),
+          exerciseId: zod.string(),
+          exercise: zod.object({
+            id: zod.string(),
+            name: zod.string(),
+            category: zod.enum(["cardio", "strength", "hybrid"]),
+            pattern: zod.enum([
+              "push",
+              "pull",
+              "squat",
+              "hinge",
+              "core",
+              "carry",
+              "locomotion",
+              "jump",
+              "full_body",
+            ]),
+            equipment: zod.array(
+              zod.enum([
+                "bodyweight",
+                "dumbbells",
+                "kettlebell",
+                "bands",
+                "pullupbar",
+                "box",
+                "jumprope",
+              ]),
+            ),
+            difficulty: zod
+              .number()
+              .min(1)
+              .max(
+                listWorkoutSetsResponseSetsItemRoundsItemExerciseDifficultyMax,
+              ),
+            isCompound: zod.boolean(),
+            reps: zod.object({
+              beginner: zod.string(),
+              intermediate: zod.string(),
+              advanced: zod.string(),
+            }),
+            imageUrl: zod.string().nullish(),
+            scaler: zod.string().nullish(),
+            clubbaTags: zod
+              .array(
+                zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+              )
+              .min(1)
+              .max(
+                listWorkoutSetsResponseSetsItemRoundsItemExerciseClubbaTagsMax,
+              ),
+            cues: zod.array(zod.string()),
+            regressions: zod.array(zod.string()),
+            alternatives: zod.array(zod.string()),
+            isSystem: zod.boolean(),
+            canEdit: zod.boolean(),
+            createdBy: zod.string().nullish(),
+            createdAt: zod.coerce.date().optional(),
+            updatedAt: zod.coerce.date().optional(),
+          }),
+          prescription: zod.object({
+            reps: zod.number(),
+            unit: zod.enum(["reps", "sec", "m", "each"]),
+            loadKg: zod.number().nullish(),
+            notes: zod.string().optional(),
+          }),
+          cues: zod.array(zod.string()),
+          regressions: zod.array(zod.string()),
+          alternatives: zod.array(zod.string()),
+        }),
+      ),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Create a new workout set
+ */
+export const createWorkoutSetBodyNameMax = 80;
+
+export const createWorkoutSetBodyRoundsItemPrescribedRepsMax = 2000;
+
+export const createWorkoutSetBodyRoundsMax = 30;
+
+export const CreateWorkoutSetBody = zod.object({
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string().min(1).max(createWorkoutSetBodyNameMax),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  published: zod.boolean().optional(),
+  rounds: zod
+    .array(
+      zod.object({
+        roundNumber: zod.number().min(1),
+        exerciseId: zod.string(),
+        prescribedReps: zod
+          .number()
+          .min(1)
+          .max(createWorkoutSetBodyRoundsItemPrescribedRepsMax)
+          .nullish(),
+        prescribedUnit: zod
+          .union([
+            zod.literal("reps"),
+            zod.literal("sec"),
+            zod.literal("m"),
+            zod.literal("each"),
+            zod.literal(null),
+          ])
+          .nullish(),
+        cues: zod.array(zod.string()).optional(),
+        regressions: zod.array(zod.string()).optional(),
+        alternatives: zod.array(zod.string()).optional(),
+      }),
+    )
+    .min(1)
+    .max(createWorkoutSetBodyRoundsMax),
+});
+
+export const createWorkoutSetResponseRoundsItemExerciseDifficultyMax = 3;
+
+export const createWorkoutSetResponseRoundsItemExerciseClubbaTagsMax = 6;
+
+export const CreateWorkoutSetResponse = zod.object({
+  id: zod.string(),
+  ownerId: zod.string(),
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string(),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  workSeconds: zod.number(),
+  restSeconds: zod.number(),
+  totalRounds: zod.number(),
+  published: zod.boolean(),
+  canEdit: zod.boolean(),
+  rounds: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      exerciseId: zod.string(),
+      exercise: zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        category: zod.enum(["cardio", "strength", "hybrid"]),
+        pattern: zod.enum([
+          "push",
+          "pull",
+          "squat",
+          "hinge",
+          "core",
+          "carry",
+          "locomotion",
+          "jump",
+          "full_body",
+        ]),
+        equipment: zod.array(
+          zod.enum([
+            "bodyweight",
+            "dumbbells",
+            "kettlebell",
+            "bands",
+            "pullupbar",
+            "box",
+            "jumprope",
+          ]),
+        ),
+        difficulty: zod
+          .number()
+          .min(1)
+          .max(createWorkoutSetResponseRoundsItemExerciseDifficultyMax),
+        isCompound: zod.boolean(),
+        reps: zod.object({
+          beginner: zod.string(),
+          intermediate: zod.string(),
+          advanced: zod.string(),
+        }),
+        imageUrl: zod.string().nullish(),
+        scaler: zod.string().nullish(),
+        clubbaTags: zod
+          .array(
+            zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+          )
+          .min(1)
+          .max(createWorkoutSetResponseRoundsItemExerciseClubbaTagsMax),
+        cues: zod.array(zod.string()),
+        regressions: zod.array(zod.string()),
+        alternatives: zod.array(zod.string()),
+        isSystem: zod.boolean(),
+        canEdit: zod.boolean(),
+        createdBy: zod.string().nullish(),
+        createdAt: zod.coerce.date().optional(),
+        updatedAt: zod.coerce.date().optional(),
+      }),
+      prescription: zod.object({
+        reps: zod.number(),
+        unit: zod.enum(["reps", "sec", "m", "each"]),
+        loadKg: zod.number().nullish(),
+        notes: zod.string().optional(),
+      }),
+      cues: zod.array(zod.string()),
+      regressions: zod.array(zod.string()),
+      alternatives: zod.array(zod.string()),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Browse published coach-authored workout sets (visible to all members)
+ */
+export const listCoachWorkoutSetsQueryPublishedDefault = true;
+
+export const ListCoachWorkoutSetsQueryParams = zod.object({
+  published: zod.coerce
+    .boolean()
+    .default(listCoachWorkoutSetsQueryPublishedDefault),
+});
+
+export const listCoachWorkoutSetsResponseSetsItemRoundsItemExerciseDifficultyMax = 3;
+
+export const listCoachWorkoutSetsResponseSetsItemRoundsItemExerciseClubbaTagsMax = 6;
+
+export const ListCoachWorkoutSetsResponse = zod.object({
+  sets: zod.array(
+    zod.object({
+      id: zod.string(),
+      ownerId: zod.string(),
+      scope: zod.enum(["member", "coach"]),
+      name: zod.string(),
+      outcome: zod.enum(["strength", "cardio", "hybrid"]),
+      level: zod.enum(["beginner", "intermediate", "advanced"]),
+      format: zod
+        .enum([
+          "tabata",
+          "monsters",
+          "pyramids",
+          "amrap",
+          "circuits",
+          "pattern_runs",
+          "emom",
+          "vines",
+          "game",
+          "partner",
+          "competition",
+        ])
+        .describe(
+          "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+        ),
+      workSeconds: zod.number(),
+      restSeconds: zod.number(),
+      totalRounds: zod.number(),
+      published: zod.boolean(),
+      canEdit: zod.boolean(),
+      rounds: zod.array(
+        zod.object({
+          roundNumber: zod.number(),
+          exerciseId: zod.string(),
+          exercise: zod.object({
+            id: zod.string(),
+            name: zod.string(),
+            category: zod.enum(["cardio", "strength", "hybrid"]),
+            pattern: zod.enum([
+              "push",
+              "pull",
+              "squat",
+              "hinge",
+              "core",
+              "carry",
+              "locomotion",
+              "jump",
+              "full_body",
+            ]),
+            equipment: zod.array(
+              zod.enum([
+                "bodyweight",
+                "dumbbells",
+                "kettlebell",
+                "bands",
+                "pullupbar",
+                "box",
+                "jumprope",
+              ]),
+            ),
+            difficulty: zod
+              .number()
+              .min(1)
+              .max(
+                listCoachWorkoutSetsResponseSetsItemRoundsItemExerciseDifficultyMax,
+              ),
+            isCompound: zod.boolean(),
+            reps: zod.object({
+              beginner: zod.string(),
+              intermediate: zod.string(),
+              advanced: zod.string(),
+            }),
+            imageUrl: zod.string().nullish(),
+            scaler: zod.string().nullish(),
+            clubbaTags: zod
+              .array(
+                zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+              )
+              .min(1)
+              .max(
+                listCoachWorkoutSetsResponseSetsItemRoundsItemExerciseClubbaTagsMax,
+              ),
+            cues: zod.array(zod.string()),
+            regressions: zod.array(zod.string()),
+            alternatives: zod.array(zod.string()),
+            isSystem: zod.boolean(),
+            canEdit: zod.boolean(),
+            createdBy: zod.string().nullish(),
+            createdAt: zod.coerce.date().optional(),
+            updatedAt: zod.coerce.date().optional(),
+          }),
+          prescription: zod.object({
+            reps: zod.number(),
+            unit: zod.enum(["reps", "sec", "m", "each"]),
+            loadKg: zod.number().nullish(),
+            notes: zod.string().optional(),
+          }),
+          cues: zod.array(zod.string()),
+          regressions: zod.array(zod.string()),
+          alternatives: zod.array(zod.string()),
+        }),
+      ),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get one workout set by id
+ */
+export const GetWorkoutSetParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const getWorkoutSetResponseRoundsItemExerciseDifficultyMax = 3;
+
+export const getWorkoutSetResponseRoundsItemExerciseClubbaTagsMax = 6;
+
+export const GetWorkoutSetResponse = zod.object({
+  id: zod.string(),
+  ownerId: zod.string(),
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string(),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  workSeconds: zod.number(),
+  restSeconds: zod.number(),
+  totalRounds: zod.number(),
+  published: zod.boolean(),
+  canEdit: zod.boolean(),
+  rounds: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      exerciseId: zod.string(),
+      exercise: zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        category: zod.enum(["cardio", "strength", "hybrid"]),
+        pattern: zod.enum([
+          "push",
+          "pull",
+          "squat",
+          "hinge",
+          "core",
+          "carry",
+          "locomotion",
+          "jump",
+          "full_body",
+        ]),
+        equipment: zod.array(
+          zod.enum([
+            "bodyweight",
+            "dumbbells",
+            "kettlebell",
+            "bands",
+            "pullupbar",
+            "box",
+            "jumprope",
+          ]),
+        ),
+        difficulty: zod
+          .number()
+          .min(1)
+          .max(getWorkoutSetResponseRoundsItemExerciseDifficultyMax),
+        isCompound: zod.boolean(),
+        reps: zod.object({
+          beginner: zod.string(),
+          intermediate: zod.string(),
+          advanced: zod.string(),
+        }),
+        imageUrl: zod.string().nullish(),
+        scaler: zod.string().nullish(),
+        clubbaTags: zod
+          .array(
+            zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+          )
+          .min(1)
+          .max(getWorkoutSetResponseRoundsItemExerciseClubbaTagsMax),
+        cues: zod.array(zod.string()),
+        regressions: zod.array(zod.string()),
+        alternatives: zod.array(zod.string()),
+        isSystem: zod.boolean(),
+        canEdit: zod.boolean(),
+        createdBy: zod.string().nullish(),
+        createdAt: zod.coerce.date().optional(),
+        updatedAt: zod.coerce.date().optional(),
+      }),
+      prescription: zod.object({
+        reps: zod.number(),
+        unit: zod.enum(["reps", "sec", "m", "each"]),
+        loadKg: zod.number().nullish(),
+        notes: zod.string().optional(),
+      }),
+      cues: zod.array(zod.string()),
+      regressions: zod.array(zod.string()),
+      alternatives: zod.array(zod.string()),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a workout set you own
+ */
+export const UpdateWorkoutSetParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const updateWorkoutSetBodyNameMax = 80;
+
+export const updateWorkoutSetBodyRoundsItemPrescribedRepsMax = 2000;
+
+export const updateWorkoutSetBodyRoundsMax = 30;
+
+export const UpdateWorkoutSetBody = zod.object({
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string().min(1).max(updateWorkoutSetBodyNameMax),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  published: zod.boolean().optional(),
+  rounds: zod
+    .array(
+      zod.object({
+        roundNumber: zod.number().min(1),
+        exerciseId: zod.string(),
+        prescribedReps: zod
+          .number()
+          .min(1)
+          .max(updateWorkoutSetBodyRoundsItemPrescribedRepsMax)
+          .nullish(),
+        prescribedUnit: zod
+          .union([
+            zod.literal("reps"),
+            zod.literal("sec"),
+            zod.literal("m"),
+            zod.literal("each"),
+            zod.literal(null),
+          ])
+          .nullish(),
+        cues: zod.array(zod.string()).optional(),
+        regressions: zod.array(zod.string()).optional(),
+        alternatives: zod.array(zod.string()).optional(),
+      }),
+    )
+    .min(1)
+    .max(updateWorkoutSetBodyRoundsMax),
+});
+
+export const updateWorkoutSetResponseRoundsItemExerciseDifficultyMax = 3;
+
+export const updateWorkoutSetResponseRoundsItemExerciseClubbaTagsMax = 6;
+
+export const UpdateWorkoutSetResponse = zod.object({
+  id: zod.string(),
+  ownerId: zod.string(),
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string(),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  workSeconds: zod.number(),
+  restSeconds: zod.number(),
+  totalRounds: zod.number(),
+  published: zod.boolean(),
+  canEdit: zod.boolean(),
+  rounds: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      exerciseId: zod.string(),
+      exercise: zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        category: zod.enum(["cardio", "strength", "hybrid"]),
+        pattern: zod.enum([
+          "push",
+          "pull",
+          "squat",
+          "hinge",
+          "core",
+          "carry",
+          "locomotion",
+          "jump",
+          "full_body",
+        ]),
+        equipment: zod.array(
+          zod.enum([
+            "bodyweight",
+            "dumbbells",
+            "kettlebell",
+            "bands",
+            "pullupbar",
+            "box",
+            "jumprope",
+          ]),
+        ),
+        difficulty: zod
+          .number()
+          .min(1)
+          .max(updateWorkoutSetResponseRoundsItemExerciseDifficultyMax),
+        isCompound: zod.boolean(),
+        reps: zod.object({
+          beginner: zod.string(),
+          intermediate: zod.string(),
+          advanced: zod.string(),
+        }),
+        imageUrl: zod.string().nullish(),
+        scaler: zod.string().nullish(),
+        clubbaTags: zod
+          .array(
+            zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+          )
+          .min(1)
+          .max(updateWorkoutSetResponseRoundsItemExerciseClubbaTagsMax),
+        cues: zod.array(zod.string()),
+        regressions: zod.array(zod.string()),
+        alternatives: zod.array(zod.string()),
+        isSystem: zod.boolean(),
+        canEdit: zod.boolean(),
+        createdBy: zod.string().nullish(),
+        createdAt: zod.coerce.date().optional(),
+        updatedAt: zod.coerce.date().optional(),
+      }),
+      prescription: zod.object({
+        reps: zod.number(),
+        unit: zod.enum(["reps", "sec", "m", "each"]),
+        loadKg: zod.number().nullish(),
+        notes: zod.string().optional(),
+      }),
+      cues: zod.array(zod.string()),
+      regressions: zod.array(zod.string()),
+      alternatives: zod.array(zod.string()),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a workout set you own
+ */
+export const DeleteWorkoutSetParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+/**
+ * @summary Clone a set into a new draft owned by the current user
+ */
+export const DuplicateWorkoutSetParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const duplicateWorkoutSetResponseRoundsItemExerciseDifficultyMax = 3;
+
+export const duplicateWorkoutSetResponseRoundsItemExerciseClubbaTagsMax = 6;
+
+export const DuplicateWorkoutSetResponse = zod.object({
+  id: zod.string(),
+  ownerId: zod.string(),
+  scope: zod.enum(["member", "coach"]),
+  name: zod.string(),
+  outcome: zod.enum(["strength", "cardio", "hybrid"]),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  format: zod
+    .enum([
+      "tabata",
+      "monsters",
+      "pyramids",
+      "amrap",
+      "circuits",
+      "pattern_runs",
+      "emom",
+      "vines",
+      "game",
+      "partner",
+      "competition",
+    ])
+    .describe(
+      "Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.\n",
+    ),
+  workSeconds: zod.number(),
+  restSeconds: zod.number(),
+  totalRounds: zod.number(),
+  published: zod.boolean(),
+  canEdit: zod.boolean(),
+  rounds: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      exerciseId: zod.string(),
+      exercise: zod.object({
+        id: zod.string(),
+        name: zod.string(),
+        category: zod.enum(["cardio", "strength", "hybrid"]),
+        pattern: zod.enum([
+          "push",
+          "pull",
+          "squat",
+          "hinge",
+          "core",
+          "carry",
+          "locomotion",
+          "jump",
+          "full_body",
+        ]),
+        equipment: zod.array(
+          zod.enum([
+            "bodyweight",
+            "dumbbells",
+            "kettlebell",
+            "bands",
+            "pullupbar",
+            "box",
+            "jumprope",
+          ]),
+        ),
+        difficulty: zod
+          .number()
+          .min(1)
+          .max(duplicateWorkoutSetResponseRoundsItemExerciseDifficultyMax),
+        isCompound: zod.boolean(),
+        reps: zod.object({
+          beginner: zod.string(),
+          intermediate: zod.string(),
+          advanced: zod.string(),
+        }),
+        imageUrl: zod.string().nullish(),
+        scaler: zod.string().nullish(),
+        clubbaTags: zod
+          .array(
+            zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]),
+          )
+          .min(1)
+          .max(duplicateWorkoutSetResponseRoundsItemExerciseClubbaTagsMax),
+        cues: zod.array(zod.string()),
+        regressions: zod.array(zod.string()),
+        alternatives: zod.array(zod.string()),
+        isSystem: zod.boolean(),
+        canEdit: zod.boolean(),
+        createdBy: zod.string().nullish(),
+        createdAt: zod.coerce.date().optional(),
+        updatedAt: zod.coerce.date().optional(),
+      }),
+      prescription: zod.object({
+        reps: zod.number(),
+        unit: zod.enum(["reps", "sec", "m", "each"]),
+        loadKg: zod.number().nullish(),
+        notes: zod.string().optional(),
+      }),
+      cues: zod.array(zod.string()),
+      regressions: zod.array(zod.string()),
+      alternatives: zod.array(zod.string()),
+    }),
+  ),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Launch an authored set as today's workout session
+ */
+export const LaunchWorkoutSetParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const LaunchWorkoutSetResponse = zod.object({
+  sessionId: zod.string(),
+  name: zod.string(),
+  focus: zod.string(),
+  rounds: zod.array(
+    zod.object({
+      roundNumber: zod.number(),
+      exercises: zod.array(
+        zod.object({
+          id: zod.string(),
+          name: zod.string(),
+          category: zod.string(),
+          equipment: zod.array(zod.string()),
+          difficulty: zod.number(),
+          isCompound: zod.boolean(),
+          imageUrl: zod.string().optional(),
+          scaler: zod.string().optional(),
+          prescription: zod.object({
+            reps: zod.number(),
+            unit: zod.enum(["reps", "sec", "m", "each"]),
+            loadKg: zod.number().nullish(),
+            notes: zod.string().optional(),
+          }),
+        }),
+      ),
+    }),
+  ),
+  workSeconds: zod.number(),
+  restSeconds: zod.number(),
+  estimatedMinutes: zod.number(),
+  level: zod.enum(["beginner", "intermediate", "advanced"]),
+  goal: zod.enum(["cardio", "strength", "hybrid"]),
 });
 
 /**

@@ -71,6 +71,14 @@ function getRecentWins(history: import('@/context/UserContext').WorkoutHistoryEn
   if (last30Days.length >= 12) wins.push(`${last30Days.length} sessions this month — well above average.`);
   else if (last30Days.length >= 8) wins.push(`${last30Days.length} sessions this month — strong output.`);
 
+  const lastNamedSet = completed
+    .slice()
+    .reverse()
+    .find(h => h.workoutSetName);
+  if (lastNamedSet?.workoutSetName) {
+    wins.push(`Latest set: "${lastNamedSet.workoutSetName}".`);
+  }
+
   return wins;
 }
 

@@ -18,4 +18,7 @@ export interface RecentSession {
   totalRounds: number;
   totalReps: number;
   feedback?: Feedback;
+  /** Source authored Set, if the session was launched from one */
+  workoutSetId?: string | null;
+  workoutSetName?: string | null;
 }

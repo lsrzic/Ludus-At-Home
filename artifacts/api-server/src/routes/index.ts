@@ -10,6 +10,7 @@ import coachRouter from "./coach";
 import subscriptionRouter from "./subscription";
 import webhooksRouter from "./webhooks";
 import exercisesRouter from "./exercises";
+import workoutSetsRouter from "./workout-sets";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(insightsRouter);
 router.use(coachRouter);
 router.use(subscriptionRouter);
 router.use(exercisesRouter);
+router.use(workoutSetsRouter);
 
 export default router;

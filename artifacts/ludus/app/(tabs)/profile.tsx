@@ -241,6 +241,31 @@ export default function ProfileScreen() {
             />
             <Divider />
             <ActionRow
+              icon="zap"
+              label="My workouts"
+              sublabel="Personal Tabata Sets"
+              onPress={() => router.push('/my-workouts' as never)}
+            />
+            <Divider />
+            <ActionRow
+              icon="users"
+              label="Browse coach sets"
+              sublabel="Published Sets from coaches"
+              onPress={() => router.push('/browse-coach-sets' as never)}
+            />
+            {profile?.role === 'coach' && (
+              <>
+                <Divider />
+                <ActionRow
+                  icon="feather"
+                  label="Coach's Corner"
+                  sublabel="Author Sets with cues & regressions"
+                  onPress={() => router.push('/coach-workouts' as never)}
+                />
+              </>
+            )}
+            <Divider />
+            <ActionRow
               icon="credit-card"
               label={subView.label}
               sublabel={subView.sublabel}

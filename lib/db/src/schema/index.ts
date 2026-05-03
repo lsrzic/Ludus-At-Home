@@ -10,3 +10,5 @@ export * from "./messages";
 export * from "./coach_cache";
 export * from "./subscriptions";
 export * from "./exercises";
+export * from "./workout_sets";
+export * from "./workout_set_rounds";

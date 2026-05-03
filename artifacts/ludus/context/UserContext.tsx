@@ -72,6 +72,8 @@ export interface WorkoutHistoryEntry {
   durationSeconds: number;
   completed: boolean;
   feedback?: 'too_hard' | 'just_right' | 'too_easy';
+  workoutSetId?: string | null;
+  workoutSetName?: string | null;
 }
 
 export interface SessionExerciseResult {
@@ -150,6 +152,8 @@ function recentSessionToHistory(s: RecentSession): WorkoutHistoryEntry {
     durationSeconds: s.durationSeconds,
     completed: s.completed,
     feedback: s.feedback as WorkoutHistoryEntry['feedback'],
+    workoutSetId: s.workoutSetId ?? null,
+    workoutSetName: s.workoutSetName ?? null,
   };
 }
 

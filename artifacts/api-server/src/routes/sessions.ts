@@ -76,6 +76,8 @@ router.get("/sessions/recent", async (req, res, next) => {
         totalRounds: s.totalRounds ?? 0,
         totalReps: s.totalReps ?? 0,
         feedback: s.feedback ?? undefined,
+        workoutSetId: s.workoutSetId ?? null,
+        workoutSetName: s.workoutSetName ?? null,
       })),
     });
   } catch (err) { next(err); }

@@ -418,6 +418,9 @@ export interface RecentSession {
   totalRounds: number;
   totalReps: number;
   feedback?: Feedback;
+  /** Source authored Set, if the session was launched from one */
+  workoutSetId?: string | null;
+  workoutSetName?: string | null;
 }
 
 export interface PlannedDay {
@@ -577,6 +580,121 @@ export interface ChatReply {
   source: ChatReplySource;
 }
 
+export type WorkoutSetScope =
+  (typeof WorkoutSetScope)[keyof typeof WorkoutSetScope];
+
+export const WorkoutSetScope = {
+  member: "member",
+  coach: "coach",
+} as const;
+
+export type WorkoutSetOutcome =
+  (typeof WorkoutSetOutcome)[keyof typeof WorkoutSetOutcome];
+
+export const WorkoutSetOutcome = {
+  strength: "strength",
+  cardio: "cardio",
+  hybrid: "hybrid",
+} as const;
+
+/**
+ * Ludus framework set format. Only `tabata` is implemented in v1; the other values exist so coaches can request them and the server can gate them behind Pro entitlement.
+
+ */
+export type WorkoutSetFormat =
+  (typeof WorkoutSetFormat)[keyof typeof WorkoutSetFormat];
+
+export const WorkoutSetFormat = {
+  tabata: "tabata",
+  monsters: "monsters",
+  pyramids: "pyramids",
+  amrap: "amrap",
+  circuits: "circuits",
+  pattern_runs: "pattern_runs",
+  emom: "emom",
+  vines: "vines",
+  game: "game",
+  partner: "partner",
+  competition: "competition",
+} as const;
+
+/**
+ * @nullable
+ */
+export type WorkoutSetRoundInputPrescribedUnit =
+  | (typeof WorkoutSetRoundInputPrescribedUnit)[keyof typeof WorkoutSetRoundInputPrescribedUnit]
+  | null;
+
+export const WorkoutSetRoundInputPrescribedUnit = {
+  reps: "reps",
+  sec: "sec",
+  m: "m",
+  each: "each",
+} as const;
+
+export interface WorkoutSetRoundInput {
+  /** @minimum 1 */
+  roundNumber: number;
+  exerciseId: string;
+  /**
+   * @minimum 1
+   * @maximum 2000
+   * @nullable
+   */
+  prescribedReps?: number | null;
+  /** @nullable */
+  prescribedUnit?: WorkoutSetRoundInputPrescribedUnit;
+  cues?: string[];
+  regressions?: string[];
+  alternatives?: string[];
+}
+
+export interface WorkoutSetRound {
+  roundNumber: number;
+  exerciseId: string;
+  exercise: ExerciseLibraryItem;
+  prescription: Prescription;
+  cues: string[];
+  regressions: string[];
+  alternatives: string[];
+}
+
+export interface WorkoutSet {
+  id: string;
+  ownerId: string;
+  scope: WorkoutSetScope;
+  name: string;
+  outcome: WorkoutSetOutcome;
+  level: LevelType;
+  format: WorkoutSetFormat;
+  workSeconds: number;
+  restSeconds: number;
+  totalRounds: number;
+  published: boolean;
+  canEdit: boolean;
+  rounds: WorkoutSetRound[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkoutSetInput {
+  scope: WorkoutSetScope;
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  name: string;
+  outcome: WorkoutSetOutcome;
+  level: LevelType;
+  format: WorkoutSetFormat;
+  published?: boolean;
+  /**
+   * @minItems 1
+   * @maxItems 30
+   */
+  rounds: WorkoutSetRoundInput[];
+}
+
 export type ListRecentSessionsParams = {
   /**
    * @minimum 1
@@ -612,4 +730,20 @@ export const ListExercisesCategory = {
 
 export type ListExercises200 = {
   exercises: ExerciseLibraryItem[];
+};
+
+export type ListWorkoutSetsParams = {
+  scope?: WorkoutSetScope;
+};
+
+export type ListWorkoutSets200 = {
+  sets: WorkoutSet[];
+};
+
+export type ListCoachWorkoutSetsParams = {
+  published?: boolean;
+};
+
+export type ListCoachWorkoutSets200 = {
+  sets: WorkoutSet[];
 };
