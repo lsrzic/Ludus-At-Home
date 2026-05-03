@@ -49,6 +49,7 @@ export const SubmitOnboardingResponse = zod.object({
   planFocus: zod.string(),
   coachSignOff: zod.string(),
   onboardingComplete: zod.boolean(),
+  role: zod.enum(["member", "coach"]),
 });
 
 /**
@@ -77,6 +78,7 @@ export const GetProfileResponse = zod.object({
   planFocus: zod.string(),
   coachSignOff: zod.string(),
   onboardingComplete: zod.boolean(),
+  role: zod.enum(["member", "coach"]),
 });
 
 /**
@@ -412,6 +414,376 @@ export const GetSubscriptionResponse = zod.object({
   renewsAt: zod.coerce.date().nullish(),
   willRenew: zod.boolean(),
   isPaid: zod.boolean(),
+});
+
+/**
+ * @summary List exercises (system + user-owned), with filters
+ */
+export const listExercisesQueryDifficultyMax = 3;
+
+export const ListExercisesQueryParams = zod.object({
+  clubba: zod
+    .enum(["crawl", "lower", "upper", "back", "burpees", "abs"])
+    .optional(),
+  equipment: zod
+    .enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ])
+    .optional(),
+  difficulty: zod.coerce
+    .number()
+    .min(1)
+    .max(listExercisesQueryDifficultyMax)
+    .optional(),
+  category: zod.enum(["cardio", "strength", "hybrid"]).optional(),
+  search: zod.coerce.string().optional(),
+});
+
+export const listExercisesResponseExercisesItemDifficultyMax = 3;
+
+export const listExercisesResponseExercisesItemClubbaTagsMax = 6;
+
+export const ListExercisesResponse = zod.object({
+  exercises: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      category: zod.enum(["cardio", "strength", "hybrid"]),
+      pattern: zod.enum([
+        "push",
+        "pull",
+        "squat",
+        "hinge",
+        "core",
+        "carry",
+        "locomotion",
+        "jump",
+        "full_body",
+      ]),
+      equipment: zod.array(
+        zod.enum([
+          "bodyweight",
+          "dumbbells",
+          "kettlebell",
+          "bands",
+          "pullupbar",
+          "box",
+          "jumprope",
+        ]),
+      ),
+      difficulty: zod
+        .number()
+        .min(1)
+        .max(listExercisesResponseExercisesItemDifficultyMax),
+      isCompound: zod.boolean(),
+      reps: zod.object({
+        beginner: zod.string(),
+        intermediate: zod.string(),
+        advanced: zod.string(),
+      }),
+      imageUrl: zod.string().nullish(),
+      scaler: zod.string().nullish(),
+      clubbaTags: zod
+        .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+        .min(1)
+        .max(listExercisesResponseExercisesItemClubbaTagsMax),
+      cues: zod.array(zod.string()),
+      regressions: zod.array(zod.string()),
+      alternatives: zod.array(zod.string()),
+      isSystem: zod.boolean(),
+      canEdit: zod.boolean(),
+      createdBy: zod.string().nullish(),
+      createdAt: zod.coerce.date().optional(),
+      updatedAt: zod.coerce.date().optional(),
+    }),
+  ),
+});
+
+/**
+ * @summary Create a user-owned exercise (Pro only)
+ */
+export const createExerciseBodyNameMax = 80;
+
+export const createExerciseBodyDifficultyMax = 3;
+
+export const createExerciseBodyClubbaTagsMax = 6;
+
+export const CreateExerciseBody = zod.object({
+  name: zod.string().min(1).max(createExerciseBodyNameMax),
+  category: zod.enum(["cardio", "strength", "hybrid"]),
+  pattern: zod.enum([
+    "push",
+    "pull",
+    "squat",
+    "hinge",
+    "core",
+    "carry",
+    "locomotion",
+    "jump",
+    "full_body",
+  ]),
+  equipment: zod.array(
+    zod.enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ]),
+  ),
+  difficulty: zod.number().min(1).max(createExerciseBodyDifficultyMax),
+  isCompound: zod.boolean(),
+  reps: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+  imageUrl: zod.string().nullish(),
+  scaler: zod.string().nullish(),
+  clubbaTags: zod
+    .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+    .min(1)
+    .max(createExerciseBodyClubbaTagsMax),
+  cues: zod.array(zod.string()).optional(),
+  regressions: zod.array(zod.string()).optional(),
+  alternatives: zod.array(zod.string()).optional(),
+});
+
+export const createExerciseResponseDifficultyMax = 3;
+
+export const createExerciseResponseClubbaTagsMax = 6;
+
+export const CreateExerciseResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.enum(["cardio", "strength", "hybrid"]),
+  pattern: zod.enum([
+    "push",
+    "pull",
+    "squat",
+    "hinge",
+    "core",
+    "carry",
+    "locomotion",
+    "jump",
+    "full_body",
+  ]),
+  equipment: zod.array(
+    zod.enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ]),
+  ),
+  difficulty: zod.number().min(1).max(createExerciseResponseDifficultyMax),
+  isCompound: zod.boolean(),
+  reps: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+  imageUrl: zod.string().nullish(),
+  scaler: zod.string().nullish(),
+  clubbaTags: zod
+    .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+    .min(1)
+    .max(createExerciseResponseClubbaTagsMax),
+  cues: zod.array(zod.string()),
+  regressions: zod.array(zod.string()),
+  alternatives: zod.array(zod.string()),
+  isSystem: zod.boolean(),
+  canEdit: zod.boolean(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Get one exercise by id
+ */
+export const GetExerciseByIdParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const getExerciseByIdResponseDifficultyMax = 3;
+
+export const getExerciseByIdResponseClubbaTagsMax = 6;
+
+export const GetExerciseByIdResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.enum(["cardio", "strength", "hybrid"]),
+  pattern: zod.enum([
+    "push",
+    "pull",
+    "squat",
+    "hinge",
+    "core",
+    "carry",
+    "locomotion",
+    "jump",
+    "full_body",
+  ]),
+  equipment: zod.array(
+    zod.enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ]),
+  ),
+  difficulty: zod.number().min(1).max(getExerciseByIdResponseDifficultyMax),
+  isCompound: zod.boolean(),
+  reps: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+  imageUrl: zod.string().nullish(),
+  scaler: zod.string().nullish(),
+  clubbaTags: zod
+    .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+    .min(1)
+    .max(getExerciseByIdResponseClubbaTagsMax),
+  cues: zod.array(zod.string()),
+  regressions: zod.array(zod.string()),
+  alternatives: zod.array(zod.string()),
+  isSystem: zod.boolean(),
+  canEdit: zod.boolean(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Update a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const UpdateExerciseParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const updateExerciseBodyNameMax = 80;
+
+export const updateExerciseBodyDifficultyMax = 3;
+
+export const updateExerciseBodyClubbaTagsMax = 6;
+
+export const UpdateExerciseBody = zod.object({
+  name: zod.string().min(1).max(updateExerciseBodyNameMax),
+  category: zod.enum(["cardio", "strength", "hybrid"]),
+  pattern: zod.enum([
+    "push",
+    "pull",
+    "squat",
+    "hinge",
+    "core",
+    "carry",
+    "locomotion",
+    "jump",
+    "full_body",
+  ]),
+  equipment: zod.array(
+    zod.enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ]),
+  ),
+  difficulty: zod.number().min(1).max(updateExerciseBodyDifficultyMax),
+  isCompound: zod.boolean(),
+  reps: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+  imageUrl: zod.string().nullish(),
+  scaler: zod.string().nullish(),
+  clubbaTags: zod
+    .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+    .min(1)
+    .max(updateExerciseBodyClubbaTagsMax),
+  cues: zod.array(zod.string()).optional(),
+  regressions: zod.array(zod.string()).optional(),
+  alternatives: zod.array(zod.string()).optional(),
+});
+
+export const updateExerciseResponseDifficultyMax = 3;
+
+export const updateExerciseResponseClubbaTagsMax = 6;
+
+export const UpdateExerciseResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  category: zod.enum(["cardio", "strength", "hybrid"]),
+  pattern: zod.enum([
+    "push",
+    "pull",
+    "squat",
+    "hinge",
+    "core",
+    "carry",
+    "locomotion",
+    "jump",
+    "full_body",
+  ]),
+  equipment: zod.array(
+    zod.enum([
+      "bodyweight",
+      "dumbbells",
+      "kettlebell",
+      "bands",
+      "pullupbar",
+      "box",
+      "jumprope",
+    ]),
+  ),
+  difficulty: zod.number().min(1).max(updateExerciseResponseDifficultyMax),
+  isCompound: zod.boolean(),
+  reps: zod.object({
+    beginner: zod.string(),
+    intermediate: zod.string(),
+    advanced: zod.string(),
+  }),
+  imageUrl: zod.string().nullish(),
+  scaler: zod.string().nullish(),
+  clubbaTags: zod
+    .array(zod.enum(["crawl", "lower", "upper", "back", "burpees", "abs"]))
+    .min(1)
+    .max(updateExerciseResponseClubbaTagsMax),
+  cues: zod.array(zod.string()),
+  regressions: zod.array(zod.string()),
+  alternatives: zod.array(zod.string()),
+  isSystem: zod.boolean(),
+  canEdit: zod.boolean(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.coerce.date().optional(),
+  updatedAt: zod.coerce.date().optional(),
+});
+
+/**
+ * @summary Delete a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const DeleteExerciseParams = zod.object({
+  id: zod.coerce.string(),
 });
 
 /**

@@ -38,6 +38,7 @@ export default function TabsLayout() {
       <Stack.Screen name="this-week" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="exercise-manager" options={{ animation: 'slide_from_right' }} />
     </Stack>
       </WorkoutProvider>
     </UserProvider>

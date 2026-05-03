@@ -9,3 +9,4 @@ export * from "./conversations";
 export * from "./messages";
 export * from "./coach_cache";
 export * from "./subscriptions";
+export * from "./exercises";

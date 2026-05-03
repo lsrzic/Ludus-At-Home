@@ -9,6 +9,7 @@ import type { EquipmentType } from "./equipmentType";
 import type { GoalType } from "./goalType";
 import type { LevelType } from "./levelType";
 import type { TierType } from "./tierType";
+import type { UserRole } from "./userRole";
 
 export interface Profile {
   name: string;
@@ -23,4 +24,5 @@ export interface Profile {
   planFocus: string;
   coachSignOff: string;
   onboardingComplete: boolean;
+  role: UserRole;
 }

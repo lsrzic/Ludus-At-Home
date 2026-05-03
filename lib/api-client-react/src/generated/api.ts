@@ -23,11 +23,15 @@ import type {
   CoachDebrief,
   CompleteSessionInput,
   DebriefInput,
+  ExerciseInput,
+  ExerciseLibraryItem,
   FeedbackInput,
   GenerateWorkoutInput,
   HealthStatus,
   ImportSessionsInput,
   ImportSessionsResult,
+  ListExercises200,
+  ListExercisesParams,
   ListRecentSessions200,
   ListRecentSessionsParams,
   OnboardingInput,
@@ -1411,6 +1415,444 @@ export function useGetSubscription<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary List exercises (system + user-owned), with filters
+ */
+export const getListExercisesUrl = (params?: ListExercisesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/exercises?${stringifiedParams}`
+    : `/api/exercises`;
+};
+
+export const listExercises = async (
+  params?: ListExercisesParams,
+  options?: RequestInit,
+): Promise<ListExercises200> => {
+  return customFetch<ListExercises200>(getListExercisesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListExercisesQueryKey = (params?: ListExercisesParams) => {
+  return [`/api/exercises`, ...(params ? [params] : [])] as const;
+};
+
+export const getListExercisesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listExercises>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListExercisesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listExercises>>> = ({
+    signal,
+  }) => listExercises(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listExercises>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListExercisesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listExercises>>
+>;
+export type ListExercisesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List exercises (system + user-owned), with filters
+ */
+
+export function useListExercises<
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listExercises>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListExercisesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a user-owned exercise (Pro only)
+ */
+export const getCreateExerciseUrl = () => {
+  return `/api/exercises`;
+};
+
+export const createExercise = async (
+  exerciseInput: ExerciseInput,
+  options?: RequestInit,
+): Promise<ExerciseLibraryItem> => {
+  return customFetch<ExerciseLibraryItem>(getCreateExerciseUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(exerciseInput),
+  });
+};
+
+export const getCreateExerciseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createExercise>>,
+    TError,
+    { data: BodyType<ExerciseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createExercise>>,
+  TError,
+  { data: BodyType<ExerciseInput> },
+  TContext
+> => {
+  const mutationKey = ["createExercise"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createExercise>>,
+    { data: BodyType<ExerciseInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createExercise(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateExerciseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createExercise>>
+>;
+export type CreateExerciseMutationBody = BodyType<ExerciseInput>;
+export type CreateExerciseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a user-owned exercise (Pro only)
+ */
+export const useCreateExercise = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createExercise>>,
+    TError,
+    { data: BodyType<ExerciseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createExercise>>,
+  TError,
+  { data: BodyType<ExerciseInput> },
+  TContext
+> => {
+  return useMutation(getCreateExerciseMutationOptions(options));
+};
+
+/**
+ * @summary Get one exercise by id
+ */
+export const getGetExerciseByIdUrl = (id: string) => {
+  return `/api/exercises/${id}`;
+};
+
+export const getExerciseById = async (
+  id: string,
+  options?: RequestInit,
+): Promise<ExerciseLibraryItem> => {
+  return customFetch<ExerciseLibraryItem>(getGetExerciseByIdUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetExerciseByIdQueryKey = (id: string) => {
+  return [`/api/exercises/${id}`] as const;
+};
+
+export const getGetExerciseByIdQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExerciseById>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExerciseById>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetExerciseByIdQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getExerciseById>>> = ({
+    signal,
+  }) => getExerciseById(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getExerciseById>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetExerciseByIdQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getExerciseById>>
+>;
+export type GetExerciseByIdQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get one exercise by id
+ */
+
+export function useGetExerciseById<
+  TData = Awaited<ReturnType<typeof getExerciseById>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getExerciseById>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetExerciseByIdQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const getUpdateExerciseUrl = (id: string) => {
+  return `/api/exercises/${id}`;
+};
+
+export const updateExercise = async (
+  id: string,
+  exerciseInput: ExerciseInput,
+  options?: RequestInit,
+): Promise<ExerciseLibraryItem> => {
+  return customFetch<ExerciseLibraryItem>(getUpdateExerciseUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(exerciseInput),
+  });
+};
+
+export const getUpdateExerciseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateExercise>>,
+    TError,
+    { id: string; data: BodyType<ExerciseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateExercise>>,
+  TError,
+  { id: string; data: BodyType<ExerciseInput> },
+  TContext
+> => {
+  const mutationKey = ["updateExercise"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateExercise>>,
+    { id: string; data: BodyType<ExerciseInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateExercise(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateExerciseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateExercise>>
+>;
+export type UpdateExerciseMutationBody = BodyType<ExerciseInput>;
+export type UpdateExerciseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const useUpdateExercise = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateExercise>>,
+    TError,
+    { id: string; data: BodyType<ExerciseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateExercise>>,
+  TError,
+  { id: string; data: BodyType<ExerciseInput> },
+  TContext
+> => {
+  return useMutation(getUpdateExerciseMutationOptions(options));
+};
+
+/**
+ * @summary Delete a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const getDeleteExerciseUrl = (id: string) => {
+  return `/api/exercises/${id}`;
+};
+
+export const deleteExercise = async (
+  id: string,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteExerciseUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteExerciseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteExercise>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteExercise>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["deleteExercise"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteExercise>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteExercise(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteExerciseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteExercise>>
+>;
+
+export type DeleteExerciseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a user-owned exercise (Pro only, system rows are read-only)
+ */
+export const useDeleteExercise = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteExercise>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteExercise>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getDeleteExerciseMutationOptions(options));
+};
 
 /**
  * @summary Conversational coach reply with full context

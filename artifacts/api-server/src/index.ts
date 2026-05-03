@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { seedSystemExercises } from "./lib/exercisesSeed";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +23,7 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  // Best-effort seed of the system exercise catalog. Idempotent and safe to
+  // re-run; user-owned exercises are untouched.
+  seedSystemExercises().catch((e) => logger.error({ err: e }, "seed failed"));
 });

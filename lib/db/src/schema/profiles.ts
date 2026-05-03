@@ -18,6 +18,7 @@ export const profiles = pgTable("profiles", {
   planFocus: text("plan_focus").notNull(),
   coachSignOff: text("coach_sign_off").notNull(),
   onboardingComplete: boolean("onboarding_complete").notNull().default(true),
+  role: text("role").notNull().default("member"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

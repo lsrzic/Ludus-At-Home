@@ -17,6 +17,7 @@ tags:
   - name: performance
   - name: coach
   - name: subscription
+  - name: exercises
 security:
   - bearerAuth: []
 paths:
@@ -303,6 +304,114 @@ paths:
               schema:
                 $ref: "#/components/schemas/Subscription"
 
+  /exercises:
+    get:
+      operationId: listExercises
+      tags: [exercises]
+      summary: List exercises (system + user-owned), with filters
+      parameters:
+        - name: clubba
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/ClubbaTag"
+        - name: equipment
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/EquipmentType"
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 3
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [cardio, strength, hybrid]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Exercises
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [exercises]
+                properties:
+                  exercises:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ExerciseLibraryItem"
+    post:
+      operationId: createExercise
+      tags: [exercises]
+      summary: Create a user-owned exercise (Pro only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseInput"
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseLibraryItem"
+
+  /exercises/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getExerciseById
+      tags: [exercises]
+      summary: Get one exercise by id
+      responses:
+        "200":
+          description: Exercise
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseLibraryItem"
+    patch:
+      operationId: updateExercise
+      tags: [exercises]
+      summary: Update a user-owned exercise (Pro only, system rows are read-only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseLibraryItem"
+    delete:
+      operationId: deleteExercise
+      tags: [exercises]
+      summary: Delete a user-owned exercise (Pro only, system rows are read-only)
+      responses:
+        "204":
+          description: Deleted
+
   /coach/chat:
     post:
       operationId: coachChat
@@ -382,7 +491,7 @@ components:
 
     Profile:
       type: object
-      required: [name, level, goal, equipment, tier, trainingDays, sessionDuration, primaryGoal, planSummary, planFocus, coachSignOff, onboardingComplete]
+      required: [name, level, goal, equipment, tier, trainingDays, sessionDuration, primaryGoal, planSummary, planFocus, coachSignOff, onboardingComplete, role]
       properties:
         name:
           type: string
@@ -410,6 +519,151 @@ components:
           type: string
         onboardingComplete:
           type: boolean
+        role:
+          $ref: "#/components/schemas/UserRole"
+
+    UserRole:
+      type: string
+      enum: [member, coach]
+
+    ClubbaTag:
+      type: string
+      enum: [crawl, lower, upper, back, burpees, abs]
+
+    ExerciseRepsByLevel:
+      type: object
+      required: [beginner, intermediate, advanced]
+      properties:
+        beginner:
+          type: string
+        intermediate:
+          type: string
+        advanced:
+          type: string
+
+    ExerciseLibraryItem:
+      type: object
+      required:
+        - id
+        - name
+        - category
+        - pattern
+        - equipment
+        - difficulty
+        - isCompound
+        - reps
+        - clubbaTags
+        - cues
+        - regressions
+        - alternatives
+        - isSystem
+        - canEdit
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+          enum: [cardio, strength, hybrid]
+        pattern:
+          type: string
+          enum: [push, pull, squat, hinge, core, carry, locomotion, jump, full_body]
+        equipment:
+          type: array
+          items:
+            $ref: "#/components/schemas/EquipmentType"
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 3
+        isCompound:
+          type: boolean
+        reps:
+          $ref: "#/components/schemas/ExerciseRepsByLevel"
+        imageUrl:
+          type: ["string", "null"]
+        scaler:
+          type: ["string", "null"]
+        clubbaTags:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ClubbaTag"
+        cues:
+          type: array
+          items:
+            type: string
+        regressions:
+          type: array
+          items:
+            type: string
+        alternatives:
+          type: array
+          items:
+            type: string
+        isSystem:
+          type: boolean
+        canEdit:
+          type: boolean
+        createdBy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ExerciseInput:
+      type: object
+      required: [name, category, pattern, equipment, difficulty, isCompound, reps, clubbaTags]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        category:
+          type: string
+          enum: [cardio, strength, hybrid]
+        pattern:
+          type: string
+          enum: [push, pull, squat, hinge, core, carry, locomotion, jump, full_body]
+        equipment:
+          type: array
+          items:
+            $ref: "#/components/schemas/EquipmentType"
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 3
+        isCompound:
+          type: boolean
+        reps:
+          $ref: "#/components/schemas/ExerciseRepsByLevel"
+        imageUrl:
+          type: ["string", "null"]
+        scaler:
+          type: ["string", "null"]
+        clubbaTags:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            $ref: "#/components/schemas/ClubbaTag"
+        cues:
+          type: array
+          items:
+            type: string
+        regressions:
+          type: array
+          items:
+            type: string
+        alternatives:
+          type: array
+          items:
+            type: string
 
     Exercise:
       type: object

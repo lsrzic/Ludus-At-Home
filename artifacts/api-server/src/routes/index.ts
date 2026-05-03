@@ -9,6 +9,7 @@ import insightsRouter from "./insights";
 import coachRouter from "./coach";
 import subscriptionRouter from "./subscription";
 import webhooksRouter from "./webhooks";
+import exercisesRouter from "./exercises";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(planRouter);
 router.use(insightsRouter);
 router.use(coachRouter);
 router.use(subscriptionRouter);
+router.use(exercisesRouter);
 
 export default router;

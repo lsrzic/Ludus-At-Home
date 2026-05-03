@@ -48,6 +48,7 @@ export interface UserProfile {
   primaryGoal?: PrimaryGoalType;
   onboardingSkipped?: boolean;
   onboardingCompletedAt?: number;
+  role?: 'member' | 'coach';
 }
 
 export interface WorkoutHistoryEntry {
@@ -121,6 +122,7 @@ function apiProfileToLocal(p: ApiProfile): UserProfile {
     planSummary: p.planSummary ?? undefined,
     planFocus: p.planFocus ?? undefined,
     coachSignOff: p.coachSignOff ?? undefined,
+    role: (p.role === 'coach' ? 'coach' : 'member') as 'member' | 'coach',
   };
 }
 

@@ -109,6 +109,13 @@ export interface OnboardingInput {
   sessionDuration: OnboardingInputSessionDuration;
 }
 
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
+
+export const UserRole = {
+  member: "member",
+  coach: "coach",
+} as const;
+
 export interface Profile {
   name: string;
   level: LevelType;
@@ -122,6 +129,135 @@ export interface Profile {
   planFocus: string;
   coachSignOff: string;
   onboardingComplete: boolean;
+  role: UserRole;
+}
+
+export type ClubbaTag = (typeof ClubbaTag)[keyof typeof ClubbaTag];
+
+export const ClubbaTag = {
+  crawl: "crawl",
+  lower: "lower",
+  upper: "upper",
+  back: "back",
+  burpees: "burpees",
+  abs: "abs",
+} as const;
+
+export interface ExerciseRepsByLevel {
+  beginner: string;
+  intermediate: string;
+  advanced: string;
+}
+
+export type ExerciseLibraryItemCategory =
+  (typeof ExerciseLibraryItemCategory)[keyof typeof ExerciseLibraryItemCategory];
+
+export const ExerciseLibraryItemCategory = {
+  cardio: "cardio",
+  strength: "strength",
+  hybrid: "hybrid",
+} as const;
+
+export type ExerciseLibraryItemPattern =
+  (typeof ExerciseLibraryItemPattern)[keyof typeof ExerciseLibraryItemPattern];
+
+export const ExerciseLibraryItemPattern = {
+  push: "push",
+  pull: "pull",
+  squat: "squat",
+  hinge: "hinge",
+  core: "core",
+  carry: "carry",
+  locomotion: "locomotion",
+  jump: "jump",
+  full_body: "full_body",
+} as const;
+
+export interface ExerciseLibraryItem {
+  id: string;
+  name: string;
+  category: ExerciseLibraryItemCategory;
+  pattern: ExerciseLibraryItemPattern;
+  equipment: EquipmentType[];
+  /**
+   * @minimum 1
+   * @maximum 3
+   */
+  difficulty: number;
+  isCompound: boolean;
+  reps: ExerciseRepsByLevel;
+  /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
+  scaler?: string | null;
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  clubbaTags: ClubbaTag[];
+  cues: string[];
+  regressions: string[];
+  alternatives: string[];
+  isSystem: boolean;
+  canEdit: boolean;
+  /** @nullable */
+  createdBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type ExerciseInputCategory =
+  (typeof ExerciseInputCategory)[keyof typeof ExerciseInputCategory];
+
+export const ExerciseInputCategory = {
+  cardio: "cardio",
+  strength: "strength",
+  hybrid: "hybrid",
+} as const;
+
+export type ExerciseInputPattern =
+  (typeof ExerciseInputPattern)[keyof typeof ExerciseInputPattern];
+
+export const ExerciseInputPattern = {
+  push: "push",
+  pull: "pull",
+  squat: "squat",
+  hinge: "hinge",
+  core: "core",
+  carry: "carry",
+  locomotion: "locomotion",
+  jump: "jump",
+  full_body: "full_body",
+} as const;
+
+export interface ExerciseInput {
+  /**
+   * @minLength 1
+   * @maxLength 80
+   */
+  name: string;
+  category: ExerciseInputCategory;
+  pattern: ExerciseInputPattern;
+  equipment: EquipmentType[];
+  /**
+   * @minimum 1
+   * @maximum 3
+   */
+  difficulty: number;
+  isCompound: boolean;
+  reps: ExerciseRepsByLevel;
+  /** @nullable */
+  imageUrl?: string | null;
+  /** @nullable */
+  scaler?: string | null;
+  /**
+   * @minItems 1
+   * @maxItems 6
+   */
+  clubbaTags: ClubbaTag[];
+  cues?: string[];
+  regressions?: string[];
+  alternatives?: string[];
 }
 
 export type PrescriptionUnit =
@@ -432,4 +568,29 @@ export type ListRecentSessionsParams = {
 
 export type ListRecentSessions200 = {
   sessions: RecentSession[];
+};
+
+export type ListExercisesParams = {
+  clubba?: ClubbaTag;
+  equipment?: EquipmentType;
+  /**
+   * @minimum 1
+   * @maximum 3
+   */
+  difficulty?: number;
+  category?: ListExercisesCategory;
+  search?: string;
+};
+
+export type ListExercisesCategory =
+  (typeof ListExercisesCategory)[keyof typeof ListExercisesCategory];
+
+export const ListExercisesCategory = {
+  cardio: "cardio",
+  strength: "strength",
+  hybrid: "hybrid",
+} as const;
+
+export type ListExercises200 = {
+  exercises: ExerciseLibraryItem[];
 };

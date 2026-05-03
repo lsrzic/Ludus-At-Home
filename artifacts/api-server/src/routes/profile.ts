@@ -40,6 +40,7 @@ function profileToResponse(p: typeof profiles.$inferSelect) {
     planFocus: p.planFocus,
     coachSignOff: p.coachSignOff,
     onboardingComplete: p.onboardingComplete,
+    role: (p.role === "coach" ? "coach" : "member") as "member" | "coach",
   };
 }
 
