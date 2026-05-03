@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
@@ -18,6 +18,7 @@ import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
+import CoachChatSheet from '@/components/CoachChatSheet';
 import { useUser } from '@/context/UserContext';
 import {
   useGetWeekPlan,
@@ -87,6 +88,7 @@ export default function HomeScreen() {
   const topPad = Platform.OS === 'web' ? 67 : insets.top;
 
   const ctaScale = useRef(new Animated.Value(1)).current;
+  const [chatOpen, setChatOpen] = useState(false);
 
   const handleCtaPressIn = () => {
     Animated.spring(ctaScale, { toValue: 0.97, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
@@ -157,10 +159,21 @@ export default function HomeScreen() {
         </View>
 
         {brief && (
-          <View style={styles.briefCard}>
-            <Text style={styles.briefLabel}>COACH L</Text>
+          <Pressable
+            onPress={() => setChatOpen(true)}
+            style={({ pressed }) => [styles.briefCard, pressed && { opacity: 0.85 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Open chat with Coach L"
+          >
+            <View style={styles.briefHeaderRow}>
+              <Text style={styles.briefLabel}>COACH L</Text>
+              <View style={styles.briefAskPill}>
+                <Feather name="message-circle" size={12} color={Colors.gold} />
+                <Text style={styles.briefAskText}>ASK</Text>
+              </View>
+            </View>
             <Text style={styles.briefText} numberOfLines={4}>{brief}</Text>
-          </View>
+          </Pressable>
         )}
 
         {/* ── Stats — bare numbers, no cards ── */}
@@ -267,6 +280,12 @@ export default function HomeScreen() {
       </ScrollView>
 
       <BottomNav />
+
+      <CoachChatSheet
+        visible={chatOpen}
+        onClose={() => setChatOpen(false)}
+        seedMessage={brief}
+      />
     </View>
   );
 }
@@ -357,10 +376,30 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: Colors.glass.baseFill,
   },
+  briefHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   briefLabel: {
     ...Typography.label,
     color: Colors.gold,
     textTransform: 'uppercase',
+  },
+  briefAskPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+  },
+  briefAskText: {
+    ...Typography.label,
+    color: Colors.gold,
+    fontSize: 10,
   },
   briefText: {
     ...Typography.bodyDetail,

@@ -1,11 +1,13 @@
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Platform,
   Pressable,
+  ScrollView,
   StyleProp,
   StyleSheet,
   Text,
@@ -20,6 +22,7 @@ import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing'
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { useGetCoachDebrief } from '@workspace/api-client-react';
+import CoachChatSheet from '@/components/CoachChatSheet';
 
 type Feedback = 'too_hard' | 'just_right' | 'too_easy';
 
@@ -217,6 +220,7 @@ export default function VictoryScreen() {
   const { workout, lastCompleted } = useWorkout();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [donePressed, setDonePressed] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
 
@@ -230,16 +234,9 @@ export default function VictoryScreen() {
   const completedAll = lastCompleted?.completed ?? false;
   const calories = Math.round(duration * 0.13);
 
-  // Fire the AI debrief immediately on mount so the server-side coach copy is
-  // ready by the time the user finishes reading the summary.
+  // Fire the AI debrief only after the user rates the session, so the
+  // server-side coach can factor that rating into its response.
   const debrief = useGetCoachDebrief();
-  const debriefMutate = debrief.mutate;
-  const lastSessionId = lastCompleted?.sessionId;
-  useEffect(() => {
-    if (lastSessionId) {
-      debriefMutate({ data: { sessionId: lastSessionId } });
-    }
-  }, [lastSessionId, debriefMutate]);
   const debriefText = debrief.data?.text ?? null;
 
   const repsDisplay = useCountUp(totalReps, 1400);
@@ -254,10 +251,25 @@ export default function VictoryScreen() {
     ]).start();
   }, []);
 
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const [feedbackSaving, setFeedbackSaving] = useState(false);
+
   const handleFeedback = async (f: Feedback) => {
+    if (feedbackSaving) return;
+    if (feedback !== null && !feedbackError) return;
     setFeedback(f);
-    if (lastCompleted?.sessionId) {
+    setFeedbackError(null);
+    if (!lastCompleted?.sessionId) return;
+    setFeedbackSaving(true);
+    try {
       await submitFeedback(lastCompleted.sessionId, f);
+      // Now that the rating is saved server-side, ask the coach for a
+      // debrief that reflects the completed-and-rated session.
+      debrief.mutate({ data: { sessionId: lastCompleted.sessionId } });
+    } catch {
+      setFeedbackError("Couldn't save your rating. Tap again to retry.");
+    } finally {
+      setFeedbackSaving(false);
     }
   };
 
@@ -275,7 +287,11 @@ export default function VictoryScreen() {
       <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
       <View style={styles.darkOverlay} />
 
-      <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[styles.scrollContent, { paddingTop: topPad, paddingBottom: botPad }]}
+        showsVerticalScrollIndicator={false}
+      >
         <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
           {/* Header */}
@@ -294,11 +310,6 @@ export default function VictoryScreen() {
               {completedAll && (
                 <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
               )}
-              {debriefText && (
-                <Text style={[styles.heroSub, { marginTop: 8 }]} numberOfLines={4}>
-                  {debriefText}
-                </Text>
-              )}
             </View>
           </View>
 
@@ -312,6 +323,43 @@ export default function VictoryScreen() {
             rounds={rounds}
             totalRounds={totalRounds}
           />
+
+          {/* Coach L debrief — appears after rating */}
+          {feedback !== null && !feedbackError && (
+            <View style={styles.debriefCard}>
+              <View style={styles.debriefHeader}>
+                <Text style={styles.debriefLabel}>COACH L · DEBRIEF</Text>
+                {debriefText && (
+                  <Pressable
+                    onPress={() => setChatOpen(true)}
+                    style={({ pressed }) => [styles.debriefAskBtn, pressed && { opacity: 0.6 }]}
+                    accessibilityRole="button"
+                    accessibilityLabel="Talk to Coach L"
+                  >
+                    <Feather name="message-circle" size={12} color={Colors.gold} />
+                    <Text style={styles.debriefAskText}>TALK</Text>
+                  </Pressable>
+                )}
+              </View>
+              {debriefText ? (
+                <Text style={styles.debriefText}>{debriefText}</Text>
+              ) : debrief.isError ? (
+                <Pressable
+                  onPress={() => lastCompleted?.sessionId && debrief.mutate({ data: { sessionId: lastCompleted.sessionId } })}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.debriefError}>
+                    Coach L couldn't reach the line. Tap to retry.
+                  </Text>
+                </Pressable>
+              ) : (
+                <Text style={styles.debriefPending}>Coach L is reviewing your session…</Text>
+              )}
+            </View>
+          )}
+          {feedbackError && (
+            <Text style={styles.debriefError}>{feedbackError}</Text>
+          )}
 
           {/* Feedback */}
           <View style={styles.feedbackSection}>
@@ -364,7 +412,13 @@ export default function VictoryScreen() {
           </Pressable>
 
         </Animated.View>
-      </View>
+      </ScrollView>
+
+      <CoachChatSheet
+        visible={chatOpen}
+        onClose={() => setChatOpen(false)}
+        seedMessage={debriefText}
+      />
     </View>
   );
 }
@@ -383,12 +437,14 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
     paddingHorizontal: H_PAD,
   },
 
   content: {
-    flex: 1,
-    justifyContent: 'center',
     gap: 22,
   },
 
@@ -534,6 +590,55 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 2,
     backgroundColor: Colors.glass.whiteStrong,
+  },
+
+  /* Debrief card */
+  debriefCard: {
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+    borderRadius: CARD_RADIUS,
+    padding: 14,
+    gap: 8,
+    backgroundColor: Colors.glass.baseFill,
+  },
+  debriefHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  debriefLabel: {
+    ...Typography.label,
+    color: Colors.gold,
+    textTransform: 'uppercase',
+  },
+  debriefAskBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+  },
+  debriefAskText: {
+    ...Typography.label,
+    color: Colors.gold,
+    fontSize: 10,
+  },
+  debriefText: {
+    ...Typography.bodyDetail,
+    color: Colors.glass.whiteSkeleton,
+    lineHeight: 22,
+  },
+  debriefPending: {
+    ...Typography.bodyDetail,
+    color: Colors.muted,
+    fontStyle: 'italic',
+  },
+  debriefError: {
+    ...Typography.bodyDetail,
+    color: Colors.danger,
   },
 
   /* Feedback */
