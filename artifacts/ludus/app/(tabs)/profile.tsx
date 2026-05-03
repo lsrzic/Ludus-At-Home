@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useAuth, useUser as useClerkUser } from '@clerk/expo';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Platform,
@@ -18,6 +18,7 @@ import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
+import { useSubscription, type SubscriptionView } from '@/hooks/useSubscription';
 
 const GOAL_LABEL: Record<string, string> = {
   strength: 'Get stronger',
@@ -86,12 +87,88 @@ export default function ProfileScreen() {
     );
   };
 
-  const handleManageSubscription = () => {
+  const subscription = useSubscription();
+  const subView = useSubscriptionDisplay(subscription);
+
+  const openStoreForCurrentSub = () => {
+    const store = subscription.store;
+    // Route by where the subscription was actually purchased, not just the
+    // device platform — a user can be on iOS but have a Stripe-billed sub.
+    if (store === 'app_store') {
+      Linking.openURL('https://apps.apple.com/account/subscriptions').catch(() => {});
+      return;
+    }
+    if (store === 'play_store') {
+      Linking.openURL('https://play.google.com/store/account/subscriptions').catch(() => {});
+      return;
+    }
+    if (store === 'stripe') {
+      Alert.alert(
+        'Manage on the web',
+        'This subscription is billed on the web. Sign in to your account online to update payment, change plan, or cancel.',
+      );
+      return;
+    }
+    if (store === 'promotional') {
+      Alert.alert(
+        'Complimentary access',
+        'This subscription was granted to you and is not billed. Contact support if you need to make a change.',
+      );
+      return;
+    }
+    // unknown / null store — fall back to the device platform store as a best effort.
     if (Platform.OS === 'ios') {
       Linking.openURL('https://apps.apple.com/account/subscriptions').catch(() => {});
     } else if (Platform.OS === 'android') {
       Linking.openURL('https://play.google.com/store/account/subscriptions').catch(() => {});
+    } else {
+      Alert.alert(
+        'Manage subscription',
+        'Open the App Store or Play Store on your phone to manage this subscription.',
+      );
     }
+  };
+
+  const handleManageSubscription = () => {
+    // eslint-disable-next-line no-console
+    console.log('[analytics] profile.subscription_row_tap', {
+      status: subscription.status,
+      action: subView.action,
+      store: subscription.store,
+    });
+    if (subView.action === 'trial') {
+      router.push('/trial' as never);
+      return;
+    }
+    if (subView.action === 'retry') {
+      subscription.refetch().catch(() => {});
+      return;
+    }
+    if (subView.action === 'store') {
+      if (Platform.OS === 'web' && (subscription.store === 'app_store' || subscription.store === 'play_store' || subscription.store == null)) {
+        return;
+      }
+      // Billing issue / paused — explain first, then route on confirm so the
+      // user understands why we're sending them to the store.
+      if (subscription.status === 'in_grace_period' || subscription.status === 'paused') {
+        const message =
+          subscription.status === 'in_grace_period'
+            ? 'There was a problem with your last payment. Update your payment method in the store to keep your subscription active.'
+            : 'Your subscription is paused. Resume it in the store to get back to training.';
+        Alert.alert(
+          subscription.status === 'in_grace_period' ? 'Update payment method' : 'Resume subscription',
+          message,
+          [
+            { text: 'Not now', style: 'cancel' },
+            { text: 'Open store', onPress: openStoreForCurrentSub },
+          ],
+        );
+        return;
+      }
+      openStoreForCurrentSub();
+      return;
+    }
+    // 'none' / 'loading' — do nothing
   };
 
   const handleStartDelete = () => setDeleteStep(1);
@@ -177,10 +254,15 @@ export default function ProfileScreen() {
             <Divider />
             <ActionRow
               icon="credit-card"
-              label="Manage subscription"
-              sublabel={Platform.OS === 'web' ? 'Use the App Store or Play Store on your phone' : 'Opens system subscription manager'}
+              label={subView.label}
+              sublabel={subView.sublabel}
               onPress={handleManageSubscription}
-              disabled={Platform.OS === 'web'}
+              disabled={
+                subView.action === 'none' ||
+                (subView.action === 'store' && Platform.OS === 'web')
+              }
+              loading={subView.action === 'loading'}
+              warning={subView.warning}
             />
             <Divider />
             <ActionRow
@@ -300,6 +382,8 @@ function ActionRow({
   onPress,
   disabled,
   danger,
+  warning,
+  loading,
 }: {
   icon: FeatherIconName;
   label: string;
@@ -307,7 +391,22 @@ function ActionRow({
   onPress: () => void;
   disabled?: boolean;
   danger?: boolean;
+  warning?: boolean;
+  loading?: boolean;
 }) {
+  if (loading) {
+    return (
+      <View style={styles.actionRow} accessibilityRole="progressbar" accessibilityLabel="Loading subscription">
+        <Feather name={icon} size={18} color={Colors.muted} />
+        <View style={{ flex: 1, gap: 6 }}>
+          <View style={styles.skeletonLineLg} />
+          <View style={styles.skeletonLineSm} />
+        </View>
+        <Feather name="chevron-right" size={18} color={Colors.muted} />
+      </View>
+    );
+  }
+  const accent = danger ? Colors.danger : warning ? Colors.gold : Colors.white;
   return (
     <Pressable
       onPress={onPress}
@@ -316,14 +415,128 @@ function ActionRow({
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <Feather name={icon} size={18} color={danger ? Colors.danger : Colors.white} />
+      <Feather name={icon} size={18} color={accent} />
       <View style={{ flex: 1 }}>
-        <Text style={[styles.actionLabel, danger && { color: Colors.danger }]}>{label}</Text>
-        {sublabel && <Text style={styles.actionSublabel}>{sublabel}</Text>}
+        <Text style={[styles.actionLabel, { color: accent }]}>{label}</Text>
+        {sublabel && (
+          <Text style={[styles.actionSublabel, warning && { color: Colors.gold }]}>{sublabel}</Text>
+        )}
       </View>
       <Feather name="chevron-right" size={18} color={Colors.muted} />
     </Pressable>
   );
+}
+
+type SubDisplay = {
+  label: string;
+  sublabel?: string;
+  action: 'trial' | 'store' | 'retry' | 'loading' | 'none';
+  warning: boolean;
+};
+
+function useSubscriptionDisplay(sub: SubscriptionView): SubDisplay {
+  // Tick at midnight so the trial countdown stays correct if the user lingers.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const now = new Date();
+    const next = new Date(now);
+    next.setHours(24, 0, 5, 0);
+    const ms = Math.max(1000, next.getTime() - now.getTime());
+    const t = setTimeout(() => setTick((n) => n + 1), ms);
+    return () => clearTimeout(t);
+  }, [tick]);
+
+  return useMemo<SubDisplay>(() => {
+    // No cached data yet — show skeleton while the first fetch is in flight.
+    if (!sub.hasData && sub.isLoading) {
+      return { label: 'Subscription', action: 'loading', warning: false };
+    }
+    // First fetch errored and we have nothing to render — graceful, non-misleading.
+    if (!sub.hasData && sub.isError) {
+      return {
+        label: 'Subscription unavailable',
+        sublabel: 'Tap to retry',
+        action: 'retry',
+        warning: true,
+      };
+    }
+    const planName = sub.plan ?? 'Pro';
+    switch (sub.status) {
+      case 'in_trial': {
+        const days = daysUntil(sub.trialEndsAt);
+        const sublabel =
+          days == null
+            ? 'Free trial'
+            : days <= 0
+              ? 'Free trial — ends today'
+              : days === 1
+                ? 'Free trial — 1 day left'
+                : `Free trial — ${days} days left`;
+        return { label: `${planName} · Trial`, sublabel, action: 'store', warning: false };
+      }
+      case 'active': {
+        const date = formatDate(sub.renewsAt);
+        const sublabel = date
+          ? sub.willRenew
+            ? `Renews ${date}`
+            : `Cancels ${date}`
+          : sub.willRenew
+            ? 'Auto-renews'
+            : 'Cancellation pending';
+        return { label: planName, sublabel, action: 'store', warning: false };
+      }
+      case 'in_grace_period': {
+        return {
+          label: planName,
+          sublabel: 'Billing issue — update payment method',
+          action: 'store',
+          warning: true,
+        };
+      }
+      case 'paused': {
+        return {
+          label: planName,
+          sublabel: 'Subscription paused — manage in store',
+          action: 'store',
+          warning: true,
+        };
+      }
+      case 'expired':
+      case 'cancelled': {
+        return {
+          label: 'Subscription expired',
+          sublabel: 'Tap to resubscribe',
+          action: 'trial',
+          warning: false,
+        };
+      }
+      case 'free':
+      default:
+        return {
+          label: 'Free plan',
+          sublabel: 'Start your free trial',
+          action: 'trial',
+          warning: false,
+        };
+    }
+  }, [sub.status, sub.plan, sub.trialEndsAt, sub.renewsAt, sub.willRenew, sub.isLoading, sub.isError, sub.hasData, tick]);
+}
+
+function daysUntil(date: Date | null): number | null {
+  if (!date) return null;
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  return Math.round((startTarget - startToday) / (24 * 60 * 60 * 1000));
+}
+
+function formatDate(date: Date | null): string | null {
+  if (!date) return null;
+  try {
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  } catch {
+    return null;
+  }
 }
 
 function Divider() {
@@ -402,6 +615,20 @@ const styles = StyleSheet.create({
   },
   actionLabel: { ...Typography.pillText, color: Colors.white },
   actionSublabel: { ...Typography.bodySmall, color: Colors.muted, marginTop: 2 },
+
+  skeletonLineLg: {
+    height: 14,
+    width: '55%',
+    borderRadius: 4,
+    backgroundColor: Colors.glass.whiteFill,
+  },
+  skeletonLineSm: {
+    height: 10,
+    width: '40%',
+    borderRadius: 4,
+    backgroundColor: Colors.glass.whiteFill,
+    opacity: 0.6,
+  },
 
   footnote: {
     ...Typography.bodySmall,

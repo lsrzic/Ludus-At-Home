@@ -9,7 +9,7 @@ import {
 import { useRevenueCat } from '@/lib/revenuecat';
 
 export type SubscriptionView = {
-  status: ApiSubscription['status'];
+  status: ApiSubscription['status'] | null;
   plan: string | null;
   trialEndsAt: Date | null;
   renewsAt: Date | null;
@@ -17,13 +17,20 @@ export type SubscriptionView = {
   isPaid: boolean;
   store: ApiSubscription['store'];
   isLoading: boolean;
+  isError: boolean;
+  hasData: boolean;
   refetch: () => Promise<unknown>;
 };
 
-function toView(data: ApiSubscription | undefined, isLoading: boolean, refetch: () => Promise<unknown>): SubscriptionView {
+function toView(
+  data: ApiSubscription | undefined,
+  isLoading: boolean,
+  isError: boolean,
+  refetch: () => Promise<unknown>,
+): SubscriptionView {
   if (!data) {
     return {
-      status: 'free',
+      status: null,
       plan: null,
       trialEndsAt: null,
       renewsAt: null,
@@ -31,6 +38,8 @@ function toView(data: ApiSubscription | undefined, isLoading: boolean, refetch: 
       isPaid: false,
       store: null,
       isLoading,
+      isError,
+      hasData: false,
       refetch,
     };
   }
@@ -43,6 +52,8 @@ function toView(data: ApiSubscription | undefined, isLoading: boolean, refetch: 
     isPaid: data.isPaid,
     store: data.store ?? null,
     isLoading,
+    isError,
+    hasData: true,
     refetch,
   };
 }
@@ -68,5 +79,5 @@ export function useSubscription(): SubscriptionView {
     return () => sub.remove();
   }, [qc]);
 
-  return toView(query.data, query.isLoading, refetch);
+  return toView(query.data, query.isLoading, query.isError, refetch);
 }
