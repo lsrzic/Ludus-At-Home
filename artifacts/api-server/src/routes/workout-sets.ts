@@ -64,7 +64,7 @@ const setInputSchema = z.object({
   rounds: z.array(roundInputSchema).min(1).max(30),
 });
 
-function tabataRoundCountError(input: SetInput) {
+export function tabataRoundCountError(input: SetInput) {
   if (input.format !== "tabata") return null;
   if (input.rounds.length !== TABATA_DEFAULTS.totalRounds) {
     return { status: 400, body: { error: "tabata_requires_8_rounds" } };
@@ -158,7 +158,7 @@ async function loadRoundsWithExercises(setId: string, level: string) {
   });
 }
 
-async function setToResponse(set: WorkoutSet, viewerId: string) {
+async function setToResponse(set: WorkoutSet, viewerId: string, viewerIsCoach: boolean) {
   const rows = await loadRoundsWithExercises(set.id, set.level);
   return {
     id: set.id,
@@ -181,14 +181,18 @@ async function setToResponse(set: WorkoutSet, viewerId: string) {
           reps: r.round.prescribedReps,
           unit: r.round.prescribedUnit,
         });
+        // Coach-only authoring fields (cues, regressions, alternatives) are
+        // a Pro feature. Strip them for non-coach viewers, including non-coach
+        // owners who somehow have them on a draft, so a free member who reads
+        // a published coach Set never sees the coach's authoring notes.
         return {
           roundNumber: r.round.roundNumber,
           exerciseId: r.round.exerciseId,
           exercise: exerciseToLibraryItem(ex),
           prescription: { reps: presc.reps, unit: presc.unit, loadKg: null },
-          cues: r.round.cues ?? [],
-          regressions: r.round.regressions ?? [],
-          alternatives: r.round.alternatives ?? [],
+          cues: viewerIsCoach ? r.round.cues ?? [] : [],
+          regressions: viewerIsCoach ? r.round.regressions ?? [] : [],
+          alternatives: viewerIsCoach ? r.round.alternatives ?? [] : [],
         };
       }),
     createdAt: set.createdAt.toISOString(),
@@ -201,12 +205,10 @@ function applyTimingForFormat(_input: SetInput) {
   return { ...TABATA_DEFAULTS };
 }
 
-async function gateInput(
+export function gateInputPure(
   input: SetInput,
-  viewerId: string,
-): Promise<{ input: SetInput; error?: { status: number; body: { error: string } } }> {
-  const coach = await isCoach(viewerId);
-
+  coach: boolean,
+): { input: SetInput; error?: { status: number; body: { error: string } } } {
   if (input.format !== "tabata") {
     return { input, error: { status: 402, body: { error: "format_locked_pro" } } };
   }
@@ -214,8 +216,14 @@ async function gateInput(
     return { input, error: { status: 403, body: { error: "coach_only" } } };
   }
 
-  let published = input.published ?? false;
-  if (input.scope === "member") published = false;
+  const published = input.published ?? false;
+  // Member-scope sets are private by definition. Reject explicit publish
+  // attempts so a confused (or malicious) client can't try to make a
+  // private member set public — there is no UI affordance for this on
+  // mobile, but the server must still enforce it.
+  if (input.scope === "member" && published) {
+    return { input, error: { status: 403, body: { error: "member_cannot_publish" } } };
+  }
   if (published && !coach) {
     return { input, error: { status: 403, body: { error: "publish_requires_coach" } } };
   }
@@ -228,10 +236,18 @@ async function gateInput(
   return { input: { ...input, rounds: safeRounds, published } };
 }
 
+async function gateInput(
+  input: SetInput,
+  viewerId: string,
+): Promise<{ input: SetInput; error?: { status: number; body: { error: string } } }> {
+  return gateInputPure(input, await isCoach(viewerId));
+}
+
 router.get("/workout-sets", async (req, res, next) => {
   try {
     await seedSystemExercises();
     const userId = req.user!.id;
+    const viewerIsCoach = await isCoach(userId);
     const scope = z.enum(SCOPES).optional().parse(req.query.scope);
 
     const where = scope
@@ -243,7 +259,7 @@ router.get("/workout-sets", async (req, res, next) => {
       .from(workoutSets)
       .where(where)
       .orderBy(desc(workoutSets.updatedAt));
-    const sets = await Promise.all(rows.map((r) => setToResponse(r, userId)));
+    const sets = await Promise.all(rows.map((r) => setToResponse(r, userId, viewerIsCoach)));
     res.json({ sets });
   } catch (err) {
     next(err);
@@ -287,7 +303,7 @@ router.get("/workout-sets/coach", async (req, res, next) => {
       .from(workoutSets)
       .where(where)
       .orderBy(desc(workoutSets.updatedAt));
-    const sets = await Promise.all(rows.map((r) => setToResponse(r, userId)));
+    const sets = await Promise.all(rows.map((r) => setToResponse(r, userId, viewerIsCoach)));
     res.json({ sets });
   } catch (err) {
     next(err);
@@ -297,6 +313,7 @@ router.get("/workout-sets/coach", async (req, res, next) => {
 router.get("/workout-sets/:id", async (req, res, next) => {
   try {
     const userId = req.user!.id;
+    const viewerIsCoach = await isCoach(userId);
     const set = (
       await db.select().from(workoutSets).where(eq(workoutSets.id, req.params.id)).limit(1)
     )[0];
@@ -313,7 +330,7 @@ router.get("/workout-sets/:id", async (req, res, next) => {
       res.status(404).json({ error: "not_found" });
       return;
     }
-    res.json(await setToResponse(set, userId));
+    res.json(await setToResponse(set, userId, viewerIsCoach));
   } catch (err) {
     next(err);
   }
@@ -372,7 +389,7 @@ router.post("/workout-sets", async (req, res, next) => {
       })
       .returning();
     await replaceRounds(created.id, gated.input.rounds);
-    res.json(await setToResponse(created, userId));
+    res.json(await setToResponse(created, userId, await isCoach(userId)));
   } catch (err) {
     next(err);
   }
@@ -426,7 +443,7 @@ router.put("/workout-sets/:id", async (req, res, next) => {
       .where(eq(workoutSets.id, existing.id))
       .returning();
     await replaceRounds(saved.id, gated.input.rounds);
-    res.json(await setToResponse(saved, userId));
+    res.json(await setToResponse(saved, userId, await isCoach(userId)));
   } catch (err) {
     next(err);
   }
@@ -518,7 +535,7 @@ router.post("/workout-sets/:id/duplicate", async (req, res, next) => {
         })),
       );
     }
-    res.json(await setToResponse(clone, userId));
+    res.json(await setToResponse(clone, userId, coach));
   } catch (err) {
     next(err);
   }
@@ -527,6 +544,7 @@ router.post("/workout-sets/:id/duplicate", async (req, res, next) => {
 router.post("/workout-sets/:id/launch", async (req, res, next) => {
   try {
     const userId = req.user!.id;
+    const viewerIsCoach = await isCoach(userId);
     const set = (
       await db.select().from(workoutSets).where(eq(workoutSets.id, req.params.id)).limit(1)
     )[0];
@@ -573,7 +591,10 @@ router.post("/workout-sets/:id/launch", async (req, res, next) => {
                 reps: presc.reps,
                 unit: presc.unit,
                 loadKg: null,
-                notes: r.round.cues?.[0],
+                // Coach cues are a Pro feature; only surface them in the
+                // launched session for coach viewers. Free members playing a
+                // published coach Set get the prescription without notes.
+                notes: viewerIsCoach ? r.round.cues?.[0] : undefined,
               },
             },
           ],
