@@ -39,6 +39,7 @@ export default function AppLayout() {
           <Stack.Screen name="this-week" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="edit-injuries" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="exercise-manager" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="my-workouts" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="coach-workouts" options={{ animation: 'slide_from_right' }} />

@@ -234,6 +234,13 @@ export default function ProfileScreen() {
             />
             <Divider />
             <ActionRow
+              icon="activity"
+              label="Update injuries"
+              sublabel="Edit limitations & notes"
+              onPress={() => router.push('/edit-injuries' as never)}
+            />
+            <Divider />
+            <ActionRow
               icon="book-open"
               label="Exercise manager"
               sublabel={profile?.role === 'coach' ? 'Coach view · cues & regressions' : 'Browse the Ludus catalog'}
