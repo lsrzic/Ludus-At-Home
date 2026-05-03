@@ -1,10 +1,8 @@
 import { Feather } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { navigateToTabRoot } from '@/lib/navigation';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -19,7 +17,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, CARD_RADIUS, Radius, getTopPad } from '@/constants/spacing';
-import BottomNav from '@/components/BottomNav';
 import CoachChatSheet from '@/components/CoachChatSheet';
 import FreezeNoteSheet from '@/components/FreezeNoteSheet';
 import GoldButton from '@/components/GoldButton';
@@ -36,7 +33,6 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const navigation = useNavigation();
   const {
     profile,
     history,
@@ -130,7 +126,7 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => navigateToTabRoot(navigation, '/progress')}
+            onPress={() => router.navigate('/progress' as never)}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
             accessibilityRole="button"
             accessibilityLabel="Open progress"
@@ -236,7 +232,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionLabel}>TODAY'S WORKOUT</Text>
 
           <Pressable
-            onPress={() => navigateToTabRoot(navigation, '/generate')}
+            onPress={() => router.navigate('/generate' as never)}
             onPressIn={handleCardPressIn}
             onPressOut={handleCardPressOut}
           >
@@ -271,7 +267,7 @@ export default function HomeScreen() {
             <GoldButton
               label="ENTER THE ARENA"
               variant="primary"
-              onPress={() => navigateToTabRoot(navigation, '/generate')}
+              onPress={() => router.navigate('/generate' as never)}
             />
             <Pressable
               onPress={() => router.push('/my-workouts' as never)}
@@ -286,8 +282,6 @@ export default function HomeScreen() {
         </View>
 
       </ScrollView>
-
-      <BottomNav />
 
       <CoachChatSheet
         visible={chatOpen}

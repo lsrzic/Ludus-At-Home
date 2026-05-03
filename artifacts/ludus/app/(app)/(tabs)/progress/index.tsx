@@ -11,7 +11,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
-import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import {
   calculate30DayActivity,
@@ -366,7 +365,6 @@ export default function ProgressScreen() {
         </View>
 
       </ScrollView>
-      <BottomNav />
     </View>
   );
 }

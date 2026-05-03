@@ -1,48 +1,71 @@
 import { Feather } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import { usePathname } from 'expo-router';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { navigateToTabRoot, type TabRoute } from '@/lib/navigation';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
 
-const TABS: { label: string; route: TabRoute; icon: FeatherIconName }[] = [
-  { label: 'Home',     route: '/home',     icon: 'home' },
-  { label: 'Train',    route: '/generate', icon: 'zap' },
-  { label: 'Progress', route: '/progress', icon: 'bar-chart-2' },
+// Loose local type for BottomTabBarProps so we don't pull in
+// @react-navigation/bottom-tabs (it's only a transitive dep of expo-router).
+type TabBarProps = {
+  state: {
+    index: number;
+    routes: { key: string; name: string }[];
+  };
+  navigation: {
+    navigate: (name: string) => void;
+    emit: (event: {
+      type: 'tabPress';
+      target: string;
+      canPreventDefault: true;
+    }) => { defaultPrevented: boolean };
+  };
+};
+
+const TABS: { label: string; routeName: string; icon: FeatherIconName }[] = [
+  { label: 'Home',     routeName: 'home',     icon: 'home' },
+  { label: 'Train',    routeName: 'generate', icon: 'zap' },
+  { label: 'Progress', routeName: 'progress', icon: 'bar-chart-2' },
 ];
 
-export default function BottomNav() {
+const TAB_NAME_SET = new Set(TABS.map((t) => t.routeName));
+
+export default function BottomNav({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
-  const navigation = useNavigation();
+  const activeRouteName = state.routes[state.index]?.name;
+
+  // Defensive guard: only render when the active route is one of the
+  // three real tabs.
+  if (!activeRouteName || !TAB_NAME_SET.has(activeRouteName)) return null;
 
   const botPad = Platform.OS === 'web' ? 8 : Math.max(insets.bottom, 8);
-
-  const handleTabPress = (tab: typeof TABS[number], isActive: boolean) => {
-    // Tapping the active tab is a no-op so we don't push duplicate entries
-    // or interrupt scroll position on the current screen.
-    if (isActive) return;
-    // Reset the (tabs) stack so the chosen tab becomes the new root. This
-    // clears any deep screens (Edit Profile, etc.) and prevents tab routes
-    // from accumulating in history when users hop between tabs.
-    navigateToTabRoot(navigation, tab.route);
-  };
 
   return (
     <View style={[styles.container, { paddingBottom: botPad }]}>
       <View style={styles.inner}>
         {TABS.map((tab) => {
-          const active = pathname === tab.route || (tab.route === '/home' && pathname === '/');
+          const active = tab.routeName === activeRouteName;
           const tint = active ? Colors.crimson : Colors.stoneGrey;
+
+          const onPress = () => {
+            const target = state.routes.find((r) => r.name === tab.routeName)?.key;
+            if (!target) return;
+            const event = navigation.emit({
+              type: 'tabPress',
+              target,
+              canPreventDefault: true,
+            });
+            if (!active && !event.defaultPrevented) {
+              navigation.navigate(tab.routeName);
+            }
+          };
+
           return (
             <Pressable
-              key={tab.route}
-              onPress={() => handleTabPress(tab, active)}
+              key={tab.routeName}
+              onPress={onPress}
               style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}
               accessibilityRole="button"
               accessibilityLabel={tab.label}
