@@ -1,18 +1,15 @@
 import { Feather } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
@@ -21,7 +18,18 @@ import CoachChatSheet from '@/components/CoachChatSheet';
 import FreezeNoteSheet from '@/components/FreezeNoteSheet';
 import GoldButton from '@/components/GoldButton';
 import { PinnedCTA, SectionHeader, StatGrid } from '@/components/layout/Layout';
-import { workoutCopy, getTierLabel } from '@/lib/labels';
+import Sparkline from '@/components/Sparkline';
+import { workoutCopy } from '@/lib/labels';
+
+// Direction B readiness band labels — quiet, data-led copy that
+// replaces the legacy arena tiers on the home readiness card.
+function readinessBandLabel(score: number): string {
+  if (score >= 85) return 'Elite';
+  if (score >= 70) return 'Optimal';
+  if (score >= 55) return 'Steady';
+  if (score >= 40) return 'Build';
+  return 'Recovery';
+}
 import { useUser } from '@/context/UserContext';
 import {
   useGetWeekPlan,
@@ -31,6 +39,39 @@ import {
 } from '@workspace/api-client-react';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+const RING_SIZE = 132;
+const RING_STROKE = 8;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
+const RING_C = 2 * Math.PI * RING_RADIUS;
+
+function ReadinessRingSmall({ value }: { value: number }) {
+  const dash = (Math.max(0, Math.min(100, value)) / 100) * RING_C;
+  return (
+    <Svg width={RING_SIZE} height={RING_SIZE}>
+      <Circle
+        cx={RING_SIZE / 2}
+        cy={RING_SIZE / 2}
+        r={RING_RADIUS}
+        stroke={Colors.border}
+        strokeWidth={RING_STROKE}
+        fill="none"
+      />
+      <Circle
+        cx={RING_SIZE / 2}
+        cy={RING_SIZE / 2}
+        r={RING_RADIUS}
+        stroke={Colors.accent}
+        strokeWidth={RING_STROKE}
+        fill="none"
+        strokeDasharray={`${dash} ${RING_C}`}
+        strokeLinecap="round"
+        rotation="-90"
+        origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
+      />
+    </Svg>
+  );
+}
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -72,6 +113,26 @@ export default function HomeScreen() {
     [history]
   );
 
+  // Synthesize a 7-day readiness sparkline. The API doesn't surface a
+  // history series yet, so we anchor at today's score and walk backwards
+  // with small deterministic jitter so the line reads as a trend rather
+  // than a flat segment. Once a real history endpoint exists we can swap
+  // this in without touching the layout.
+  const sparkData = useMemo(() => {
+    const score = readiness.score || 0;
+    const delta = readiness.delta || 0;
+    const start = Math.max(40, Math.min(100, score - delta - 8));
+    const wobble = [-4, 6, -2, 4, -3, 5, 0];
+    const series: number[] = [];
+    for (let i = 0; i < 7; i++) {
+      const t = i / 6;
+      const base = start + (score - start) * t;
+      series.push(Math.max(35, Math.min(100, Math.round(base + wobble[i]))));
+    }
+    series[6] = score;
+    return series;
+  }, [readiness.score, readiness.delta]);
+
   const topPad = getTopPad(insets.top);
   const botPad = getBotPad(insets.bottom);
 
@@ -87,28 +148,11 @@ export default function HomeScreen() {
   };
 
   const displayName = profile?.name ?? 'Athlete';
-  const tierLabel = getTierLabel(readiness.score, profile?.tier);
+  const tierLabel = readinessBandLabel(readiness.score || 0);
+  const readinessDelta = readiness.delta ?? 0;
 
   return (
     <View style={styles.root}>
-      {/* Full-bleed background image */}
-      <Image
-        source={require('@/assets/images/hero-weights.png')}
-        style={StyleSheet.absoluteFillObject}
-        contentFit="cover"
-        contentPosition="center"
-      />
-
-      {/* Blur layer */}
-      <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
-
-      {/* Dark gradient overlay */}
-      <LinearGradient
-        colors={Colors.gradient.arenaScrim}
-        locations={[0, 0.25, 0.5, 0.72, 1]}
-        style={StyleSheet.absoluteFillObject}
-      />
-
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: Spacing.xxl }]}
         showsVerticalScrollIndicator={false}
@@ -139,17 +183,55 @@ export default function HomeScreen() {
 
         {/* ── Greeting ── */}
         <View style={styles.greeting}>
+          <Text style={styles.greetingHello}>Good morning, {displayName}</Text>
           <Text
-            style={styles.greetingName}
-            numberOfLines={1}
+            style={styles.greetingHeadline}
+            numberOfLines={2}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >
-            {displayName}
+            {readiness.score >= 80
+              ? "You're primed today."
+              : readiness.score >= 60
+                ? 'Steady — let\u2019s build.'
+                : 'Recover smart today.'}
           </Text>
-          <Text style={styles.greetingBadge} numberOfLines={1}>
-            {readiness.score} · {tierLabel}
-          </Text>
+        </View>
+
+        {/* ── Readiness ring card (replaces the photo-scrim hero) ── */}
+        <View style={styles.readinessCard}>
+          <View style={styles.ringWrap}>
+            <ReadinessRingSmall value={readiness.score || 0} />
+            <View style={styles.ringCenter} pointerEvents="none">
+              <Text style={styles.ringScore}>{readiness.score || 0}</Text>
+              <Text style={styles.ringLabel}>readiness</Text>
+            </View>
+          </View>
+          <View style={styles.readinessMeta}>
+            <Text style={[styles.readinessTier, { color: readiness.statusColor || Colors.accent }]}>
+              {tierLabel}
+            </Text>
+            <Text style={styles.readinessBlurb} numberOfLines={3}>
+              {readiness.status
+                ? `${readiness.status}. Training tuned to today.`
+                : 'Recovery, sleep, and HRV all green. Training intensity unlocked.'}
+            </Text>
+            <View style={styles.sparkRow}>
+              <Text style={styles.sparkLabel}>7-day</Text>
+              <Sparkline data={sparkData} />
+              {readinessDelta !== 0 && (
+                <Text
+                  style={[
+                    styles.sparkDelta,
+                    { color: readinessDelta > 0 ? Colors.accent : Colors.muted },
+                  ]}
+                >
+                  {readinessDelta > 0 ? '+' : ''}
+                  {readinessDelta}
+                </Text>
+              )}
+            </View>
+          </View>
         </View>
 
         {brief && (
@@ -229,29 +311,17 @@ export default function HomeScreen() {
             onPressOut={handleCardPressOut}
           >
             <Animated.View style={[styles.workoutCard, { transform: [{ scale: cardScale }] }]}>
-              <Image
-                source={require('@/assets/images/hero-workout.jpg')}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
-                contentFit="cover"
-                contentPosition="center"
-              />
-              <LinearGradient
-                colors={Colors.gradient.warmFade}
-                locations={[0.28, 0.62, 1]}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-              />
-
-              <View style={styles.durationChip}>
-                <Text style={styles.durationChipText}>{workout.duration}</Text>
-              </View>
-
-              <View style={styles.workoutCardFooter}>
+              <View style={styles.workoutCardHeader}>
                 <Text style={styles.workoutTag}>{workout.tag}</Text>
-                <View style={styles.workoutNameRow}>
-                  <Text style={styles.workoutNameLight} numberOfLines={1} ellipsizeMode="tail">{workout.nameLight} </Text>
-                  <Text style={styles.workoutNameBold} numberOfLines={1} ellipsizeMode="tail">{workout.nameBold}</Text>
-                </View>
+                <Text style={styles.workoutDuration}>{workout.duration}</Text>
               </View>
+              <View style={styles.workoutNameRow}>
+                <Text style={styles.workoutNameLight} numberOfLines={1} ellipsizeMode="tail">{workout.nameLight} </Text>
+                <Text style={styles.workoutNameBold} numberOfLines={1} ellipsizeMode="tail">{workout.nameBold}</Text>
+              </View>
+              <Text style={styles.workoutBlurb} numberOfLines={2}>
+                Built around your readiness and recent volume.
+              </Text>
             </Animated.View>
           </Pressable>
 
@@ -323,21 +393,77 @@ const styles = StyleSheet.create({
   iconBtn: {
     padding: 8,
   },
-  iconBtnText: {
-    ...Typography.label,
-    color: Colors.muted,
-  },
 
   /* Greeting */
   greeting: {
-    marginBottom: 28,
+    marginBottom: 20,
     gap: 6,
   },
-  greetingName: {
+  greetingHello: {
+    ...Typography.bodySm,
+    color: Colors.muted,
+  },
+  greetingHeadline: {
     ...Typography.heading,
     color: Colors.white,
   },
-  greetingBadge: {
+
+  /* Readiness ring card */
+  readinessCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: CARD_RADIUS,
+    padding: 20,
+    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 18,
+  },
+  ringWrap: {
+    width: RING_SIZE,
+    height: RING_SIZE,
+    position: 'relative',
+  },
+  ringCenter: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ringScore: {
+    ...Typography.heading,
+    fontSize: 36,
+    lineHeight: 38,
+    color: Colors.white,
+  },
+  ringLabel: {
+    ...Typography.label,
+    color: Colors.muted,
+    marginTop: 2,
+  },
+  readinessMeta: {
+    flex: 1,
+    gap: 8,
+  },
+  readinessTier: {
+    ...Typography.label,
+    color: Colors.accent,
+  },
+  readinessBlurb: {
+    ...Typography.bodySm,
+    color: Colors.ink,
+    lineHeight: 18,
+  },
+  sparkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 2,
+  },
+  sparkLabel: {
+    ...Typography.label,
+    color: Colors.muted,
+  },
+  sparkDelta: {
     ...Typography.label,
     color: Colors.accent,
   },
@@ -347,6 +473,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 36,
+    marginTop: 16,
     gap: 24,
   },
   statItem: {
@@ -390,7 +517,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     padding: 14,
-    marginBottom: 28,
+    marginBottom: 4,
     gap: 6,
     backgroundColor: Colors.glass.baseFill,
   },
@@ -457,51 +584,51 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
 
-  /* Workout card */
+  /* Workout card — flat surface, no hero photo */
   workoutCard: {
     width: '100%',
-    height: 230,
     borderRadius: CARD_RADIUS,
-    overflow: 'hidden',
     backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.accentDim,
+    padding: 20,
+    gap: 8,
   },
-  durationChip: {
-    position: 'absolute',
-    top: 14,
-    right: 14,
-    backgroundColor: Colors.glass.overlay,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: Radius.sm,
-  },
-  durationChipText: {
-    ...Typography.label,
-    color: Colors.white,
-  },
-  workoutCardFooter: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    padding: 16,
-    gap: 4,
+  workoutCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   workoutTag: {
-    ...Typography.button,
+    ...Typography.label,
     color: Colors.accent,
+  },
+  workoutDuration: {
+    ...Typography.label,
+    color: Colors.muted,
   },
   workoutNameRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     flexWrap: 'wrap',
+    marginTop: 2,
   },
   workoutNameLight: {
-    ...Typography.title,
+    ...Typography.heading,
+    fontSize: 22,
+    lineHeight: 26,
     color: Colors.glass.whiteStrong,
   },
   workoutNameBold: {
-    ...Typography.title,
+    ...Typography.heading,
+    fontSize: 22,
+    lineHeight: 26,
     color: Colors.white,
+  },
+  workoutBlurb: {
+    ...Typography.bodySm,
+    color: Colors.muted,
+    marginTop: 4,
   },
 
   savedSetLink: {

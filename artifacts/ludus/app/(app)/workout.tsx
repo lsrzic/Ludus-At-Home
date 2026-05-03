@@ -2,15 +2,14 @@ import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
-import { BlurView } from 'expo-blur';
-import { Image as ExpoImage } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import { Image as ExpoImage } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, BTN_RADIUS_PILL, Radius, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, BTN_RADIUS_PILL, getTopPad, getBotPad } from '@/constants/spacing';
 import { Feather } from '@expo/vector-icons';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
@@ -29,6 +28,47 @@ const SKIP_PROMPT_TIMEOUT_MS = 6000;
 
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
+
+const ARC_SIZE = 280;
+const ARC_STROKE = 4;
+const ARC_RADIUS = (ARC_SIZE - ARC_STROKE) / 2;
+const ARC_C = 2 * Math.PI * ARC_RADIUS;
+
+function PhaseArc({
+  progress,
+  tone,
+}: {
+  progress: number;
+  tone: 'work' | 'rest';
+}) {
+  const clamped = Math.max(0, Math.min(1, progress));
+  const dash = clamped * ARC_C;
+  const color = tone === 'work' ? Colors.accent : Colors.inkDim;
+  return (
+    <Svg width={ARC_SIZE} height={ARC_SIZE}>
+      <Circle
+        cx={ARC_SIZE / 2}
+        cy={ARC_SIZE / 2}
+        r={ARC_RADIUS}
+        fill="none"
+        stroke={Colors.border}
+        strokeWidth={ARC_STROKE}
+      />
+      <Circle
+        cx={ARC_SIZE / 2}
+        cy={ARC_SIZE / 2}
+        r={ARC_RADIUS}
+        fill="none"
+        stroke={color}
+        strokeWidth={ARC_STROKE}
+        strokeDasharray={`${dash} ${ARC_C}`}
+        strokeLinecap="round"
+        rotation="-90"
+        origin={`${ARC_SIZE / 2}, ${ARC_SIZE / 2}`}
+      />
+    </Svg>
+  );
+}
 
 export default function WorkoutScreen() {
   useKeepAwake();
@@ -84,6 +124,7 @@ export default function WorkoutScreen() {
 
   const activeExercise = currentExercises[currentExerciseIndex] ?? currentExercises[0];
   const nextRoundFirstExercise = workout?.rounds[currentRound]?.exercises?.[0];
+  const upNextExercise = currentExercises[currentExerciseIndex + 1] ?? nextRoundFirstExercise;
 
   const stopTimer = () => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -392,195 +433,198 @@ export default function WorkoutScreen() {
 
   const isLastExercise = currentExerciseIndex === currentExercises.length - 1;
 
+  // Arc progress: how much of this phase's window has elapsed (fills clockwise).
+  const phaseTotal = phase === 'rest' ? restSecs : workSecs;
+  const arcProgress = phaseTotal > 0 ? (phaseTotal - timeLeft) / phaseTotal : 0;
+
   return (
     <View style={styles.container}>
 
       {phase === 'ready' && (
-        <View style={StyleSheet.absoluteFillObject}>
-          <ExpoImage
-            source={require('@/assets/images/hero-weights.png')}
-            style={StyleSheet.absoluteFillObject}
-            contentFit="cover"
-          />
-          <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
-          <LinearGradient
-            colors={Colors.gradient.heroScrim}
-            locations={[0, 0.4, 0.85]}
-            style={StyleSheet.absoluteFillObject}
-          />
+        <View style={[styles.readyContent, { paddingTop: topPad, paddingBottom: botPad }]}>
+          <View style={styles.progressArea}>
+            <RoundProgressBar
+              totalRounds={totalRounds}
+              currentRound={currentRound}
+              isRest={false}
+            />
+          </View>
 
-          <View style={[styles.readyContent, { paddingTop: topPad, paddingBottom: botPad }]}>
-            <View style={styles.progressArea}>
-              <RoundProgressBar
-                totalRounds={totalRounds}
-                currentRound={currentRound}
-                isRest={false}
-              />
+          <View style={styles.readyTimerBlock}>
+            <View style={styles.phasePill}>
+              <Text style={styles.phasePillText}>Ready</Text>
             </View>
+            <Text style={styles.timer}>{`${Math.floor(workSecs / 60)}:00`}</Text>
+            <Text style={styles.timerHint}>tap start to begin</Text>
+          </View>
 
-            <View style={styles.readyTimerBlock}>
-              <View style={styles.phasePill}>
-                <Text style={styles.phasePillText}>Ready</Text>
-              </View>
-              <Text style={styles.timer}>{`${Math.floor(workSecs / 60)}:00`}</Text>
-              <Text style={styles.timerHint}>tap start to begin</Text>
-            </View>
-
-            <ScrollView
-              style={styles.exerciseArea}
-              contentContainerStyle={styles.exerciseContent}
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={currentExercises.length > 3}
-            >
-              {currentExercises.map((ex) => (
-                <View key={ex.id} style={styles.exerciseCard}>
-                  <View style={styles.exerciseAccent} />
-                  <View style={styles.thumbWrap}>
-                    <ExpoImage
-                      source={{ uri: ex.imageUrl }}
-                      style={styles.thumb}
-                      contentFit="cover"
-                    />
-                    <View style={styles.thumbScrim} />
-                  </View>
-                  <View style={styles.exerciseInfo}>
-                    <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
-                      {ex.name}
-                    </Text>
-                    <Text style={styles.exerciseCat} numberOfLines={1}>
-                      {ex.category}
-                    </Text>
-                  </View>
-                  <Text style={styles.exerciseReps} numberOfLines={1}>{getRepCount(ex)}</Text>
+          <ScrollView
+            style={styles.exerciseArea}
+            contentContainerStyle={styles.exerciseContent}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={currentExercises.length > 3}
+          >
+            {currentExercises.map((ex) => (
+              <View key={ex.id} style={styles.exerciseCard}>
+                <View style={styles.exerciseAccent} />
+                <View style={styles.thumbWrap}>
+                  <ExpoImage
+                    source={{ uri: ex.imageUrl }}
+                    style={styles.thumb}
+                    contentFit="cover"
+                  />
+                  <View style={styles.thumbScrim} />
                 </View>
-              ))}
-            </ScrollView>
+                <View style={styles.exerciseInfo}>
+                  <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
+                    {ex.name}
+                  </Text>
+                  <Text style={styles.exerciseCat} numberOfLines={1}>
+                    {ex.category}
+                  </Text>
+                </View>
+                <Text style={styles.exerciseReps} numberOfLines={1}>{getRepCount(ex)}</Text>
+              </View>
+            ))}
+          </ScrollView>
 
-            <View style={styles.controls}>
-              <GoldButton
-                label="Start"
-                variant="primary"
-                onPress={handleStart}
-              />
-            </View>
+          <View style={styles.controls}>
+            <GoldButton
+              label="Start"
+              variant="primary"
+              onPress={handleStart}
+            />
           </View>
         </View>
       )}
 
       {phase === 'work' && activeExercise && (
-        <View style={StyleSheet.absoluteFillObject}>
-          <View style={[styles.workContent, { paddingTop: topPad, paddingBottom: botPad }]}>
+        <View style={[styles.workContent, { paddingTop: topPad, paddingBottom: botPad }]}>
 
-            <View style={styles.progressArea}>
-              <RoundProgressBar
-                totalRounds={totalRounds}
-                currentRound={currentRound}
-                isRest={false}
-              />
+          <View style={styles.progressArea}>
+            <RoundProgressBar
+              totalRounds={totalRounds}
+              currentRound={currentRound}
+              isRest={false}
+            />
+          </View>
+
+          {/* Big circular work arc that wraps the timer */}
+          <View style={styles.arcWrap}>
+            <PhaseArc progress={arcProgress} tone="work" />
+            <View style={styles.arcCenter} pointerEvents="none">
+              <Text
+                style={[
+                  styles.arcPhaseLabel,
+                  isWarning && { color: Colors.danger },
+                ]}
+              >
+                {isWarning ? 'PUSH IT' : 'WORK'}
+              </Text>
+              <Text
+                style={[styles.arcTimer, isWarning && { color: Colors.danger }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {timerStr}
+              </Text>
+              <Text style={styles.arcSub}>
+                Round {currentRound} · move {currentExerciseIndex + 1} of {currentExercises.length}
+              </Text>
             </View>
+          </View>
 
-            <View style={styles.heroContainer}>
-              <Image
-                source={{ uri: activeExercise.imageUrl ?? 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80' }}
-                style={styles.heroImage}
-                resizeMode="cover"
-              />
-              <LinearGradient
-                colors={Colors.gradient.warmFade}
-                style={styles.heroGradient}
-                locations={[0, 0.5, 1]}
-              />
-
-              <View style={styles.heroOverlay}>
-                <View style={[styles.phasePill, isWarning && styles.phasePillWarning]}>
-                  {isWarning && (
-                    <Feather name="zap" size={11} color={Colors.danger} style={{ marginRight: 4 }} />
-                  )}
-                  <Text style={[styles.phasePillText, isWarning && styles.phasePillTextWarning]}>
-                    {isWarning ? 'Push it' : 'Work'}
-                  </Text>
-                </View>
-                <Text
-                  style={[styles.heroTimer, isWarning && styles.timerWarning]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.7}
-                >
-                  {timerStr}
+          {/* Soft surface card for the current move */}
+          <View style={styles.moveCard}>
+            <View style={styles.moveHeaderRow}>
+              <View style={styles.moveHeaderLeft}>
+                <Text style={styles.moveLabel}>Now</Text>
+                <Text style={styles.moveName} numberOfLines={2}>{activeExercise.name}</Text>
+              </View>
+              <View style={styles.moveHeaderRight}>
+                <Text style={styles.moveReps} numberOfLines={1}>
+                  {getRepCount(activeExercise)}
                 </Text>
-                <Text
-                  style={styles.heroExerciseName}
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.65}
-                >
-                  {activeExercise.name}
-                </Text>
-                <Text style={styles.heroReps} numberOfLines={1}>{getRepCount(activeExercise)}</Text>
                 {activeExercise.scaler ? (
-                  <Text style={styles.heroScaler}>{activeExercise.scaler}</Text>
+                  <Text style={styles.moveScaler} numberOfLines={1}>{activeExercise.scaler}</Text>
                 ) : null}
               </View>
             </View>
 
-            {currentExercises.length > 1 && (
-              <View style={styles.dotsRow}>
-                {currentExercises.map((_, i) => (
-                  <View
-                    key={i}
-                    style={[
-                      styles.dot,
-                      i === currentExerciseIndex && styles.dotActive,
-                      i < currentExerciseIndex && styles.dotDone,
-                    ]}
-                  />
-                ))}
-              </View>
+            {(upNextExercise || currentExercises.length > 1) && (
+              <>
+                <View style={styles.moveDivider} />
+                <View style={styles.moveFooterRow}>
+                  {upNextExercise ? (
+                    <View style={styles.upNextWrap}>
+                      <Text style={styles.upNextLabel}>Up next</Text>
+                      <Text style={styles.upNextName} numberOfLines={1}>
+                        {upNextExercise.name} · {getRepCount(upNextExercise)}
+                      </Text>
+                    </View>
+                  ) : <View style={{ flex: 1 }} />}
+                  {currentExercises.length > 1 && (
+                    <View style={styles.dotsRow}>
+                      {currentExercises.map((_, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            styles.dot,
+                            i === currentExerciseIndex && styles.dotActive,
+                            i < currentExerciseIndex && styles.dotDone,
+                          ]}
+                        />
+                      ))}
+                    </View>
+                  )}
+                </View>
+              </>
             )}
+          </View>
 
-            <View style={styles.controls}>
-              <View style={styles.swapSkipRow}>
-                <Pressable
-                  onPress={() => { haptic('light'); setSwapOpen(true); }}
-                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
-                  hitSlop={8}
-                  accessibilityLabel="Swap exercise"
-                >
-                  <Feather name="refresh-cw" size={14} color={Colors.white} />
-                  <Text style={styles.miniBtnText}>Swap</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleSkip}
-                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
-                  hitSlop={8}
-                  accessibilityLabel="Skip exercise"
-                >
-                  <Feather name="skip-forward" size={14} color={Colors.white} />
-                  <Text style={styles.miniBtnText}>Skip</Text>
-                </Pressable>
-              </View>
-              <View style={styles.controlRow}>
+          <View style={styles.controls}>
+            <View style={styles.swapSkipRow}>
+              <Pressable
+                onPress={() => { haptic('light'); setSwapOpen(true); }}
+                style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                hitSlop={8}
+                accessibilityLabel="Swap exercise"
+              >
+                <Feather name="refresh-cw" size={14} color={Colors.white} />
+                <Text style={styles.miniBtnText}>Swap</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSkip}
+                style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                hitSlop={8}
+                accessibilityLabel="Skip exercise"
+              >
+                <Feather name="skip-forward" size={14} color={Colors.white} />
+                <Text style={styles.miniBtnText}>Skip</Text>
+              </Pressable>
+            </View>
+            <View style={styles.controlRow}>
+              <GoldButton
+                label={paused ? 'Resume' : 'Pause'}
+                onPress={() => setPaused(p => !p)}
+                style={styles.pauseBtn}
+              />
+              {isLastExercise && currentRound >= totalRounds ? (
                 <GoldButton
-                  label={paused ? 'Resume' : 'Pause'}
-                  onPress={() => setPaused(p => !p)}
-                  style={styles.pauseBtn}
+                  label="Finish"
+                  variant="danger"
+                  onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound, currentExerciseIndex); finishWorkout(); }}
+                  style={styles.nextBtn}
                 />
-                {isLastExercise && currentRound >= totalRounds ? (
-                  <GoldButton
-                    label="Finish"
-                    variant="danger"
-                    onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound, currentExerciseIndex); finishWorkout(); }}
-                    style={styles.nextBtn}
-                  />
-                ) : (
-                  <GoldButton
-                    label="Next move"
-                    variant="ghost"
-                    onPress={handleNextMove}
-                    style={styles.nextBtn}
-                  />
-                )}
-              </View>
+              ) : (
+                <GoldButton
+                  label="Next move"
+                  variant="ghost"
+                  onPress={handleNextMove}
+                  style={styles.nextBtn}
+                />
+              )}
             </View>
           </View>
         </View>
@@ -635,93 +679,92 @@ export default function WorkoutScreen() {
       )}
 
       {phase === 'rest' && (
-        <View style={StyleSheet.absoluteFillObject}>
-          {nextRoundFirstExercise?.imageUrl && (
-            <>
-              <ExpoImage
-                source={{ uri: nextRoundFirstExercise.imageUrl }}
-                style={StyleSheet.absoluteFillObject}
-                contentFit="cover"
-              />
-              <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
-            </>
+        <View style={[styles.restContent, { paddingTop: topPad, paddingBottom: botPad }]}>
+          <View style={styles.progressArea}>
+            <RoundProgressBar
+              totalRounds={totalRounds}
+              currentRound={currentRound}
+              isRest={true}
+            />
+          </View>
+
+          {/* Rest arc — same wrapper, muted tone */}
+          <View style={styles.arcWrap}>
+            <PhaseArc progress={arcProgress} tone="rest" />
+            <View style={styles.arcCenter} pointerEvents="none">
+              <Text style={[styles.arcPhaseLabel, { color: Colors.muted }]}>REST</Text>
+              <Text
+                style={[styles.arcTimer, { color: Colors.muted }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {timerStr}
+              </Text>
+              <Text style={styles.arcSub}>Round {currentRound} of {totalRounds}</Text>
+            </View>
+          </View>
+
+          {nextRoundFirstExercise && (
+            <View style={styles.moveCard}>
+              <View style={styles.moveHeaderRow}>
+                <View style={styles.moveHeaderLeft}>
+                  <Text style={styles.moveLabel}>Up next</Text>
+                  <Text style={styles.moveName} numberOfLines={2}>{nextRoundFirstExercise.name}</Text>
+                </View>
+                <View style={styles.moveHeaderRight}>
+                  <Text style={styles.moveReps} numberOfLines={1}>
+                    {getRepCount(nextRoundFirstExercise)}
+                  </Text>
+                </View>
+              </View>
+            </View>
           )}
-          <LinearGradient
-            colors={Colors.gradient.heroScrim}
-            locations={[0, 0.5, 1]}
-            style={StyleSheet.absoluteFillObject}
-          />
 
-          <View style={[styles.restContent, { paddingTop: topPad, paddingBottom: botPad }]}>
-            <View style={styles.progressArea}>
-              <RoundProgressBar
-                totalRounds={totalRounds}
-                currentRound={currentRound}
-                isRest={true}
+          <View style={styles.controls}>
+            {activeExercise && (
+              <View style={styles.swapSkipRow}>
+                <Pressable
+                  onPress={() => { haptic('light'); setSwapOpen(true); }}
+                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                  hitSlop={8}
+                  accessibilityLabel="Swap upcoming exercise"
+                >
+                  <Feather name="refresh-cw" size={14} color={Colors.white} />
+                  <Text style={styles.miniBtnText}>Swap</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleSkip}
+                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                  hitSlop={8}
+                  accessibilityLabel="Skip upcoming exercise"
+                >
+                  <Feather name="skip-forward" size={14} color={Colors.white} />
+                  <Text style={styles.miniBtnText}>Skip</Text>
+                </Pressable>
+              </View>
+            )}
+            <View style={styles.controlRow}>
+              <GoldButton
+                label={paused ? 'Resume' : 'Pause'}
+                onPress={() => setPaused(p => !p)}
+                style={styles.pauseBtn}
               />
-            </View>
-
-            <View style={styles.restArea}>
-              <View style={styles.phasePill}>
-                <Text style={[styles.phasePillText, { color: Colors.muted }]}>Rest</Text>
-              </View>
-              <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
-
-              {nextRoundFirstExercise && (
-                <View style={styles.nextUpBlock}>
-                  <Text style={styles.nextUpLabel}>Next up</Text>
-                  <View style={styles.nextUpAccent} />
-                  <Text style={styles.nextUpName}>{nextRoundFirstExercise.name}</Text>
-                  <Text style={styles.nextUpReps}>{getRepCount(nextRoundFirstExercise)}</Text>
-                </View>
-              )}
-            </View>
-
-            <View style={styles.controls}>
-              {activeExercise && (
-                <View style={styles.swapSkipRow}>
-                  <Pressable
-                    onPress={() => { haptic('light'); setSwapOpen(true); }}
-                    style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
-                    hitSlop={8}
-                    accessibilityLabel="Swap upcoming exercise"
-                  >
-                    <Feather name="refresh-cw" size={14} color={Colors.white} />
-                    <Text style={styles.miniBtnText}>Swap</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={handleSkip}
-                    style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
-                    hitSlop={8}
-                    accessibilityLabel="Skip upcoming exercise"
-                  >
-                    <Feather name="skip-forward" size={14} color={Colors.white} />
-                    <Text style={styles.miniBtnText}>Skip</Text>
-                  </Pressable>
-                </View>
-              )}
-              <View style={styles.controlRow}>
+              {currentRound < totalRounds ? (
                 <GoldButton
-                  label={paused ? 'Resume' : 'Pause'}
-                  onPress={() => setPaused(p => !p)}
-                  style={styles.pauseBtn}
+                  label="Next round"
+                  variant="ghost"
+                  onPress={handleNextRound}
+                  style={styles.nextBtn}
                 />
-                {currentRound < totalRounds ? (
-                  <GoldButton
-                    label="Next round"
-                    variant="ghost"
-                    onPress={handleNextRound}
-                    style={styles.nextBtn}
-                  />
-                ) : (
-                  <GoldButton
-                    label="Finish"
-                    variant="danger"
-                    onPress={finishWorkout}
-                    style={styles.nextBtn}
-                  />
-                )}
-              </View>
+              ) : (
+                <GoldButton
+                  label="Finish"
+                  variant="danger"
+                  onPress={finishWorkout}
+                  style={styles.nextBtn}
+                />
+              )}
             </View>
           </View>
         </View>
@@ -736,7 +779,6 @@ const styles = StyleSheet.create({
   progressArea: {},
   readyTimerBlock: { gap: 4 },
   timer: { ...Typography.display, color: Colors.white },
-  restTimer: { color: Colors.muted },
   timerHint: { ...Typography.caption, color: Colors.muted, marginTop: 4 },
   phasePill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center',
@@ -744,9 +786,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.accent, borderRadius: BTN_RADIUS_PILL,
     paddingHorizontal: 14, paddingVertical: 5, marginBottom: 6,
   },
-  phasePillWarning: { backgroundColor: Colors.warn.fill, borderColor: Colors.warn.border },
   phasePillText: { ...Typography.label, color: Colors.accent },
-  phasePillTextWarning: { color: Colors.danger },
   exerciseArea: { flex: 1 },
   exerciseContent: { gap: 8 },
   exerciseCard: {
@@ -763,31 +803,77 @@ const styles = StyleSheet.create({
   exerciseName: { ...Typography.bodySm, color: Colors.white, lineHeight: 18 },
   exerciseCat: { ...Typography.label, color: Colors.muted },
   exerciseReps: { ...Typography.bodySm, color: Colors.muted },
+
   workContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
-  heroContainer: {
-    flex: 1, borderRadius: Radius.lg, overflow: 'hidden',
-    position: 'relative', borderWidth: 1, borderColor: Colors.border,
-  },
-  heroImage: { width: '100%', height: '100%' },
-  heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '70%' },
-  heroOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, gap: 4 },
-  heroTimer: { ...Typography.heroNumber, color: Colors.white },
-  timerWarning: { color: Colors.accent },
-  heroExerciseName: { ...Typography.title, color: Colors.white },
-  heroReps: { ...Typography.title, color: Colors.accent },
-  heroScaler: { ...Typography.caption, color: Colors.muted, marginTop: 2 },
-  dotsRow: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingVertical: 2 },
-  dot: { width: 6, height: 4, borderRadius: 2, backgroundColor: Colors.border },
-  dotActive: { backgroundColor: Colors.accent, width: 20 },
-  dotDone: { backgroundColor: Colors.inkDim },
   restContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
-  restArea: { flex: 1, alignItems: 'flex-start', paddingVertical: 4 },
-  nextUpBlock: { marginTop: 28, gap: 6 },
-  nextUpLabel: { ...Typography.label, color: Colors.muted, marginBottom: 4 },
-  nextUpAccent: { width: 32, height: 2, backgroundColor: Colors.accent, borderRadius: 1, marginBottom: 8 },
-  nextUpName: { ...Typography.stat, color: Colors.white },
-  nextUpReps: { ...Typography.bodySm, color: Colors.accent, marginTop: 4 },
-  controls: { gap: 10 },
+
+  /* Phase arc that wraps the timer (work + rest share the layout) */
+  arcWrap: {
+    width: ARC_SIZE,
+    height: ARC_SIZE,
+    alignSelf: 'center',
+    marginTop: 8,
+    marginBottom: 4,
+    position: 'relative',
+  },
+  arcCenter: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0, bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  arcPhaseLabel: {
+    ...Typography.label,
+    color: Colors.accent,
+    letterSpacing: 1.4,
+    marginBottom: 4,
+  },
+  arcTimer: {
+    ...Typography.display,
+    color: Colors.white,
+  },
+  arcSub: {
+    ...Typography.bodySm,
+    color: Colors.muted,
+    marginTop: 6,
+  },
+
+  /* Soft surface card for current move */
+  moveCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: CARD_RADIUS,
+    padding: 20,
+  },
+  moveHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    gap: 16,
+  },
+  moveHeaderLeft: { flex: 1, gap: 4 },
+  moveHeaderRight: { alignItems: 'flex-end', gap: 2 },
+  moveLabel: { ...Typography.label, color: Colors.muted },
+  moveName: { ...Typography.title, fontSize: 22, lineHeight: 26, color: Colors.white },
+  moveReps: { ...Typography.title, fontSize: 22, lineHeight: 26, color: Colors.white },
+  moveScaler: { ...Typography.label, color: Colors.muted },
+  moveDivider: { height: 1, backgroundColor: Colors.border, marginVertical: 14 },
+  moveFooterRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
+  upNextWrap: { flex: 1, gap: 2 },
+  upNextLabel: { ...Typography.label, color: Colors.muted },
+  upNextName: { ...Typography.bodySm, color: Colors.white },
+
+  dotsRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.border },
+  dotActive: { backgroundColor: Colors.white },
+  dotDone: { backgroundColor: Colors.accent },
+
+  controls: { gap: 10, marginTop: 'auto' },
   controlRow: { flexDirection: 'row', gap: 10 },
   pauseBtn: { flex: 1 },
   nextBtn: { flex: 1 },
