@@ -19,6 +19,8 @@ export const profiles = pgTable("profiles", {
   coachSignOff: text("coach_sign_off").notNull(),
   onboardingComplete: boolean("onboarding_complete").notNull().default(true),
   role: text("role").notNull().default("member"),
+  injuries: jsonb("injuries").$type<string[]>().notNull().default([]),
+  injuryNotes: text("injury_notes"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

@@ -54,6 +54,19 @@ export const Feedback = {
   too_easy: "too_easy",
 } as const;
 
+export type InjuryArea = (typeof InjuryArea)[keyof typeof InjuryArea];
+
+export const InjuryArea = {
+  none: "none",
+  knee: "knee",
+  lower_back: "lower_back",
+  shoulder: "shoulder",
+  neck: "neck",
+  hip: "hip",
+  wrist_elbow: "wrist_elbow",
+  ankle_foot: "ankle_foot",
+} as const;
+
 export type OnboardingInputConsistency =
   (typeof OnboardingInputConsistency)[keyof typeof OnboardingInputConsistency];
 
@@ -107,6 +120,8 @@ export interface OnboardingInput {
   equipmentLevel: OnboardingInputEquipmentLevel;
   trainingDays: OnboardingInputTrainingDays;
   sessionDuration: OnboardingInputSessionDuration;
+  injuries?: InjuryArea[];
+  injuryNotes?: string | null;
 }
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
@@ -130,6 +145,8 @@ export interface Profile {
   coachSignOff: string;
   onboardingComplete: boolean;
   role: UserRole;
+  injuries: InjuryArea[];
+  injuryNotes?: string | null;
 }
 
 export type ClubbaTag = (typeof ClubbaTag)[keyof typeof ClubbaTag];
@@ -258,6 +275,8 @@ export interface ExerciseInput {
   cues?: string[];
   regressions?: string[];
   alternatives?: string[];
+  injuries?: InjuryArea[];
+  injuryNotes?: string | null;
 }
 
 export type PrescriptionUnit =

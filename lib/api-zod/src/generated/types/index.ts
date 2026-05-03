@@ -36,6 +36,7 @@ export * from "./healthStatus";
 export * from "./importedSession";
 export * from "./importSessionsInput";
 export * from "./importSessionsResult";
+export * from "./injuryArea";
 export * from "./levelType";
 export * from "./listExercises200";
 export * from "./listExercisesCategory";

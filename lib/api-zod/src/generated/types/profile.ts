@@ -7,6 +7,7 @@
  */
 import type { EquipmentType } from "./equipmentType";
 import type { GoalType } from "./goalType";
+import type { InjuryArea } from "./injuryArea";
 import type { LevelType } from "./levelType";
 import type { TierType } from "./tierType";
 import type { UserRole } from "./userRole";
@@ -25,4 +26,6 @@ export interface Profile {
   coachSignOff: string;
   onboardingComplete: boolean;
   role: UserRole;
+  injuries: InjuryArea[];
+  injuryNotes?: string | null;
 }

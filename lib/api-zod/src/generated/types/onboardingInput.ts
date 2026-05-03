@@ -5,6 +5,7 @@
  * Ludus backend API
  * OpenAPI spec version: 0.1.0
  */
+import type { InjuryArea } from "./injuryArea";
 import type { OnboardingInputConsistency } from "./onboardingInputConsistency";
 import type { OnboardingInputEquipmentLevel } from "./onboardingInputEquipmentLevel";
 import type { OnboardingInputPrimaryGoal } from "./onboardingInputPrimaryGoal";
@@ -18,4 +19,6 @@ export interface OnboardingInput {
   equipmentLevel: OnboardingInputEquipmentLevel;
   trainingDays: OnboardingInputTrainingDays;
   sessionDuration: OnboardingInputSessionDuration;
+  injuries?: InjuryArea[];
+  injuryNotes?: string | null;
 }

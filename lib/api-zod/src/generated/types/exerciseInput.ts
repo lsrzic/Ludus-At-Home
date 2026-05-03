@@ -10,6 +10,7 @@ import type { EquipmentType } from "./equipmentType";
 import type { ExerciseInputCategory } from "./exerciseInputCategory";
 import type { ExerciseInputPattern } from "./exerciseInputPattern";
 import type { ExerciseRepsByLevel } from "./exerciseRepsByLevel";
+import type { InjuryArea } from "./injuryArea";
 
 export interface ExerciseInput {
   /**
@@ -39,4 +40,6 @@ export interface ExerciseInput {
   cues?: string[];
   regressions?: string[];
   alternatives?: string[];
+  injuries?: InjuryArea[];
+  injuryNotes?: string | null;
 }

@@ -17,6 +17,17 @@ const router: IRouter = Router();
 
 router.use(requireAuth);
 
+const INJURY_AREAS = [
+  "none",
+  "knee",
+  "lower_back",
+  "shoulder",
+  "neck",
+  "hip",
+  "wrist_elbow",
+  "ankle_foot",
+] as const;
+
 const onboardingSchema = z.object({
   name: z.string().min(1).max(60),
   consistency: z.enum(["starting", "some_weeks", "consistent"]),
@@ -24,6 +35,8 @@ const onboardingSchema = z.object({
   equipmentLevel: z.enum(["bodyweight", "basic", "full_gym"]),
   trainingDays: z.enum(["2", "3", "4plus"]),
   sessionDuration: z.enum(["10-15", "20-30", "30+"]),
+  injuries: z.array(z.enum(INJURY_AREAS)).optional(),
+  injuryNotes: z.string().max(500).nullish(),
 });
 
 function profileToResponse(p: typeof profiles.$inferSelect) {
@@ -41,6 +54,8 @@ function profileToResponse(p: typeof profiles.$inferSelect) {
     coachSignOff: p.coachSignOff,
     onboardingComplete: p.onboardingComplete,
     role: (p.role === "coach" ? "coach" : "member") as "member" | "coach",
+    injuries: p.injuries ?? [],
+    injuryNotes: p.injuryNotes,
   };
 }
 
@@ -63,6 +78,13 @@ router.post("/onboarding", async (req, res, next) => {
       tier,
     });
 
+    // Normalize injuries: "none" is mutually exclusive with other areas.
+    const rawInjuries = input.injuries ?? [];
+    const injuries = rawInjuries.includes("none")
+      ? ["none"]
+      : Array.from(new Set(rawInjuries));
+    const injuryNotes = input.injuryNotes?.trim() ? input.injuryNotes.trim() : null;
+
     const values = {
       userId,
       name: input.name,
@@ -78,6 +100,8 @@ router.post("/onboarding", async (req, res, next) => {
       planFocus: plan.focus,
       coachSignOff: ai.text || plan.coachSignOff,
       onboardingComplete: true,
+      injuries,
+      injuryNotes,
       updatedAt: new Date(),
     };
 

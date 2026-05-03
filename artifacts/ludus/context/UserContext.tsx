@@ -27,6 +27,15 @@ export type TrainingConsistencyType = 'starting' | 'some_weeks' | 'consistent';
 export type SessionDurationType = '10-15' | '20-30' | '30+';
 export type EquipmentLevelType = 'bodyweight' | 'basic' | 'full_gym';
 export type PrimaryGoalType = 'strength' | 'fat_loss' | 'endurance' | 'wellness';
+export type InjuryAreaType =
+  | 'none'
+  | 'knee'
+  | 'lower_back'
+  | 'shoulder'
+  | 'neck'
+  | 'hip'
+  | 'wrist_elbow'
+  | 'ankle_foot';
 
 export interface UserProfile {
   level: LevelType;
@@ -46,6 +55,8 @@ export interface UserProfile {
   sessionDuration?: SessionDurationType;
   equipmentLevel?: EquipmentLevelType;
   primaryGoal?: PrimaryGoalType;
+  injuries?: InjuryAreaType[];
+  injuryNotes?: string | null;
   onboardingSkipped?: boolean;
   onboardingCompletedAt?: number;
   role?: 'member' | 'coach';
@@ -123,6 +134,8 @@ function apiProfileToLocal(p: ApiProfile): UserProfile {
     planFocus: p.planFocus ?? undefined,
     coachSignOff: p.coachSignOff ?? undefined,
     role: (p.role === 'coach' ? 'coach' : 'member') as 'member' | 'coach',
+    injuries: (p.injuries ?? []) as InjuryAreaType[],
+    injuryNotes: p.injuryNotes ?? null,
   };
 }
 
@@ -184,6 +197,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     // path that doesn't collect a name still needs to satisfy validation, so
     // fall back to a neutral default rather than 400-ing.
     const safeName = (p.name ?? '').trim() || 'Athlete';
+    const injuries = (p.injuries && p.injuries.length > 0 ? p.injuries : ['none']) as InjuryAreaType[];
+    const injuryNotes = p.injuryNotes && p.injuryNotes.trim() ? p.injuryNotes.trim() : null;
     await submitOnboarding.mutateAsync({
       data: {
         name: safeName,
@@ -194,6 +209,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         equipmentLevel: (p.equipmentLevel ?? 'basic') as 'bodyweight' | 'basic' | 'full_gym',
         trainingDays: (p.trainingDays ?? '3') as '2' | '3' | '4plus',
         sessionDuration: (p.sessionDuration ?? '20-30') as '10-15' | '20-30' | '30+',
+        injuries: injuries as ('none' | 'knee' | 'lower_back' | 'shoulder' | 'neck' | 'hip' | 'wrist_elbow' | 'ankle_foot')[],
+        injuryNotes,
       },
     });
     await qc.invalidateQueries({ queryKey: getGetProfileQueryKey() });
@@ -258,6 +275,9 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             : tc === 'consistent'
               ? 'consistent'
               : 'some_weeks';
+        const legacyInjuries = (legacy.injuries && legacy.injuries.length > 0
+          ? legacy.injuries
+          : ['none']) as InjuryAreaType[];
         await submitOnboarding.mutateAsync({
           data: {
             name: (legacy.name ?? '').trim() || 'Athlete',
@@ -266,6 +286,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             equipmentLevel: (legacy.equipmentLevel ?? 'basic') as 'bodyweight' | 'basic' | 'full_gym',
             trainingDays: (legacy.trainingDays ?? '3') as '2' | '3' | '4plus',
             sessionDuration: (legacy.sessionDuration ?? '20-30') as '10-15' | '20-30' | '30+',
+            injuries: legacyInjuries as ('none' | 'knee' | 'lower_back' | 'shoulder' | 'neck' | 'hip' | 'wrist_elbow' | 'ankle_foot')[],
+            injuryNotes: legacy.injuryNotes ?? null,
           },
         });
         await qc.invalidateQueries({ queryKey: getGetProfileQueryKey() });

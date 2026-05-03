@@ -467,6 +467,10 @@ components:
       type: string
       enum: [too_hard, just_right, too_easy]
 
+    InjuryArea:
+      type: string
+      enum: [none, knee, lower_back, shoulder, neck, hip, wrist_elbow, ankle_foot]
+
     OnboardingInput:
       type: object
       required: [name, consistency, primaryGoal, equipmentLevel, trainingDays, sessionDuration]
@@ -488,10 +492,17 @@ components:
         sessionDuration:
           type: string
           enum: ["10-15", "20-30", "30+"]
+        injuries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InjuryArea"
+        injuryNotes:
+          type: string
+          nullable: true
 
     Profile:
       type: object
-      required: [name, level, goal, equipment, tier, trainingDays, sessionDuration, primaryGoal, planSummary, planFocus, coachSignOff, onboardingComplete, role]
+      required: [name, level, goal, equipment, tier, trainingDays, sessionDuration, primaryGoal, planSummary, planFocus, coachSignOff, onboardingComplete, role, injuries]
       properties:
         name:
           type: string
@@ -521,6 +532,13 @@ components:
           type: boolean
         role:
           $ref: "#/components/schemas/UserRole"
+        injuries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InjuryArea"
+        injuryNotes:
+          type: string
+          nullable: true
 
     UserRole:
       type: string
@@ -664,6 +682,13 @@ components:
           type: array
           items:
             type: string
+        injuries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InjuryArea"
+        injuryNotes:
+          type: string
+          nullable: true
 
     Exercise:
       type: object

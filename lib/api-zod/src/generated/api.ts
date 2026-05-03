@@ -24,6 +24,21 @@ export const SubmitOnboardingBody = zod.object({
   equipmentLevel: zod.enum(["bodyweight", "basic", "full_gym"]),
   trainingDays: zod.enum(["2", "3", "4plus"]),
   sessionDuration: zod.enum(["10-15", "20-30", "30+"]),
+  injuries: zod
+    .array(
+      zod.enum([
+        "none",
+        "knee",
+        "lower_back",
+        "shoulder",
+        "neck",
+        "hip",
+        "wrist_elbow",
+        "ankle_foot",
+      ]),
+    )
+    .optional(),
+  injuryNotes: zod.string().nullish(),
 });
 
 export const SubmitOnboardingResponse = zod.object({
@@ -50,6 +65,19 @@ export const SubmitOnboardingResponse = zod.object({
   coachSignOff: zod.string(),
   onboardingComplete: zod.boolean(),
   role: zod.enum(["member", "coach"]),
+  injuries: zod.array(
+    zod.enum([
+      "none",
+      "knee",
+      "lower_back",
+      "shoulder",
+      "neck",
+      "hip",
+      "wrist_elbow",
+      "ankle_foot",
+    ]),
+  ),
+  injuryNotes: zod.string().nullish(),
 });
 
 /**
@@ -79,6 +107,19 @@ export const GetProfileResponse = zod.object({
   coachSignOff: zod.string(),
   onboardingComplete: zod.boolean(),
   role: zod.enum(["member", "coach"]),
+  injuries: zod.array(
+    zod.enum([
+      "none",
+      "knee",
+      "lower_back",
+      "shoulder",
+      "neck",
+      "hip",
+      "wrist_elbow",
+      "ankle_foot",
+    ]),
+  ),
+  injuryNotes: zod.string().nullish(),
 });
 
 /**
@@ -555,6 +596,21 @@ export const CreateExerciseBody = zod.object({
   cues: zod.array(zod.string()).optional(),
   regressions: zod.array(zod.string()).optional(),
   alternatives: zod.array(zod.string()).optional(),
+  injuries: zod
+    .array(
+      zod.enum([
+        "none",
+        "knee",
+        "lower_back",
+        "shoulder",
+        "neck",
+        "hip",
+        "wrist_elbow",
+        "ankle_foot",
+      ]),
+    )
+    .optional(),
+  injuryNotes: zod.string().nullish(),
 });
 
 export const createExerciseResponseDifficultyMax = 3;
@@ -724,6 +780,21 @@ export const UpdateExerciseBody = zod.object({
   cues: zod.array(zod.string()).optional(),
   regressions: zod.array(zod.string()).optional(),
   alternatives: zod.array(zod.string()).optional(),
+  injuries: zod
+    .array(
+      zod.enum([
+        "none",
+        "knee",
+        "lower_back",
+        "shoulder",
+        "neck",
+        "hip",
+        "wrist_elbow",
+        "ankle_foot",
+      ]),
+    )
+    .optional(),
+  injuryNotes: zod.string().nullish(),
 });
 
 export const updateExerciseResponseDifficultyMax = 3;

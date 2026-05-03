@@ -23,6 +23,7 @@ import {
   SessionDurationType,
   EquipmentLevelType,
   PrimaryGoalType,
+  InjuryAreaType,
   mapTrainingConsistencyToLevel,
   mapPrimaryGoalToGoal,
   mapEquipmentLevelToEquipment,
@@ -40,7 +41,18 @@ const TEXT_PRIMARY = Colors.white;
 const TEXT_SECONDARY = Colors.stoneGrey;
 const PROGRESS_INACTIVE = Colors.border;
 
-type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
+type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'done';
+
+const INJURY_OPTIONS: { value: InjuryAreaType; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'knee', label: 'Knee' },
+  { value: 'lower_back', label: 'Lower back' },
+  { value: 'shoulder', label: 'Shoulder' },
+  { value: 'neck', label: 'Neck' },
+  { value: 'hip', label: 'Hip' },
+  { value: 'wrist_elbow', label: 'Wrist / elbow' },
+  { value: 'ankle_foot', label: 'Ankle / foot' },
+];
 
 const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] = [
   { value: 'starting', label: LEVEL_LABEL.starting },
@@ -93,12 +105,14 @@ const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
 };
 
 const STEP_PROGRESS: Record<QuestionStep, number> = {
-  intro: 0, name: 0, q1: 1, q2: 2, q3: 3, q4: 4, done: 4,
+  intro: 0, name: 0, q1: 1, q2: 2, q3: 3, q4: 4, q5: 5, done: 5,
 };
 
 const STEP_LABEL: Partial<Record<QuestionStep, string>> = {
-  q1: '1 of 4', q2: '2 of 4', q3: '3 of 4', q4: '4 of 4',
+  q1: '1 of 5', q2: '2 of 5', q3: '3 of 5', q4: '4 of 5', q5: '5 of 5',
 };
+
+const TOTAL_STEPS = 5;
 
 // ─── Segmented Progress Bar ───────────────────────────────────────────────────
 function SegmentedProgressBar({ step, onSkip, showSkip }: {
@@ -107,15 +121,12 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
   showSkip: boolean;
 }) {
   const filledCount = STEP_PROGRESS[step];
-  const segAnims = useRef([
-    new Animated.Value(0),
-    new Animated.Value(0),
-    new Animated.Value(0),
-    new Animated.Value(0),
-  ]).current;
+  const segAnims = useRef(
+    Array.from({ length: TOTAL_STEPS }, () => new Animated.Value(0))
+  ).current;
 
   useEffect(() => {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < TOTAL_STEPS; i++) {
       Animated.timing(segAnims[i], {
         toValue: i < filledCount ? 1 : 0,
         duration: 350,
@@ -129,7 +140,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
   return (
     <View style={styles.progressOuter}>
       <View style={styles.progressBarRow}>
-        {[0, 1, 2, 3].map(i => (
+        {Array.from({ length: TOTAL_STEPS }, (_, i) => i).map(i => (
           <View key={i} style={styles.progressSegmentWrap}>
             <View style={[styles.progressSegment, { backgroundColor: PROGRESS_INACTIVE }]} />
             <Animated.View
@@ -592,6 +603,115 @@ function MultiSelectPanel({
   );
 }
 
+// ─── Injuries Panel (multi-select with None-exclusivity + notes) ──────────────
+function InjuriesPanel({
+  options,
+  onConfirm,
+  disabled,
+}: {
+  options: { value: InjuryAreaType; label: string }[];
+  onConfirm: (values: InjuryAreaType[], labels: string[], notes: string) => void;
+  disabled: boolean;
+}) {
+  const [selected, setSelected] = useState<Set<InjuryAreaType>>(new Set());
+  const [notes, setNotes] = useState('');
+  const confirmFade = useRef(new Animated.Value(0)).current;
+  const confirmSlide = useRef(new Animated.Value(10)).current;
+  const hasConfirmed = useRef(false);
+
+  const toggleOption = (value: InjuryAreaType) => {
+    if (disabled || hasConfirmed.current) return;
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (next.has(value)) {
+        next.delete(value);
+        return next;
+      }
+      // "None" is mutually exclusive with everything else.
+      if (value === 'none') {
+        return new Set<InjuryAreaType>(['none']);
+      }
+      next.delete('none');
+      next.add(value);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (selected.size > 0) {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 1, duration: 220, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(confirmFade, { toValue: 0, duration: 180, useNativeDriver: true }),
+        Animated.timing(confirmSlide, { toValue: 10, duration: 180, useNativeDriver: true }),
+      ]).start();
+    }
+  }, [selected.size]);
+
+  const handleConfirm = () => {
+    if (selected.size === 0 || hasConfirmed.current || disabled) return;
+    hasConfirmed.current = true;
+
+    if (Platform.OS === 'ios') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    }
+
+    Keyboard.dismiss();
+    const values = Array.from(selected);
+    const labels = options.filter(o => selected.has(o.value)).map(o => o.label);
+    onConfirm(values, labels, notes.trim());
+  };
+
+  const noneSelected = selected.has('none');
+  const showNotes = selected.size > 0 && !noneSelected;
+
+  return (
+    <View style={styles.optionPanel}>
+      <Text style={styles.pickAllLabel}>Pick all that apply</Text>
+      {options.map((opt, i) => (
+        <MultiOptionPill
+          key={opt.value}
+          label={opt.label}
+          selected={selected.has(opt.value)}
+          onPress={() => toggleOption(opt.value)}
+          animDelay={i * 60}
+          disabled={disabled || hasConfirmed.current}
+        />
+      ))}
+      {showNotes && (
+        <View style={styles.injuryNotesWrap}>
+          <TextInput
+            style={styles.injuryNotesInput}
+            placeholder="Anything else? (optional)"
+            placeholderTextColor={Colors.muted}
+            value={notes}
+            onChangeText={setNotes}
+            multiline
+            maxLength={500}
+            editable={!disabled && !hasConfirmed.current}
+            accessibilityLabel="Injury notes (optional)"
+          />
+        </View>
+      )}
+      <Animated.View
+        style={[
+          styles.confirmBtnWrap,
+          { opacity: confirmFade, transform: [{ translateY: confirmSlide }], pointerEvents: selected.size > 0 ? 'auto' : 'none' },
+        ]}
+      >
+        <GoldButton
+          label="CONFIRM"
+          variant="primary"
+          onPress={handleConfirm}
+        />
+      </Animated.View>
+    </View>
+  );
+}
+
 // ─── Full Screen Question ─────────────────────────────────────────────────────
 function FullScreenQuestion({
   coachLines,
@@ -606,6 +726,9 @@ function FullScreenQuestion({
   optionsDisabled,
   botPad,
   isMultiSelect,
+  isInjuryStep,
+  injuryOptions,
+  onInjuriesConfirm,
 }: {
   coachLines: string[];
   previousAnswer: string | null;
@@ -619,6 +742,9 @@ function FullScreenQuestion({
   optionsDisabled: boolean;
   botPad: number;
   isMultiSelect: boolean;
+  isInjuryStep: boolean;
+  injuryOptions: { value: InjuryAreaType; label: string }[] | null;
+  onInjuriesConfirm: ((values: InjuryAreaType[], labels: string[], notes: string) => void) | null;
 }) {
   const scrollRef = useRef<ScrollView>(null);
   const [showTopFade, setShowTopFade] = useState(false);
@@ -678,7 +804,15 @@ function FullScreenQuestion({
             {showNameInput && !isTyping && (
               <NameInput onSubmit={onNameSubmit} />
             )}
-            {options && !isTyping && !showNameInput && (
+            {!isTyping && !showNameInput && isInjuryStep && injuryOptions && onInjuriesConfirm && (
+              <InjuriesPanel
+                key={questionKey ?? 'injury-options'}
+                options={injuryOptions}
+                onConfirm={onInjuriesConfirm}
+                disabled={optionsDisabled}
+              />
+            )}
+            {options && !isTyping && !showNameInput && !isInjuryStep && (
               isMultiSelect && onMultiConfirm ? (
                 <MultiSelectPanel
                   key={questionKey ?? 'multi-options'}
@@ -729,6 +863,7 @@ export default function OnboardingScreen() {
   const [consistency, setConsistency] = useState<TrainingConsistencyType | null>(null);
   const [duration, setDuration] = useState<SessionDurationType | null>(null);
   const [equipment, setEquipment] = useState<EquipmentLevelType | null>(null);
+  const [primaryGoalState, setPrimaryGoalState] = useState<PrimaryGoalType | null>(null);
 
   const screenFade = useRef(new Animated.Value(0)).current;
   const contentFade = useRef(new Animated.Value(1)).current;
@@ -855,11 +990,8 @@ export default function OnboardingScreen() {
   async function handleGoalMultiConfirm(values: string[], labels: string[]) {
     setOptionsDisabled(true);
 
-    const resolvedConsistency = consistency ?? 'some_weeks';
-    const resolvedDuration = duration ?? '20-30';
-    const resolvedEquipment = equipment ?? 'bodyweight';
     const primaryGoal = (values[0] ?? 'wellness') as PrimaryGoalType;
-    const name = userName;
+    setPrimaryGoalState(primaryGoal);
 
     await delay(300);
     setActiveOptions(null);
@@ -868,6 +1000,36 @@ export default function OnboardingScreen() {
     await addScreenMessage(GOAL_REPLIES[replyGoal as PrimaryGoalType], 700);
 
     const displayLabel = labels.join(', ');
+    await transitionScreen(() => setPrevAnswer(displayLabel));
+
+    await addScreenMessage('One last thing — any injuries or limitations I should plan around?', 600);
+    await delay(420);
+    setQuestionStep('q5');
+    setActiveOptions('q5');
+    setOptionsDisabled(false);
+  }
+
+  async function handleInjuriesConfirm(values: InjuryAreaType[], labels: string[], notes: string) {
+    setOptionsDisabled(true);
+
+    const resolvedConsistency = consistency ?? 'some_weeks';
+    const resolvedDuration = duration ?? '20-30';
+    const resolvedEquipment = equipment ?? 'bodyweight';
+    const resolvedGoal = primaryGoalState ?? 'wellness';
+    const name = userName;
+
+    const normalized = values.includes('none') ? (['none'] as InjuryAreaType[]) : values;
+    const trimmedNotes = notes.trim();
+
+    await delay(300);
+    setActiveOptions(null);
+
+    const ack = normalized.includes('none')
+      ? "Clean slate. We'll push hard."
+      : "Got it. I'll work around that and keep you moving safe.";
+    await addScreenMessage(ack, 700);
+
+    const displayLabel = trimmedNotes ? `${labels.join(', ')} · notes` : labels.join(', ');
     await transitionScreen(() => setPrevAnswer(displayLabel));
 
     const writingMsg = name ? `Writing up your plan now, ${name}...` : 'Writing up your plan now...';
@@ -880,14 +1042,16 @@ export default function OnboardingScreen() {
 
     await saveProfile({
       level: mapTrainingConsistencyToLevel(resolvedConsistency),
-      goal: mapPrimaryGoalToGoal(primaryGoal),
+      goal: mapPrimaryGoalToGoal(resolvedGoal),
       equipment: mapEquipmentLevelToEquipment(resolvedEquipment),
       onboardingComplete: true,
       name: name || undefined,
       trainingConsistency: resolvedConsistency,
       sessionDuration: resolvedDuration,
       equipmentLevel: resolvedEquipment,
-      primaryGoal: primaryGoal,
+      primaryGoal: resolvedGoal,
+      injuries: normalized,
+      injuryNotes: trimmedNotes || null,
       onboardingCompletedAt: Date.now(),
       onboardingSkipped: false,
     });
@@ -911,6 +1075,8 @@ export default function OnboardingScreen() {
       sessionDuration: '20-30',
       equipmentLevel: 'bodyweight',
       primaryGoal: 'wellness',
+      injuries: ['none'],
+      injuryNotes: null,
       onboardingCompletedAt: Date.now(),
       onboardingSkipped: true,
     }).then(() => router.replace('/home'));
@@ -928,6 +1094,7 @@ export default function OnboardingScreen() {
     activeOptions === 'q3' ? handleEquipmentSelect : null;
 
   const isMultiSelect = activeOptions === 'q4';
+  const isInjuryStep = activeOptions === 'q5';
 
   return (
     <KeyboardAvoidingView
@@ -956,6 +1123,9 @@ export default function OnboardingScreen() {
             optionsDisabled={optionsDisabled}
             botPad={botPad}
             isMultiSelect={isMultiSelect}
+            isInjuryStep={isInjuryStep}
+            injuryOptions={isInjuryStep ? INJURY_OPTIONS : null}
+            onInjuriesConfirm={isInjuryStep ? handleInjuriesConfirm : null}
           />
         </Animated.View>
       </Animated.View>
@@ -1187,5 +1357,23 @@ const styles = StyleSheet.create({
   confirmBtnWrap: {
     marginTop: 24,
     width: '100%',
+  },
+  // ── Injury notes ───────────────────────────────────────────────────────────
+  injuryNotesWrap: {
+    marginTop: 16,
+    width: '100%',
+  },
+  injuryNotesInput: {
+    minHeight: 64,
+    maxHeight: 120,
+    borderRadius: INPUT_RADIUS,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: Colors.white,
+    textAlignVertical: 'top',
+    fontSize: 15,
   },
 });
