@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import GlassPanel from './GlassPanel';
 import {
   ActivityIndicator,
   Animated,
@@ -106,8 +106,12 @@ export default function CoachChatSheet({ visible, onClose, seedMessage }: Props)
         pointerEvents="box-none"
       >
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <BlurView intensity={32} tint="dark" style={StyleSheet.absoluteFillObject} />
-          <View style={styles.sheetFill} />
+          <GlassPanel
+            style={StyleSheet.absoluteFillObject}
+            intensity={36}
+            fill="rgba(14,14,18,0.82)"
+            showTopHighlight={false}
+          />
 
           {/* Handle + header */}
           <View style={styles.handleRow}>
@@ -223,10 +227,6 @@ const styles = StyleSheet.create({
     borderColor: Colors.glass.whiteBorder,
     paddingHorizontal: H_PAD,
     paddingTop: 10,
-  },
-  sheetFill: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(14,14,14,0.85)',
   },
   handleRow: { alignItems: 'center', paddingVertical: 6 },
   handle: {

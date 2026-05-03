@@ -4,11 +4,10 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import GlassPanel from './GlassPanel';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
 
-// Loose local type for BottomTabBarProps so we don't pull in
-// @react-navigation/bottom-tabs (it's only a transitive dep of expo-router).
 type TabBarProps = {
   state: {
     index: number;
@@ -42,6 +41,13 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
 
   return (
     <View style={[styles.container, { paddingBottom: botPad }]}>
+      <GlassPanel
+        style={StyleSheet.absoluteFillObject}
+        intensity={45}
+        fill="rgba(11,14,18,0.82)"
+        showTopHighlight={false}
+      />
+      <View style={styles.topBorder} />
       <View style={styles.inner}>
         {TABS.map((tab) => {
           const active = tab.routeName === activeRouteName;
@@ -87,9 +93,15 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.arenaBlack,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    overflow: 'hidden',
+  },
+  topBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: Colors.glass.whiteBorder,
   },
   inner: {
     flexDirection: 'row',

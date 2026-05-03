@@ -1,6 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import GlassPanel from '@/components/GlassPanel';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -280,6 +281,7 @@ export default function ProgressScreen() {
 
         {/* 30-day heatmap */}
         <View style={styles.heatmapCard}>
+          <GlassPanel style={StyleSheet.absoluteFillObject} intensity={20} fill="rgba(14,14,18,0.78)" showTopHighlight={false} />
           <Text style={styles.sectionTitle}>30-DAY ACTIVITY</Text>
           <View style={styles.heatmapWrapper}>
             <Heatmap activity={activity} currentStreak={streak} frozenDates={frozenDates} />
@@ -299,6 +301,7 @@ export default function ProgressScreen() {
 
         {/* Coach L insight card */}
         <View style={styles.coachCard}>
+          <GlassPanel style={StyleSheet.absoluteFillObject} intensity={20} fill="rgba(14,14,18,0.78)" showTopHighlight={false} />
           <View style={styles.coachAccent} />
           <View style={styles.coachContent}>
             <Text style={styles.coachLabel}>Coach L</Text>
@@ -425,7 +428,7 @@ const styles = StyleSheet.create({
 
   /* Heatmap card */
   heatmapCard: {
-    backgroundColor: Colors.glass.baseFill,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.glass.borderSubtle,
     borderRadius: CARD_RADIUS,
@@ -464,7 +467,6 @@ const styles = StyleSheet.create({
   /* Coach card */
   coachCard: {
     flexDirection: 'row',
-    backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
     borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,

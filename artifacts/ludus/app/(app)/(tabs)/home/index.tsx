@@ -16,6 +16,7 @@ import { Typography } from '@/constants/typography';
 import { H_PAD, CARD_RADIUS, Radius, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
 import CoachChatSheet from '@/components/CoachChatSheet';
 import FreezeNoteSheet from '@/components/FreezeNoteSheet';
+import GlassPanel from '@/components/GlassPanel';
 import GoldButton from '@/components/GoldButton';
 import { PinnedCTA, SectionHeader, StatGrid } from '@/components/layout/Layout';
 import Sparkline from '@/components/Sparkline';
@@ -199,7 +200,7 @@ export default function HomeScreen() {
         </View>
 
         {/* ── Readiness ring card (replaces the photo-scrim hero) ── */}
-        <View style={styles.readinessCard}>
+        <GlassPanel style={styles.readinessCard} intensity={28} fill="rgba(19,23,29,0.80)" borderRadius={CARD_RADIUS}>
           <View style={styles.ringWrap}>
             <ReadinessRingSmall value={readiness.score || 0} />
             <View style={styles.ringCenter} pointerEvents="none">
@@ -232,7 +233,7 @@ export default function HomeScreen() {
               )}
             </View>
           </View>
-        </View>
+        </GlassPanel>
 
         {brief && (
           <Pressable
@@ -241,6 +242,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open chat with Coach L"
           >
+            <GlassPanel style={StyleSheet.absoluteFillObject} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false} />
             <View style={styles.briefHeaderRow}>
               <Text style={styles.briefLabel}>Coach L</Text>
               <View style={styles.briefAskPill}>
@@ -311,6 +313,7 @@ export default function HomeScreen() {
             onPressOut={handleCardPressOut}
           >
             <Animated.View style={[styles.workoutCard, { transform: [{ scale: cardScale }] }]}>
+              <GlassPanel style={StyleSheet.absoluteFillObject} intensity={28} fill="rgba(19,23,29,0.80)" showTopHighlight />
               <View style={styles.workoutCardHeader}>
                 <Text style={styles.workoutTag}>{workout.tag}</Text>
                 <Text style={styles.workoutDuration}>{workout.duration}</Text>
@@ -410,7 +413,6 @@ const styles = StyleSheet.create({
 
   /* Readiness ring card */
   readinessCard: {
-    backgroundColor: Colors.surface,
     borderRadius: CARD_RADIUS,
     padding: 20,
     marginBottom: 16,
@@ -519,7 +521,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 4,
     gap: 6,
-    backgroundColor: Colors.glass.baseFill,
+    overflow: 'hidden',
   },
   briefHeaderRow: {
     flexDirection: 'row',
@@ -588,7 +590,7 @@ const styles = StyleSheet.create({
   workoutCard: {
     width: '100%',
     borderRadius: CARD_RADIUS,
-    backgroundColor: Colors.surface,
+    overflow: 'hidden',
     borderWidth: 1,
     borderColor: Colors.accentDim,
     padding: 20,

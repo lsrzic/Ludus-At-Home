@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
 import { Image as ExpoImage } from 'expo-image';
+import GlassPanel from './GlassPanel';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useState } from 'react';
 import {
@@ -129,7 +129,12 @@ export default function SwapSheet({
             { paddingBottom: Math.max(insets.bottom, 16) + 8 },
           ]}
         >
-          <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <GlassPanel
+            style={StyleSheet.absoluteFillObject}
+            intensity={40}
+            fill="rgba(14,14,18,0.80)"
+            showTopHighlight={false}
+          />
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
@@ -283,13 +288,12 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: Colors.glass.baseFill,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: H_PAD,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
+    borderColor: Colors.glass.whiteBorder,
     overflow: 'hidden',
   },
   handle: {

@@ -2,25 +2,34 @@ import React, { useImperativeHandle, useRef } from 'react';
 import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { CARD_RADIUS } from '@/constants/spacing';
+import GlassPanel from './GlassPanel';
 
 export interface GlassConfig {
   borderColor: string;
   solidFill: string;
+  blurFill?: string;
+  blurIntensity?: number;
 }
 
 export const ACCENT_GLASS: GlassConfig = {
   borderColor: 'transparent',
   solidFill: Colors.accent,
+  blurFill: 'rgba(127,184,224,0.88)',
+  blurIntensity: 24,
 };
 
 export const GHOST_GLASS: GlassConfig = {
   borderColor: Colors.border,
   solidFill: Colors.surface,
+  blurFill: 'rgba(14,14,18,0.68)',
+  blurIntensity: 30,
 };
 
 export const DANGER_GLASS: GlassConfig = {
   borderColor: Colors.glass.dangerBorder,
   solidFill: Colors.surface,
+  blurFill: 'rgba(14,14,18,0.68)',
+  blurIntensity: 30,
 };
 
 export interface LiquidGlassButtonHandle {
@@ -58,19 +67,22 @@ export default function LiquidGlassButton({
 
   return (
     <Animated.View style={[styles.wrapper, style, { transform: [{ scale: pressScale }] }]}>
-      <View
+      <GlassPanel
+        intensity={glass.blurIntensity ?? 30}
+        fill={glass.blurFill ?? glass.solidFill}
+        showTopHighlight={false}
+        borderRadius={borderRadius}
         style={[
           styles.surface,
           {
             borderRadius,
             borderColor: glass.borderColor,
-            backgroundColor: glass.solidFill,
             opacity: disabled ? 0.45 : 1,
           },
         ]}
       >
         <View style={styles.content}>{children}</View>
-      </View>
+      </GlassPanel>
     </Animated.View>
   );
 }
@@ -80,7 +92,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   surface: {
-    overflow: 'hidden',
     borderWidth: 1,
   },
   content: {
