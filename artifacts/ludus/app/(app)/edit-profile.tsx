@@ -14,8 +14,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, Radius, TAG_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, Radius, TAG_RADIUS, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
+import { HairlineGroup, HairlineRow, PinnedCTA, SectionHeader } from '@/components/layout/Layout';
 import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
 import {
   EquipmentLevelType,
@@ -118,79 +119,64 @@ export default function EditProfileScreen() {
           />
         </View>
 
-        <Group label="Goal">
-          {GOAL_OPTIONS.map(opt => (
-            <PillOption
-              key={opt.value}
-              label={opt.label}
-              selected={goal === opt.value}
-              onPress={() => setGoal(opt.value)}
-            />
-          ))}
-        </Group>
+        <View style={styles.group}>
+          <SectionHeader label="GOAL" />
+          <HairlineGroup>
+            {GOAL_OPTIONS.map((opt, i, arr) => (
+              <HairlineRow
+                key={opt.value}
+                label={opt.label}
+                onPress={() => setGoal(opt.value)}
+                isLast={i === arr.length - 1}
+                rightContent={goal === opt.value ? <Feather name="check" size={16} color={Colors.accent} /> : undefined}
+              />
+            ))}
+          </HairlineGroup>
+        </View>
 
-        <Group label="Fitness level">
-          {LEVEL_OPTIONS.map(opt => (
-            <PillOption
-              key={opt.value}
-              label={opt.label}
-              selected={level === opt.value}
-              onPress={() => setLevel(opt.value)}
-            />
-          ))}
-        </Group>
+        <View style={styles.group}>
+          <SectionHeader label="FITNESS LEVEL" />
+          <HairlineGroup>
+            {LEVEL_OPTIONS.map((opt, i, arr) => (
+              <HairlineRow
+                key={opt.value}
+                label={opt.label}
+                onPress={() => setLevel(opt.value)}
+                isLast={i === arr.length - 1}
+                rightContent={level === opt.value ? <Feather name="check" size={16} color={Colors.accent} /> : undefined}
+              />
+            ))}
+          </HairlineGroup>
+        </View>
 
-        <Group label="Equipment">
-          {EQUIPMENT_OPTIONS.map(opt => (
-            <PillOption
-              key={opt.value}
-              label={opt.label}
-              selected={equipment === opt.value}
-              onPress={() => setEquipment(opt.value)}
-            />
-          ))}
-        </Group>
+        <View style={styles.group}>
+          <SectionHeader label="EQUIPMENT" />
+          <HairlineGroup>
+            {EQUIPMENT_OPTIONS.map((opt, i, arr) => (
+              <HairlineRow
+                key={opt.value}
+                label={opt.label}
+                onPress={() => setEquipment(opt.value)}
+                isLast={i === arr.length - 1}
+                rightContent={equipment === opt.value ? <Feather name="check" size={16} color={Colors.accent} /> : undefined}
+              />
+            ))}
+          </HairlineGroup>
+        </View>
 
         {error && <Text style={styles.errorText}>{error}</Text>}
-
-        <View style={{ marginTop: 8 }}>
-          <GoldButton
-            label={saving ? 'Saving…' : 'Save changes'}
-            variant="primary"
-            onPress={handleSave}
-            loading={saving}
-            disabled={!dirty || saving}
-          />
-        </View>
       </ScrollView>
+
+      <PinnedCTA bottomInset={botPad}>
+        <GoldButton
+          label={saving ? 'Saving…' : 'Save changes'}
+          variant="primary"
+          onPress={handleSave}
+          loading={saving}
+          disabled={!dirty || saving}
+        />
+      </PinnedCTA>
     </KeyboardAvoidingView>
-  );
-}
-
-function Group({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.group}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      <View style={styles.optionList}>{children}</View>
-    </View>
-  );
-}
-
-function PillOption({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.pill,
-        selected && styles.pillSelected,
-        pressed && { opacity: 0.85 },
-      ]}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-    >
-      <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{label}</Text>
-      {selected && <Feather name="check" size={16} color={Colors.accent} />}
-    </Pressable>
   );
 }
 
@@ -219,25 +205,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 
-  group: { gap: 10 },
-  optionList: { gap: 8 },
-  pill: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: TAG_RADIUS,
-    borderWidth: 1,
-    borderColor: Colors.glass.whiteBorder,
-    backgroundColor: Colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  pillSelected: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.accentDim,
-  },
-  pillText: { ...Typography.bodySm, color: Colors.white },
-  pillTextSelected: { color: Colors.accent },
+  group: { gap: 6 },
 
   errorText: { color: Colors.danger, fontSize: 13 },
 });

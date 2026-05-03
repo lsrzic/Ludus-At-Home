@@ -23,7 +23,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
+import { HairlineGroup, HairlineRow, SectionHeader } from '@/components/layout/Layout';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 
@@ -128,54 +129,55 @@ export default function MyWorkoutsScreen() {
           </View>
         )}
 
-        {sets.map((s) => (
-          <View key={s.id} style={styles.card}>
-            <View style={styles.cardTop}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardName} numberOfLines={1}>{s.name}</Text>
-                <Text style={styles.cardMeta}>
-                  {s.format} · {s.outcome} · {s.totalRounds} Rounds
-                </Text>
-              </View>
-            </View>
-            <Text style={styles.cardEx} numberOfLines={2}>
-              {s.rounds.map((r) => r.exercise.name).join(' · ') || 'No exercises'}
-            </Text>
-            <View style={styles.cardActions}>
-              <Pressable
-                style={({ pressed }) => [styles.runBtn, pressed && { opacity: 0.85 }]}
+        {sets.length > 0 && (
+          <HairlineGroup>
+            {sets.map((s, i) => (
+              <HairlineRow
+                key={s.id}
+                label={s.name}
+                sublabel={`${s.format} · ${s.outcome} · ${s.totalRounds} rounds`}
+                value={`${s.totalRounds}R`}
+                chevron
                 onPress={() => onRun(s)}
-              >
-                <Feather name="play" size={14} color={Colors.arenaBlack} />
-                <Text style={styles.runBtnText}>Run</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.editBtn, pressed && { opacity: 0.6 }]}
-                onPress={() =>
-                  router.push({
-                    pathname: '/workout-creator',
-                    params: { id: s.id, scope: s.scope },
-                  } as never)
-                }
-              >
-                <Feather name="edit-2" size={14} color={Colors.white} />
-                <Text style={styles.editBtnText}>Edit</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.dupBtn, pressed && { opacity: 0.6 }]}
-                onPress={() => onDuplicate(s)}
-                accessibilityLabel="Duplicate"
-              >
-                <Feather name="copy" size={14} color={Colors.accent} />
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.delBtn, pressed && { opacity: 0.6 }]}
-                onPress={() => onDelete(s)}
-                accessibilityLabel="Delete"
-              >
-                <Feather name="trash-2" size={14} color={Colors.danger} />
-              </Pressable>
-            </View>
+                isLast={i === sets.length - 1}
+                accessibilityLabel={`Run ${s.name}`}
+              />
+            ))}
+          </HairlineGroup>
+        )}
+
+        {sets.map((s) => (
+          <View key={`actions-${s.id}`} style={styles.setActionsRow}>
+            <Text style={styles.setActionsName} numberOfLines={1}>{s.name}</Text>
+            <Pressable
+              style={({ pressed }) => [styles.iconAction, pressed && { opacity: 0.5 }]}
+              onPress={() =>
+                router.push({
+                  pathname: '/workout-creator',
+                  params: { id: s.id, scope: s.scope },
+                } as never)
+              }
+              accessibilityLabel={`Edit ${s.name}`}
+              hitSlop={8}
+            >
+              <Feather name="edit-2" size={14} color={Colors.muted} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.iconAction, pressed && { opacity: 0.5 }]}
+              onPress={() => onDuplicate(s)}
+              accessibilityLabel={`Duplicate ${s.name}`}
+              hitSlop={8}
+            >
+              <Feather name="copy" size={14} color={Colors.muted} />
+            </Pressable>
+            <Pressable
+              style={({ pressed }) => [styles.iconAction, pressed && { opacity: 0.5 }]}
+              onPress={() => onDelete(s)}
+              accessibilityLabel={`Delete ${s.name}`}
+              hitSlop={8}
+            >
+              <Feather name="trash-2" size={14} color={Colors.danger} />
+            </Pressable>
           </View>
         ))}
 
@@ -204,8 +206,24 @@ const styles = StyleSheet.create({
   },
   iconBtn: { padding: 8 },
   headerTitle: { ...Typography.heading, color: Colors.white, fontSize: 18 },
-  scroll: { paddingHorizontal: H_PAD, gap: 12 },
-  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
+  scroll: { paddingHorizontal: H_PAD, gap: 8 },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 4 },
+  setActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 0,
+  },
+  setActionsName: {
+    flex: 1,
+    ...Typography.caption,
+    color: Colors.muted,
+  },
+  iconAction: {
+    paddingHorizontal: 4,
+    paddingVertical: 4,
+  },
   spinner: { alignItems: 'center', paddingVertical: 32 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
   emptyTitle: { ...Typography.label, color: Colors.muted, letterSpacing: 1.5 },

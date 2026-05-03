@@ -16,10 +16,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, Radius, getTopPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Radius, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
 import CoachChatSheet from '@/components/CoachChatSheet';
 import FreezeNoteSheet from '@/components/FreezeNoteSheet';
 import GoldButton from '@/components/GoldButton';
+import { PinnedCTA, SectionHeader, StatGrid } from '@/components/layout/Layout';
 import { workoutCopy, getTierLabel } from '@/lib/labels';
 import { useUser } from '@/context/UserContext';
 import {
@@ -72,6 +73,7 @@ export default function HomeScreen() {
   );
 
   const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   const cardScale = useRef(new Animated.Value(1)).current;
   const [chatOpen, setChatOpen] = useState(false);
@@ -108,7 +110,7 @@ export default function HomeScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: 24 }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: Spacing.xxl }]}
         showsVerticalScrollIndicator={false}
       >
 
@@ -168,31 +170,21 @@ export default function HomeScreen() {
           </Pressable>
         )}
 
-        {/* ── Stats — bare numbers, no cards ── */}
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{streak}</Text>
-            <Text style={styles.statLabel}>Day streak</Text>
-            {freezesAvailable > 0 && (
-              <View style={styles.freezePill} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
-                <Feather name="shield" size={10} color={Colors.accent} />
-                <Text style={styles.freezePillText}>
-                  {freezesAvailable} Rest pass{freezesAvailable === 1 ? '' : 'ES'}
-                </Text>
-              </View>
-            )}
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>{weeklyVolume}</Text>
-            <Text style={styles.statLabel}>This week</Text>
-          </View>
+        {/* ── Stats — hairline-divided grid ── */}
+        <View style={{ marginBottom: Spacing.xxl }}>
+          <StatGrid
+            stats={[
+              { value: String(streak), label: 'Day streak' },
+              { value: String(weeklyVolume), label: 'This week' },
+              { value: String(freezesAvailable), label: 'Rest passes' },
+            ]}
+          />
         </View>
 
         {/* ── This Week ── */}
         {weekDays.length > 0 && (
           <View style={styles.weekSection}>
-            <Text style={styles.sectionLabel}>This week</Text>
+            <SectionHeader label="THIS WEEK" />
             <View style={styles.weekRow}>
               {weekDays.map((d, i) => {
                 const isToday = d.date === todayIso;
@@ -229,7 +221,7 @@ export default function HomeScreen() {
 
         {/* ── Today's Workout ── */}
         <View style={styles.workoutSection}>
-          <Text style={styles.sectionLabel}>Today's workout</Text>
+          <SectionHeader label="TODAY'S WORKOUT" />
 
           <Pressable
             onPress={() => router.navigate('/generate' as never)}
@@ -263,25 +255,26 @@ export default function HomeScreen() {
             </Animated.View>
           </Pressable>
 
-          <View style={styles.ctaOuter}>
-            <GoldButton
-              label="Enter the arena"
-              variant="primary"
-              onPress={() => router.navigate('/generate' as never)}
-            />
-            <Pressable
-              onPress={() => router.push('/my-workouts' as never)}
-              style={({ pressed }) => [styles.savedSetLink, pressed && { opacity: 0.7 }]}
-              accessibilityRole="button"
-              accessibilityLabel="Pick a saved Set"
-            >
-              <Feather name="bookmark" size={13} color={Colors.muted} />
-              <Text style={styles.savedSetText}>Or pick a saved set</Text>
-            </Pressable>
-          </View>
         </View>
 
       </ScrollView>
+
+      <PinnedCTA bottomInset={botPad}>
+        <GoldButton
+          label="Enter the arena"
+          variant="primary"
+          onPress={() => router.navigate('/generate' as never)}
+        />
+        <Pressable
+          onPress={() => router.push('/my-workouts' as never)}
+          style={({ pressed }) => [styles.savedSetLink, pressed && { opacity: 0.7 }]}
+          accessibilityRole="button"
+          accessibilityLabel="Pick a saved Set"
+        >
+          <Feather name="bookmark" size={13} color={Colors.muted} />
+          <Text style={styles.savedSetText}>Or pick a saved set</Text>
+        </Pressable>
+      </PinnedCTA>
 
       <CoachChatSheet
         visible={chatOpen}

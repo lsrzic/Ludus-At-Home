@@ -16,7 +16,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
+import { HairlineGroup, HairlineRow, SectionHeader } from '@/components/layout/Layout';
 import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
 import { useUser } from '@/context/UserContext';
 import { useSubscription, type SubscriptionView } from '@/hooks/useSubscription';
@@ -213,97 +214,97 @@ export default function ProfileScreen() {
 
         {/* Plan summary */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Your plan</Text>
-          <View style={styles.card}>
-            <Row label="Goal" value={profile?.primaryGoal ? GOAL_LABEL[profile.primaryGoal] ?? profile.primaryGoal : '—'} />
-            <Divider />
-            <Row label="Fitness level" value={profile?.trainingConsistency ? LEVEL_LABEL[profile.trainingConsistency] ?? profile.trainingConsistency : '—'} />
-            <Divider />
-            <Row label="Equipment" value={profile?.equipmentLevel ? EQUIPMENT_LABEL[profile.equipmentLevel] ?? profile.equipmentLevel : '—'} />
-          </View>
+          <SectionHeader label="YOUR PLAN" />
+          <HairlineGroup>
+            <HairlineRow label="Goal" value={profile?.primaryGoal ? GOAL_LABEL[profile.primaryGoal] ?? profile.primaryGoal : '—'} />
+            <HairlineRow label="Fitness level" value={profile?.trainingConsistency ? LEVEL_LABEL[profile.trainingConsistency] ?? profile.trainingConsistency : '—'} />
+            <HairlineRow label="Equipment" value={profile?.equipmentLevel ? EQUIPMENT_LABEL[profile.equipmentLevel] ?? profile.equipmentLevel : '—'} isLast />
+          </HairlineGroup>
         </View>
 
         {/* Actions */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Account</Text>
-          <View style={styles.card}>
-            <ActionRow
+          <SectionHeader label="ACCOUNT" />
+          <HairlineGroup>
+            <HairlineRow
               icon="edit-2"
               label="Edit profile"
+              chevron
               onPress={() => router.push('/edit-profile' as never)}
             />
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="activity"
               label="Update injuries"
               sublabel="Edit limitations & notes"
+              chevron
               onPress={() => router.push('/edit-injuries' as never)}
             />
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="book-open"
               label="Exercise manager"
               sublabel={profile?.role === 'coach' ? 'Coach view · cues & regressions' : 'Browse the Ludus catalog'}
+              chevron
               onPress={() => router.push('/exercise-manager' as never)}
             />
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="zap"
               label="My workouts"
               sublabel="Personal Tabata Sets"
+              chevron
               onPress={() => router.push('/my-workouts' as never)}
             />
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="users"
               label="Browse coach sets"
               sublabel="Published Sets from coaches"
+              chevron
               onPress={() => router.push('/browse-coach-sets' as never)}
             />
             {profile?.role === 'coach' && (
-              <>
-                <Divider />
-                <ActionRow
-                  icon="feather"
-                  label="Coach's Corner"
-                  sublabel="Author Sets with cues & regressions"
-                  onPress={() => router.push('/coach-workouts' as never)}
-                />
-              </>
+              <HairlineRow
+                icon="feather"
+                label="Coach's Corner"
+                sublabel="Author Sets with cues & regressions"
+                chevron
+                onPress={() => router.push('/coach-workouts' as never)}
+              />
             )}
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="credit-card"
-              label={subView.label}
-              sublabel={subView.sublabel}
+              label={subView.action === 'loading' ? 'Subscription' : subView.label}
+              sublabel={subView.action === 'loading' ? 'Loading…' : subView.sublabel}
+              chevron
+              warning={subView.warning}
               onPress={handleManageSubscription}
               disabled={
                 subView.action === 'none' ||
+                subView.action === 'loading' ||
                 (subView.action === 'store' && Platform.OS === 'web')
               }
-              loading={subView.action === 'loading'}
-              warning={subView.warning}
             />
-            <Divider />
-            <ActionRow
+            <HairlineRow
               icon="log-out"
               label={signingOut ? 'Signing out…' : 'Sign out'}
+              chevron
               onPress={handleSignOut}
               disabled={signingOut}
+              isLast
             />
-          </View>
+          </HairlineGroup>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>Danger zone</Text>
-          <View style={[styles.card, styles.cardDanger]}>
-            <ActionRow
+          <SectionHeader label="DANGER ZONE" />
+          <HairlineGroup>
+            <HairlineRow
               icon="trash-2"
               label="Delete account"
-              onPress={handleStartDelete}
+              chevron
               danger
+              onPress={handleStartDelete}
+              isLast
             />
-          </View>
+          </HairlineGroup>
         </View>
 
         <Text style={styles.footnote}>

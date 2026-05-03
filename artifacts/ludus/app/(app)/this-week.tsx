@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGetWeekPlan } from '@workspace/api-client-react';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
+import { HairlineGroup, HairlineRow } from '@/components/layout/Layout';
 
 const DAY_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
@@ -40,31 +41,28 @@ export default function ThisWeekScreen() {
       {data && (
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.weekStart}>Week of {data.weekStart}</Text>
-          <View style={styles.daysCol}>
-            {data.days.map((d, i) => {
+          <HairlineGroup>
+            {data.days.map((d, i, arr) => {
               const date = new Date(d.date + 'T00:00:00Z');
               const dayLabel = DAY_LABELS[(date.getUTCDay() + 6) % 7];
+              const focus = d.isRest ? 'Rest day' : (d.focus || 'Training').replace('_', ' ');
               return (
-                <View key={d.date} style={[styles.dayRow, d.isRest && styles.dayRowRest, d.completed && styles.dayRowDone]}>
-                  <View style={styles.dayLabelCol}>
-                    <Text style={styles.dayLabel}>{dayLabel}</Text>
-                    <Text style={styles.dayDate}>{date.getUTCDate()}</Text>
-                  </View>
-                  <View style={styles.dayInfoCol}>
-                    <Text style={styles.dayFocus} numberOfLines={1}>
-                      {d.isRest ? 'Rest day' : (d.focus || 'Training').replace('_', ' ')}
-                    </Text>
-                    <Text style={styles.dayMeta}>
-                      {d.isRest ? 'Recover & move' : `${d.estimatedMinutes} min`}
-                    </Text>
-                  </View>
-                  <View style={styles.dayStatusCol}>
-                    {d.completed && <Feather name="check-circle" size={20} color={Colors.accent} />}
-                  </View>
-                </View>
+                <HairlineRow
+                  key={d.date}
+                  label={`${dayLabel} ${date.getUTCDate()}`}
+                  sublabel={focus}
+                  value={d.isRest ? 'Recover' : `${d.estimatedMinutes} min`}
+                  rightContent={
+                    d.completed ? (
+                      <Feather name="check-circle" size={18} color={Colors.accent} />
+                    ) : undefined
+                  }
+                  isLast={i === arr.length - 1}
+                  disabled={d.isRest}
+                />
               );
             })}
-          </View>
+          </HairlineGroup>
         </ScrollView>
       )}
     </View>
@@ -76,24 +74,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
   backBtn: { padding: 6 },
   title: { ...Typography.label, color: Colors.white, letterSpacing: 1.5 },
-  scroll: { paddingBottom: 24, gap: 16 },
-  weekStart: { ...Typography.caption, color: Colors.inkDim, marginTop: 4 },
-  daysCol: { gap: 10 },
-  dayRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    padding: 14, borderRadius: CARD_RADIUS,
-    backgroundColor: Colors.glass.whiteFill,
-    borderWidth: 1, borderColor: Colors.glass.whiteBorder,
-  },
-  dayRowRest: { opacity: 0.55 },
-  dayRowDone: { borderColor: Colors.accent + '50' },
-  dayLabelCol: { width: 50, alignItems: 'flex-start' },
-  dayLabel: { ...Typography.label, color: Colors.inkDim },
-  dayDate: { ...Typography.stat, color: Colors.white, fontSize: 22 },
-  dayInfoCol: { flex: 1 },
-  dayFocus: { ...Typography.label, color: Colors.white, letterSpacing: 1 },
-  dayMeta: { ...Typography.caption, color: Colors.inkDim, marginTop: 2 },
-  dayStatusCol: { width: 28, alignItems: 'flex-end' },
+  scroll: { paddingBottom: 24, gap: Spacing.md },
+  weekStart: { ...Typography.caption, color: Colors.inkDim, marginTop: 4, marginBottom: Spacing.sm },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   errorText: { ...Typography.caption, color: Colors.inkDim },
 });

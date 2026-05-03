@@ -18,8 +18,9 @@ import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, Stroke, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Spacing, Stroke, getTopPad, getBotPad } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
+import { PinnedCTA } from '@/components/layout/Layout';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { useGetCoachDebrief } from '@workspace/api-client-react';
@@ -399,14 +400,16 @@ export default function VictoryScreen() {
             </View>
           </View>
 
-          <GoldButton
-            label="Done"
-            variant="ghost"
-            onPress={() => router.replace('/home')}
-          />
-
         </Animated.View>
       </ScrollView>
+
+      <PinnedCTA bottomInset={botPad}>
+        <GoldButton
+          label="Done"
+          variant="primary"
+          onPress={() => router.replace('/home')}
+        />
+      </PinnedCTA>
 
       <CoachChatSheet
         visible={chatOpen}

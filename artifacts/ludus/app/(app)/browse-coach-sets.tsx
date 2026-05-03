@@ -21,7 +21,8 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
+import { HairlineGroup, HairlineRow } from '@/components/layout/Layout';
 import { useWorkout } from '@/context/WorkoutContext';
 
 export default function BrowseCoachSetsScreen() {
@@ -88,47 +89,43 @@ export default function BrowseCoachSetsScreen() {
         )}
 
         {sets.map((s) => (
-          <View key={s.id} style={styles.card}>
-            <View style={styles.cardTop}>
+          <View key={s.id} style={styles.setBlock}>
+            <View style={styles.setHeaderRow}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.cardName} numberOfLines={1}>{s.name}</Text>
-                <Text style={styles.cardMeta}>
+                <Text style={styles.setName} numberOfLines={1}>{s.name}</Text>
+                <Text style={styles.setMeta}>
                   {s.format} · {s.outcome} · {s.level}
                 </Text>
               </View>
-            </View>
-
-            {s.rounds.slice(0, 8).map((r) => (
-              <View key={r.roundNumber} style={styles.roundRow}>
-                <Text style={styles.roundNum}>R{r.roundNumber}</Text>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.exName} numberOfLines={1}>{r.exercise.name}</Text>
-                  <Text style={styles.exMeta}>
-                    {r.prescription.reps} {r.prescription.unit}
-                  </Text>
-                  {r.cues.length > 0 && (
-                    <Text style={styles.cuesText} numberOfLines={2}>
-                      <Text style={styles.cuesLabel}>Cues · </Text>{r.cues.join(' · ')}
-                    </Text>
-                  )}
-                  {r.regressions.length > 0 && (
-                    <Text style={styles.regsText} numberOfLines={1}>
-                      <Text style={styles.regsLabel}>Regress · </Text>{r.regressions.join(', ')}
-                    </Text>
-                  )}
-                </View>
-              </View>
-            ))}
-
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable style={[styles.runBtn, { flex: 1 }]} onPress={() => onRun(s)}>
-                <Feather name="play" size={14} color={Colors.arenaBlack} />
-                <Text style={styles.runBtnText}>Run this set</Text>
-              </Pressable>
-              <Pressable style={styles.copyBtn} onPress={() => onCopyToMine(s)} accessibilityLabel="Copy to my workouts">
-                <Feather name="copy" size={14} color={Colors.accent} />
+              <Pressable
+                onPress={() => onCopyToMine(s)}
+                style={({ pressed }) => [styles.copyIcon, pressed && { opacity: 0.5 }]}
+                accessibilityLabel="Copy to my workouts"
+                hitSlop={8}
+              >
+                <Feather name="copy" size={16} color={Colors.muted} />
               </Pressable>
             </View>
+
+            <HairlineGroup>
+              {s.rounds.slice(0, 8).map((r, i, arr) => (
+                <HairlineRow
+                  key={r.roundNumber}
+                  label={r.exercise.name}
+                  sublabel={r.cues.length > 0 ? r.cues.join(' · ') : undefined}
+                  value={`R${r.roundNumber} · ${r.prescription.reps}${r.prescription.unit ? ' ' + r.prescription.unit : ''}`}
+                  isLast={i === arr.length - 1}
+                />
+              ))}
+            </HairlineGroup>
+
+            <Pressable
+              style={({ pressed }) => [styles.runBtn, pressed && { opacity: 0.85 }]}
+              onPress={() => onRun(s)}
+            >
+              <Feather name="play" size={14} color={Colors.arenaBlack} />
+              <Text style={styles.runBtnText}>Run this set</Text>
+            </Pressable>
           </View>
         ))}
       </ScrollView>
@@ -147,42 +144,17 @@ const styles = StyleSheet.create({
   },
   iconBtn: { padding: 8 },
   headerTitle: { ...Typography.heading, color: Colors.white, fontSize: 18 },
-  scroll: { paddingHorizontal: H_PAD, gap: 12 },
-  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
+  scroll: { paddingHorizontal: H_PAD, gap: Spacing.xl },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 4 },
   spinner: { alignItems: 'center', paddingVertical: 32 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
   emptyTitle: { ...Typography.label, color: Colors.muted, letterSpacing: 1.5 },
   emptyBody: { ...Typography.bodySm, color: Colors.muted },
-  card: {
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-    borderRadius: CARD_RADIUS,
-    backgroundColor: Colors.glass.baseFill,
-    padding: 14,
-    gap: 8,
-  },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start' },
-  cardName: { ...Typography.heading, color: Colors.white, fontSize: 16 },
-  cardMeta: { ...Typography.label, color: Colors.accent, marginTop: 2 },
-  roundRow: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: Colors.glass.whiteBorder,
-  },
-  roundNum: {
-    ...Typography.label,
-    color: Colors.accent,
-    width: 24,
-    letterSpacing: 1,
-  },
-  exName: { ...Typography.bodySm, color: Colors.white },
-  exMeta: { ...Typography.label, color: Colors.muted, marginTop: 2 },
-  cuesText: { ...Typography.bodySm, color: Colors.glass.whiteStrong, marginTop: 4 },
-  cuesLabel: { color: Colors.accent, ...Typography.label },
-  regsText: { ...Typography.bodySm, color: Colors.glass.whiteStrong, marginTop: 2 },
-  regsLabel: { color: Colors.muted, ...Typography.label },
+  setBlock: { gap: Spacing.sm },
+  setHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  setName: { ...Typography.title, color: Colors.white },
+  setMeta: { ...Typography.label, color: Colors.accent, marginTop: 2 },
+  copyIcon: { padding: 6 },
   runBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -190,17 +162,7 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: Colors.accent,
     paddingVertical: 12,
-    borderRadius: 14,
     marginTop: 4,
   },
   runBtnText: { ...Typography.label, color: Colors.arenaBlack, letterSpacing: 1.5 },
-  copyBtn: {
-    width: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-    marginTop: 4,
-  },
 });

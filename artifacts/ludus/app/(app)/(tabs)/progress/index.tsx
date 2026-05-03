@@ -10,8 +10,15 @@ import { DimensionValue, Platform, Pressable, ScrollView, StyleSheet, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Spacing, getTopPad, getBotPad } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
+import {
+  HairlineGroup,
+  HairlineRow,
+  HeroMetric,
+  SectionHeader,
+  StatGrid,
+} from '@/components/layout/Layout';
 import {
   calculate30DayActivity,
   calculateLongestStreak,
@@ -254,37 +261,21 @@ export default function ProgressScreen() {
           </Text>
         </View>
 
-        {/* Streak hero + sub-stats */}
-        <View style={styles.heroSection}>
-          <View style={styles.streakHeroRow}>
-            <Feather name="zap" size={26} color={Colors.accent} />
-            <Text style={styles.streakHero}>
-              {streak}-day streak
-            </Text>
-          </View>
-          {freezesAvailable > 0 && (
-            <View style={styles.freezeBadge} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
-              <Feather name="shield" size={12} color={Colors.accent} />
-              <Text style={styles.freezeBadgeText}>
-                {freezesAvailable} Rest-day pass{freezesAvailable === 1 ? '' : 'ES'} banked
-              </Text>
-            </View>
-          )}
-          <View style={styles.statsRow}>
-            {[
-              { val: completedSessions, lbl: 'Sessions' },
-              { val: totalReps,         lbl: 'Total reps' },
-              { val: `${avgDuration}m`, lbl: 'Avg duration' },
-            ].map((s, i) => (
-              <React.Fragment key={i}>
-                {i > 0 && <View style={styles.statDivider} />}
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{s.val}</Text>
-                  <Text style={styles.statLabel}>{s.lbl}</Text>
-                </View>
-              </React.Fragment>
-            ))}
-          </View>
+        {/* Streak hero */}
+        <HeroMetric
+          value={String(streak)}
+          label={`DAY STREAK${freezesAvailable > 0 ? ` · ${freezesAvailable} REST PASS${freezesAvailable === 1 ? '' : 'ES'} BANKED` : ''}`}
+          trailing={<Feather name="zap" size={20} color={Colors.accent} />}
+        />
+
+        <View style={{ marginBottom: Spacing.xxl }}>
+          <StatGrid
+            stats={[
+              { value: String(completedSessions), label: 'Sessions' },
+              { value: String(totalReps),         label: 'Total reps' },
+              { value: `${avgDuration}m`,         label: 'Avg duration' },
+            ]}
+          />
         </View>
 
         {/* 30-day heatmap */}
@@ -344,24 +335,11 @@ export default function ProgressScreen() {
 
         {/* Today's focus */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Today's focus</Text>
-          <View style={styles.focusRow}>
-            <View style={styles.focusCardPrimary}>
-              <View style={styles.focusAccent} />
-              <View style={styles.focusCardContent}>
-                <Text style={styles.focusCardLabel}>Primary</Text>
-                <Text style={styles.focusCardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                  {primaryFocus}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.focusCardSecondary}>
-              <Text style={styles.focusCardLabel}>Also</Text>
-              <Text style={styles.focusCardValueSmall} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
-                {secondaryFocus}
-              </Text>
-            </View>
-          </View>
+          <SectionHeader label="TODAY'S FOCUS" />
+          <HairlineGroup>
+            <HairlineRow label="Primary" value={primaryFocus} />
+            <HairlineRow label="Also" value={secondaryFocus} isLast />
+          </HairlineGroup>
         </View>
 
       </ScrollView>
