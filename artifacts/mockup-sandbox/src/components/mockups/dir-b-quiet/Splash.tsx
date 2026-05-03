@@ -1,0 +1,49 @@
+import React from 'react';
+
+const T = {
+  bg: '#0B0E12',
+  ink: '#E8ECEF',
+  inkDim: '#7B848D',
+  rule: '#1E242C',
+  accent: '#7FB8E0',
+  font: "'Inter', system-ui, sans-serif",
+};
+
+const W = 390, H = 844;
+
+export default function Splash() {
+  return (
+    <div style={{
+      width: W, minHeight: H, background: T.bg, color: T.ink,
+      fontFamily: T.font, padding: 24, overflow: 'hidden',
+      display: 'flex', flexDirection: 'column',
+    }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'relative', width: 132, height: 132, marginBottom: 28 }}>
+          <svg width={132} height={132}>
+            <circle cx={66} cy={66} r={62} fill="none" stroke={T.rule} strokeWidth={1} />
+            <circle cx={66} cy={66} r={62} fill="none" stroke={T.accent} strokeWidth={1.5}
+              strokeDasharray={`${0.18 * 2 * Math.PI * 62} ${2 * Math.PI * 62}`}
+              strokeLinecap="round" transform="rotate(-90 66 66)" />
+            <circle cx={66} cy={66} r={3} fill={T.accent} />
+          </svg>
+        </div>
+        <div style={{ fontSize: 28, fontWeight: 600, letterSpacing: -0.5, marginBottom: 8 }}>Ludus</div>
+        <div style={{ fontSize: 13, color: T.inkDim, letterSpacing: 0.3 }}>Train with intent.</div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 24 }}>
+        <button style={{
+          width: '100%', background: T.ink, color: T.bg, border: 'none',
+          padding: '14px 0', fontSize: 14, fontWeight: 600, borderRadius: 12, cursor: 'pointer',
+          fontFamily: T.font,
+        }}>Get started</button>
+        <button style={{
+          width: '100%', background: 'transparent', color: T.inkDim, border: 'none',
+          padding: '12px 0', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+          fontFamily: T.font,
+        }}>I have an account</button>
+      </div>
+    </div>
+  );
+}
