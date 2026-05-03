@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
@@ -5,7 +6,7 @@ import { BlurView } from 'expo-blur';
 import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
@@ -22,6 +23,7 @@ type Phase = 'ready' | 'work' | 'rest' | 'done';
 export default function WorkoutScreen() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { workout, setLastCompleted } = useWorkout();
   const { addWorkoutHistory, profile } = useUser();
 
@@ -157,6 +159,33 @@ export default function WorkoutScreen() {
     }, 1000);
     return stopTimer;
   }, [phase, paused, advanceRound, currentExercises, currentRound, recordExercise, restSecs, workSecs, haptic]);
+
+  // Guard against accidentally leaving an active workout (e.g. via system
+  // back, gesture, or a future tab tap that propagates here). The 'ready'
+  // and 'done' phases don't have anything to lose, so they pass through.
+  useEffect(() => {
+    const guarded = phase === 'work' || phase === 'rest';
+    if (!guarded) return;
+    const sub = navigation.addListener('beforeRemove', (e: any) => {
+      e.preventDefault();
+      const confirm = () => navigation.dispatch(e.data.action);
+      if (Platform.OS === 'web') {
+        if (typeof window !== 'undefined' && window.confirm('Leave this workout?\n\nYour progress so far will be lost.')) {
+          confirm();
+        }
+        return;
+      }
+      Alert.alert(
+        'Leave this workout?',
+        'Your progress so far will be lost.',
+        [
+          { text: 'Stay', style: 'cancel' },
+          { text: 'Leave', style: 'destructive', onPress: confirm },
+        ],
+      );
+    });
+    return sub;
+  }, [navigation, phase]);
 
   const handleStart = () => {
     startTimeRef.current = Date.now();

@@ -1,14 +1,16 @@
 import { Feather } from '@expo/vector-icons';
-import { router, usePathname } from 'expo-router';
+import { useNavigation } from '@react-navigation/native';
+import { usePathname } from 'expo-router';
 import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import { navigateToTabRoot, type TabRoute } from '@/lib/navigation';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
 
-const TABS: { label: string; route: string; icon: FeatherIconName }[] = [
+const TABS: { label: string; route: TabRoute; icon: FeatherIconName }[] = [
   { label: 'Home',     route: '/home',     icon: 'home' },
   { label: 'Train',    route: '/generate', icon: 'zap' },
   { label: 'Progress', route: '/progress', icon: 'bar-chart-2' },
@@ -17,8 +19,19 @@ const TABS: { label: string; route: string; icon: FeatherIconName }[] = [
 export default function BottomNav() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const navigation = useNavigation();
 
   const botPad = Platform.OS === 'web' ? 8 : Math.max(insets.bottom, 8);
+
+  const handleTabPress = (tab: typeof TABS[number], isActive: boolean) => {
+    // Tapping the active tab is a no-op so we don't push duplicate entries
+    // or interrupt scroll position on the current screen.
+    if (isActive) return;
+    // Reset the (tabs) stack so the chosen tab becomes the new root. This
+    // clears any deep screens (Edit Profile, etc.) and prevents tab routes
+    // from accumulating in history when users hop between tabs.
+    navigateToTabRoot(navigation, tab.route);
+  };
 
   return (
     <View style={[styles.container, { paddingBottom: botPad }]}>
@@ -29,7 +42,7 @@ export default function BottomNav() {
           return (
             <Pressable
               key={tab.route}
-              onPress={() => router.push(tab.route as any)}
+              onPress={() => handleTabPress(tab, active)}
               style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.7 : 1 }]}
               accessibilityRole="button"
               accessibilityLabel={tab.label}

@@ -1,8 +1,10 @@
 import { Feather } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { navigateToTabRoot } from '@/lib/navigation';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated,
@@ -33,6 +35,7 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const { profile, history, streak } = useUser();
 
   // Server-driven readiness — same coach engine that powers session generation,
@@ -119,7 +122,7 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => router.push('/progress')}
+            onPress={() => navigateToTabRoot(navigation, '/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
             accessibilityRole="button"
             accessibilityLabel="Open progress"
@@ -217,7 +220,7 @@ export default function HomeScreen() {
           <Text style={styles.sectionLabel}>TODAY'S WORKOUT</Text>
 
           <Pressable
-            onPress={() => router.push('/generate')}
+            onPress={() => navigateToTabRoot(navigation, '/generate')}
             onPressIn={handleCardPressIn}
             onPressOut={handleCardPressOut}
           >
@@ -252,7 +255,7 @@ export default function HomeScreen() {
             <GoldButton
               label="ENTER THE ARENA"
               variant="primary"
-              onPress={() => router.push('/generate')}
+              onPress={() => navigateToTabRoot(navigation, '/generate')}
             />
             <Pressable
               onPress={() => router.push('/my-workouts' as never)}
