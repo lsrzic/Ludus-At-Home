@@ -11,6 +11,7 @@ import subscriptionRouter from "./subscription";
 import webhooksRouter from "./webhooks";
 import exercisesRouter from "./exercises";
 import workoutSetsRouter from "./workout-sets";
+import streakRouter from "./streak";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(coachRouter);
 router.use(subscriptionRouter);
 router.use(exercisesRouter);
 router.use(workoutSetsRouter);
+router.use(streakRouter);
 
 export default router;

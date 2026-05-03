@@ -10,8 +10,11 @@ import {
   useListRecentSessions,
   useImportSessions,
   useDeleteAccount,
+  useGetStreak,
+  useDismissFirstFreezeNote,
   getGetProfileQueryKey,
   getListRecentSessionsQueryKey,
+  getGetStreakQueryKey,
   type Profile as ApiProfile,
   type RecentSession,
 } from '@workspace/api-client-react';
@@ -96,6 +99,10 @@ interface UserContextType {
   updateLastFeedback: (feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
   submitFeedback: (sessionId: string, feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
   streak: number;
+  freezesAvailable: number;
+  frozenDates: string[];
+  showFirstFreezeNote: boolean;
+  dismissFirstFreezeNote: () => Promise<void>;
 }
 
 const PROFILE_CACHE_KEY = '@ludus_profile_cache';
@@ -182,6 +189,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const sessionFeedback = useSessionFeedback();
   const importSessions = useImportSessions();
   const deleteAccountMutation = useDeleteAccount();
+  const streakQuery = useGetStreak();
+  const dismissFirstFreezeMutation = useDismissFirstFreezeNote();
 
   const profile = useMemo<UserProfile | null>(() => {
     if (profileQuery.data) return apiProfileToLocal(profileQuery.data);
@@ -194,7 +203,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [recentQuery.data]);
 
   const isLoading = profileQuery.isLoading;
-  const streak = useMemo(() => computeStreak(history), [history]);
+  // Server-authoritative streak + freeze ledger. Falls back to local
+  // recompute only if the streak endpoint hasn't responded yet so we never
+  // flash a stale "0 day streak" on first paint.
+  const streak = streakQuery.data?.currentStreak ?? computeStreak(history);
+  const freezesAvailable = streakQuery.data?.freezesAvailable ?? 0;
+  const frozenDates = streakQuery.data?.frozenDates ?? [];
+  const showFirstFreezeNote = streakQuery.data?.showFirstFreezeNote ?? false;
+
+  const dismissFirstFreezeNote = useCallback(async () => {
+    await dismissFirstFreezeMutation.mutateAsync();
+    await qc.invalidateQueries({ queryKey: getGetStreakQueryKey() });
+  }, [dismissFirstFreezeMutation, qc]);
 
   const saveProfile = useCallback(async (p: UserProfile) => {
     // Server requires non-empty name (1..60 chars). Onboarding "skip" and any
@@ -254,6 +274,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       },
     });
     await qc.invalidateQueries({ queryKey: getListRecentSessionsQueryKey({ limit: 30 }) });
+    await qc.invalidateQueries({ queryKey: getGetStreakQueryKey() });
   }, [completeSession, qc]);
 
   // One-time migration: on first signed-in mount, if local AsyncStorage has a
@@ -354,7 +375,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [sessionFeedback, qc]);
 
   return (
-    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, updateProfile, deleteAccount, addWorkoutHistory, updateLastFeedback, submitFeedback, streak }}>
+    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, updateProfile, deleteAccount, addWorkoutHistory, updateLastFeedback, submitFeedback, streak, freezesAvailable, frozenDates, showFirstFreezeNote, dismissFirstFreezeNote }}>
       {children}
     </UserContext.Provider>
   );

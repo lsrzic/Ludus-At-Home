@@ -1,4 +1,4 @@
-import { boolean, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { users } from "./users";
 
 export const profiles = pgTable("profiles", {
@@ -21,6 +21,13 @@ export const profiles = pgTable("profiles", {
   role: text("role").notNull().default("member"),
   injuries: jsonb("injuries").$type<string[]>().notNull().default([]),
   injuryNotes: text("injury_notes"),
+  // Streak protection (rest-day pass) ledger. Authoritative on the server
+  // so the client cannot tamper with balance / consumed days.
+  streakFreezeBalance: integer("streak_freeze_balance").notNull().default(0),
+  streakFrozenDates: jsonb("streak_frozen_dates").$type<string[]>().notNull().default([]),
+  lastFreezeAccrualDate: date("last_freeze_accrual_date"),
+  freezeSince: date("freeze_since"),
+  freezeFirstUseShown: boolean("freeze_first_use_shown").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

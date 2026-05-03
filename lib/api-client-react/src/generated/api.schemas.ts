@@ -677,6 +677,17 @@ export interface WorkoutSet {
   updatedAt: string;
 }
 
+export interface StreakSummary {
+  /** @minimum 0 */
+  currentStreak: number;
+  /** @minimum 0 */
+  freezesAvailable: number;
+  frozenDates: string[];
+  /** @nullable */
+  lastFrozenDate?: string | null;
+  showFirstFreezeNote: boolean;
+}
+
 export interface WorkoutSetInput {
   scope: WorkoutSetScope;
   /**

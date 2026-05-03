@@ -21,6 +21,7 @@ import { Typography } from '@/constants/typography';
 import { H_PAD, CARD_RADIUS, Radius, getTopPad } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import CoachChatSheet from '@/components/CoachChatSheet';
+import FreezeNoteSheet from '@/components/FreezeNoteSheet';
 import GoldButton from '@/components/GoldButton';
 import { workoutCopy, getTierLabel } from '@/lib/labels';
 import { useUser } from '@/context/UserContext';
@@ -36,7 +37,14 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { profile, history, streak } = useUser();
+  const {
+    profile,
+    history,
+    streak,
+    freezesAvailable,
+    showFirstFreezeNote,
+    dismissFirstFreezeNote,
+  } = useUser();
 
   // Server-driven readiness — same coach engine that powers session generation,
   // so what the user sees here matches what their workout is actually tuned to.
@@ -169,6 +177,14 @@ export default function HomeScreen() {
           <View style={styles.statItem}>
             <Text style={styles.statValue}>{streak}</Text>
             <Text style={styles.statLabel}>Day streak</Text>
+            {freezesAvailable > 0 && (
+              <View style={styles.freezePill} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
+                <Feather name="shield" size={10} color={Colors.gold} />
+                <Text style={styles.freezePillText}>
+                  {freezesAvailable} REST PASS{freezesAvailable === 1 ? '' : 'ES'}
+                </Text>
+              </View>
+            )}
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
@@ -278,6 +294,11 @@ export default function HomeScreen() {
         onClose={() => setChatOpen(false)}
         seedMessage={brief}
       />
+
+      <FreezeNoteSheet
+        visible={showFirstFreezeNote}
+        onDismiss={() => { void dismissFirstFreezeNote(); }}
+      />
     </View>
   );
 }
@@ -357,6 +378,25 @@ const styles = StyleSheet.create({
     width: 1,
     height: 36,
     backgroundColor: Colors.divider,
+  },
+  freezePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 4,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+    backgroundColor: 'rgba(255,192,3,0.06)',
+  },
+  freezePillText: {
+    ...Typography.label,
+    color: Colors.gold,
+    fontSize: 9,
+    letterSpacing: 1.2,
   },
 
   briefCard: {

@@ -65,6 +65,7 @@ export * from "./readinessComponents";
 export * from "./recentSession";
 export * from "./session";
 export * from "./sessionStatus";
+export * from "./streakSummary";
 export * from "./subscription";
 export * from "./subscriptionStatus";
 export * from "./subscriptionStore";

@@ -43,6 +43,7 @@ import type {
   Profile,
   Readiness,
   Session,
+  StreakSummary,
   Subscription,
   SubstituteInput,
   SubstituteResult,
@@ -2567,6 +2568,154 @@ export const useLaunchWorkoutSet = <
   TContext
 > => {
   return useMutation(getLaunchWorkoutSetMutationOptions(options));
+};
+
+/**
+ * @summary Authoritative streak + freeze ledger for the current user
+ */
+export const getGetStreakUrl = () => {
+  return `/api/streak`;
+};
+
+export const getStreak = async (
+  options?: RequestInit,
+): Promise<StreakSummary> => {
+  return customFetch<StreakSummary>(getGetStreakUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStreakQueryKey = () => {
+  return [`/api/streak`] as const;
+};
+
+export const getGetStreakQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStreak>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getStreak>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStreakQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStreak>>> = ({
+    signal,
+  }) => getStreak({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStreak>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStreakQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStreak>>
+>;
+export type GetStreakQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Authoritative streak + freeze ledger for the current user
+ */
+
+export function useGetStreak<
+  TData = Awaited<ReturnType<typeof getStreak>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getStreak>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStreakQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Mark the first-use Coach L freeze explainer as seen
+ */
+export const getDismissFirstFreezeNoteUrl = () => {
+  return `/api/streak/dismiss-first-freeze`;
+};
+
+export const dismissFirstFreezeNote = async (
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDismissFirstFreezeNoteUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getDismissFirstFreezeNoteMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof dismissFirstFreezeNote>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof dismissFirstFreezeNote>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["dismissFirstFreezeNote"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof dismissFirstFreezeNote>>,
+    void
+  > = () => {
+    return dismissFirstFreezeNote(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DismissFirstFreezeNoteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof dismissFirstFreezeNote>>
+>;
+
+export type DismissFirstFreezeNoteMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Mark the first-use Coach L freeze explainer as seen
+ */
+export const useDismissFirstFreezeNote = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof dismissFirstFreezeNote>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof dismissFirstFreezeNote>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getDismissFirstFreezeNoteMutationOptions(options));
 };
 
 /**

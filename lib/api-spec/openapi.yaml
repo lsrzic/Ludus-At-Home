@@ -19,6 +19,7 @@ tags:
   - name: subscription
   - name: exercises
   - name: workout-sets
+  - name: streak
 security:
   - bearerAuth: []
 paths:
@@ -561,6 +562,28 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Workout"
+
+  /streak:
+    get:
+      operationId: getStreak
+      tags: [streak]
+      summary: Authoritative streak + freeze ledger for the current user
+      responses:
+        "200":
+          description: Streak summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakSummary"
+
+  /streak/dismiss-first-freeze:
+    post:
+      operationId: dismissFirstFreezeNote
+      tags: [streak]
+      summary: Mark the first-use Coach L freeze explainer as seen
+      responses:
+        "204":
+          description: Dismissed
 
   /coach/chat:
     post:
@@ -1380,6 +1403,27 @@ components:
         updatedAt:
           type: string
           format: date-time
+
+    StreakSummary:
+      type: object
+      required: [currentStreak, freezesAvailable, frozenDates, showFirstFreezeNote]
+      properties:
+        currentStreak:
+          type: integer
+          minimum: 0
+        freezesAvailable:
+          type: integer
+          minimum: 0
+        frozenDates:
+          type: array
+          items:
+            type: string
+            format: date
+        lastFrozenDate:
+          type: ["string", "null"]
+          format: date
+        showFirstFreezeNote:
+          type: boolean
 
     WorkoutSetInput:
       type: object

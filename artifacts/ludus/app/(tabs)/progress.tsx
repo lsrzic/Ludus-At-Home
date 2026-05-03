@@ -82,14 +82,21 @@ function getRecentWins(history: import('@/context/UserContext').WorkoutHistoryEn
   return wins;
 }
 
-function HeatmapCell({ active, inStreak }: { active: boolean; inStreak: boolean }) {
-  if (active && inStreak) {
-    return (
-      <View style={[heatmapStyles.cell, heatmapStyles.cellActiveStreak]} />
-    );
+type CellState = 'empty' | 'active' | 'activeStreak' | 'frozen';
+
+function HeatmapCell({ state }: { state: CellState }) {
+  if (state === 'activeStreak') {
+    return <View style={[heatmapStyles.cell, heatmapStyles.cellActiveStreak]} />;
   }
-  if (active) {
+  if (state === 'active') {
     return <View style={[heatmapStyles.cell, heatmapStyles.cellActive]} />;
+  }
+  if (state === 'frozen') {
+    return (
+      <View style={[heatmapStyles.cell, heatmapStyles.cellFrozen]}>
+        <Feather name="shield" size={6} color={Colors.gold} />
+      </View>
+    );
   }
   return <View style={[heatmapStyles.cell, heatmapStyles.cellEmpty]} />;
 }
@@ -100,6 +107,8 @@ const heatmapStyles = StyleSheet.create({
     height: 10,
     borderRadius: 2,
     margin: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cellEmpty: {
     backgroundColor: Colors.glass.whiteFill,
@@ -111,24 +120,54 @@ const heatmapStyles = StyleSheet.create({
   cellActiveStreak: {
     backgroundColor: Colors.gold,
   },
+  cellFrozen: {
+    backgroundColor: 'rgba(255,192,3,0.10)',
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+  },
 });
 
-function Heatmap({ activity, currentStreak }: { activity: boolean[]; currentStreak: number }) {
-  const streakStart = activity.length - currentStreak;
-  const rows: boolean[][] = [];
+function isoDayOffset(offset: number): string {
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() - offset);
+  return d.toISOString().slice(0, 10);
+}
+
+function Heatmap({
+  activity,
+  currentStreak,
+  frozenDates,
+}: {
+  activity: boolean[];
+  currentStreak: number;
+  frozenDates: string[];
+}) {
+  const frozenSet = new Set(frozenDates);
+  // activity[0] is 29 days ago, activity[29] is today.
+  const cells: CellState[] = activity.map((active, idx) => {
+    const offset = activity.length - 1 - idx;
+    const iso = isoDayOffset(offset);
+    if (active) {
+      const inStreak = idx >= activity.length - currentStreak;
+      return inStreak ? 'activeStreak' : 'active';
+    }
+    if (frozenSet.has(iso)) return 'frozen';
+    return 'empty';
+  });
+
+  const rows: CellState[][] = [];
   for (let row = 0; row < 5; row++) {
-    rows.push(activity.slice(row * 6, row * 6 + 6));
+    rows.push(cells.slice(row * 6, row * 6 + 6));
   }
 
   return (
     <View style={{ flexDirection: 'column', gap: 0 }}>
       {rows.map((row, ri) => (
         <View key={ri} style={{ flexDirection: 'row' }}>
-          {row.map((active, ci) => {
-            const idx = ri * 6 + ci;
-            const inStreak = active && idx >= streakStart;
-            return <HeatmapCell key={ci} active={active} inStreak={inStreak} />;
-          })}
+          {row.map((state, ci) => (
+            <HeatmapCell key={ci} state={state} />
+          ))}
         </View>
       ))}
     </View>
@@ -151,7 +190,7 @@ function SkeletonLine({ width, height = 14 }: { width: DimensionValue; height?: 
 
 export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, history, streak } = useUser();
+  const { profile, history, streak, freezesAvailable, frozenDates } = useUser();
 
   // Performance Arc is computed server-side from all historical sessions
   // (including imports), keeping the same coach-engine values that drive
@@ -224,6 +263,14 @@ export default function ProgressScreen() {
               {streak}-DAY STREAK
             </Text>
           </View>
+          {freezesAvailable > 0 && (
+            <View style={styles.freezeBadge} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
+              <Feather name="shield" size={12} color={Colors.gold} />
+              <Text style={styles.freezeBadgeText}>
+                {freezesAvailable} REST-DAY PASS{freezesAvailable === 1 ? '' : 'ES'} BANKED
+              </Text>
+            </View>
+          )}
           <View style={styles.statsRow}>
             {[
               { val: completedSessions, lbl: 'SESSIONS' },
@@ -245,7 +292,7 @@ export default function ProgressScreen() {
         <View style={styles.heatmapCard}>
           <Text style={styles.sectionTitle}>30-DAY ACTIVITY</Text>
           <View style={styles.heatmapWrapper}>
-            <Heatmap activity={activity} currentStreak={streak} />
+            <Heatmap activity={activity} currentStreak={streak} frozenDates={frozenDates} />
           </View>
           <View style={styles.streakStats}>
             <View style={styles.streakStat}>
@@ -357,6 +404,24 @@ const styles = StyleSheet.create({
     ...Typography.statHero,
     color: Colors.gold,
     lineHeight: 40,
+  },
+  freezeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: Colors.gold_border,
+    backgroundColor: 'rgba(255,192,3,0.06)',
+  },
+  freezeBadgeText: {
+    ...Typography.label,
+    color: Colors.gold,
+    fontSize: 10,
+    letterSpacing: 1.4,
   },
   statsRow: {
     flexDirection: 'row',

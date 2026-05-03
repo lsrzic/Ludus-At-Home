@@ -1713,6 +1713,21 @@ export const LaunchWorkoutSetResponse = zod.object({
 });
 
 /**
+ * @summary Authoritative streak + freeze ledger for the current user
+ */
+export const getStreakResponseCurrentStreakMin = 0;
+
+export const getStreakResponseFreezesAvailableMin = 0;
+
+export const GetStreakResponse = zod.object({
+  currentStreak: zod.number().min(getStreakResponseCurrentStreakMin),
+  freezesAvailable: zod.number().min(getStreakResponseFreezesAvailableMin),
+  frozenDates: zod.array(zod.coerce.date()),
+  lastFrozenDate: zod.coerce.date().nullish(),
+  showFirstFreezeNote: zod.boolean(),
+});
+
+/**
  * @summary Conversational coach reply with full context
  */
 export const CoachChatBody = zod.object({

@@ -36,6 +36,13 @@
       "when": 1777793748021,
       "tag": "0004_sessions_workout_set_ref",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1777796473760,
+      "tag": "0005_streak_freeze",
+      "breakpoints": true
     }
   ]
 }
