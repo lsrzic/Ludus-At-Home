@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGetWeekPlan } from '@workspace/api-client-react';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
 
 const DAY_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
@@ -14,8 +14,8 @@ export default function ThisWeekScreen() {
   const insets = useSafeAreaInsets();
   const { data, isLoading, error } = useGetWeekPlan();
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>

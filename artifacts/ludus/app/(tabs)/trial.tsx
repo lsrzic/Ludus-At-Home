@@ -16,7 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PurchasesPackage } from 'react-native-purchases';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Radius, getTopPad, getBotPad } from '@/constants/spacing';
+import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useRevenueCat, REVENUECAT_ENTITLEMENT_IDENTIFIER } from '@/lib/revenuecat';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -98,8 +99,8 @@ export default function TrialScreen() {
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
-  const topPad = IS_WEB ? 60 : insets.top;
-  const botPad = IS_WEB ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -231,11 +232,7 @@ function PricingBlock({
   priceLabel: string;
 }) {
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={isBusy}
-      style={({ pressed }) => [styles.pricingCta, { opacity: pressed || isBusy ? 0.85 : 1 }]}
-    >
+    <View style={styles.pricingCta}>
       <View style={styles.pricingBorderWrapper}>
         <View style={styles.pricingInner}>
           <View style={styles.pricingContent}>
@@ -243,20 +240,19 @@ function PricingBlock({
             <Text style={styles.pricingAmount}>then {priceLabel} / month</Text>
             <Text style={styles.pricingNote}>No charge until your trial ends</Text>
 
-            {/* Solid crimson CTA inside pricing block */}
             <View style={styles.ctaBtnWrap}>
-              <View style={styles.ctaButton}>
-                {isBusy ? (
-                  <ActivityIndicator color={Colors.arenaBlack} />
-                ) : (
-                  <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
-                )}
-              </View>
+              <GoldButton
+                label="START FREE TRIAL"
+                variant="primary"
+                onPress={onPress}
+                loading={isBusy}
+                disabled={isBusy}
+              />
             </View>
           </View>
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
@@ -415,23 +411,9 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  /* White pill CTA button */
   ctaBtnWrap: {
     width: '100%',
     marginTop: 14,
-  },
-  ctaButton: {
-    width: '100%',
-    height: BTN_H,
-    borderRadius: BTN_RADIUS_PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-  },
-  ctaButtonText: {
-    ...Typography.buttonLabel,
-    color: Colors.arenaBlack,
-    textTransform: 'uppercase',
   },
 
   /* Restore */

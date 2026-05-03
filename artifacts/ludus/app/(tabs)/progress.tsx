@@ -10,7 +10,7 @@ import { DimensionValue, Platform, Pressable, ScrollView, StyleSheet, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import { useUser } from '@/context/UserContext';
 import {
@@ -134,7 +134,7 @@ function SkeletonLine({ width, height = 14 }: { width: DimensionValue; height?: 
         width,
         height,
         borderRadius: 4,
-        backgroundColor: Colors.glass.whiteFaint,
+        backgroundColor: Colors.glass.whiteFill,
         marginBottom: 6,
       }}
     />
@@ -173,8 +173,8 @@ export default function ProgressScreen() {
   const insight = briefQuery.data?.text ?? null;
   const insightLoading = briefQuery.isLoading;
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   const fallbackInsight = 'You\'re putting in the work — consistency is the foundation everything else gets built on. Keep showing up and the results will follow.';
 
@@ -197,28 +197,25 @@ export default function ProgressScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: botPad + 24 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.back}>
-            <Feather name="arrow-left" size={22} color={Colors.muted} />
-          </Pressable>
-          <View style={styles.headerText}>
-            <Text
-              style={styles.title}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
-            >
-              PERFORMANCE ARC
-            </Text>
-          </View>
+          <Text
+            style={styles.title}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
+            PERFORMANCE ARC
+          </Text>
         </View>
 
         {/* Streak hero + sub-stats */}
         <View style={styles.heroSection}>
-          <Text style={styles.streakHero}>
-            🔥 {streak}-DAY STREAK
-          </Text>
+          <View style={styles.streakHeroRow}>
+            <Feather name="zap" size={26} color={Colors.gold} />
+            <Text style={styles.streakHero}>
+              {streak}-DAY STREAK
+            </Text>
+          </View>
           <View style={styles.statsRow}>
             {[
               { val: completedSessions, lbl: 'SESSIONS' },
@@ -331,18 +328,7 @@ const styles = StyleSheet.create({
 
   /* Header */
   header: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
     marginBottom: 20,
-  },
-  back: {
-    padding: 4,
-    marginTop: 6,
-  },
-  headerText: {
-    flex: 1,
-    gap: 6,
   },
   title: {
     ...Typography.heading,
@@ -353,6 +339,11 @@ const styles = StyleSheet.create({
   heroSection: {
     marginBottom: 28,
     gap: 16,
+  },
+  streakHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   streakHero: {
     ...Typography.statHero,

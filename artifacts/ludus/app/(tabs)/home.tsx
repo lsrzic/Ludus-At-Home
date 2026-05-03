@@ -16,9 +16,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Radius, getTopPad } from '@/constants/spacing';
 import BottomNav from '@/components/BottomNav';
 import CoachChatSheet from '@/components/CoachChatSheet';
+import GoldButton from '@/components/GoldButton';
+import { workoutCopy, getTierLabel } from '@/lib/labels';
 import { useUser } from '@/context/UserContext';
 import {
   useGetWeekPlan,
@@ -28,29 +30,6 @@ import {
 } from '@workspace/api-client-react';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-function workoutCopy(focus: string | undefined, mins: number): {
-  nameLight: string;
-  nameBold: string;
-  tag: string;
-  duration: string;
-} {
-  const duration = `${Math.max(1, Math.round(mins))} MIN`;
-  const f = (focus ?? '').toLowerCase();
-  if (f === 'conditioning' || f === 'cardio') return { nameLight: 'Engine /', nameBold: 'Cardio', tag: 'CONDITIONING', duration };
-  if (f === 'push' || f === 'pull' || f === 'legs' || f === 'strength' || f === 'upper' || f === 'lower' || f === 'full_body')
-    return { nameLight: 'Power /', nameBold: 'Strength', tag: f.toUpperCase().replace('_', ' '), duration };
-  if (f === 'mobility' || f === 'recovery') return { nameLight: 'Flow /', nameBold: 'Mobility', tag: 'MOBILITY', duration };
-  return { nameLight: 'Foundations /', nameBold: 'All-Round', tag: 'ALL-ROUND', duration };
-}
-
-function getTierLabel(score: number, tier?: string): string {
-  if (tier) return tier;
-  if (score >= 85) return 'CHAMPION';
-  if (score >= 70) return 'WARRIOR';
-  if (score >= 55) return 'GLADIATOR';
-  return 'RECRUIT';
-}
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -85,17 +64,17 @@ export default function HomeScreen() {
     [history]
   );
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
+  const topPad = getTopPad(insets.top);
 
-  const ctaScale = useRef(new Animated.Value(1)).current;
+  const cardScale = useRef(new Animated.Value(1)).current;
   const [chatOpen, setChatOpen] = useState(false);
 
-  const handleCtaPressIn = () => {
-    Animated.spring(ctaScale, { toValue: 0.97, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+  const handleCardPressIn = () => {
+    Animated.spring(cardScale, { toValue: 0.97, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
   };
 
-  const handleCtaPressOut = () => {
-    Animated.spring(ctaScale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
+  const handleCardPressOut = () => {
+    Animated.spring(cardScale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
   };
 
   const displayName = profile?.name ?? 'Athlete';
@@ -239,10 +218,10 @@ export default function HomeScreen() {
 
           <Pressable
             onPress={() => router.push('/generate')}
-            onPressIn={handleCtaPressIn}
-            onPressOut={handleCtaPressOut}
+            onPressIn={handleCardPressIn}
+            onPressOut={handleCardPressOut}
           >
-            <Animated.View style={[styles.workoutCard, { transform: [{ scale: ctaScale }] }]}>
+            <Animated.View style={[styles.workoutCard, { transform: [{ scale: cardScale }] }]}>
               <Image
                 source={require('@/assets/images/hero-workout.jpg')}
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' }}
@@ -269,18 +248,13 @@ export default function HomeScreen() {
             </Animated.View>
           </Pressable>
 
-          {/* CTA */}
-          <Pressable
-            onPress={() => router.push('/generate')}
-            onPressIn={handleCtaPressIn}
-            onPressOut={handleCtaPressOut}
-          >
-            <Animated.View style={[styles.ctaOuter, { transform: [{ scale: ctaScale }] }]}>
-              <View style={styles.ctaContent}>
-                <Text style={styles.ctaText}>ENTER THE ARENA</Text>
-              </View>
-            </Animated.View>
-          </Pressable>
+          <View style={styles.ctaOuter}>
+            <GoldButton
+              label="ENTER THE ARENA"
+              variant="primary"
+              onPress={() => router.push('/generate')}
+            />
+          </View>
         </View>
 
       </ScrollView>
@@ -495,22 +469,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
 
-  /* CTA */
   ctaOuter: {
-    borderRadius: BTN_RADIUS_PILL,
     marginTop: 2,
-    overflow: 'hidden',
-  },
-  ctaContent: {
-    height: BTN_H,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL,
-  },
-  ctaText: {
-    ...Typography.buttonLabel,
-    color: Colors.arenaBlack,
-    textTransform: 'uppercase',
   },
 });

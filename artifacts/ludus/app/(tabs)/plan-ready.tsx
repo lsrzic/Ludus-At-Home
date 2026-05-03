@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { Feather } from '@expo/vector-icons';
-import { H_PAD, Radius } from '@/constants/spacing';
+import { H_PAD, Radius, getTopPad, getBotPad } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
 
 const { width, height } = Dimensions.get('window');
@@ -145,8 +145,8 @@ export default function PlanReadyScreen() {
   const outerRingAnim = useRef(new Animated.Value(0)).current;
   const innerGlowAnim = useRef(new Animated.Value(0)).current;
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   useEffect(() => {
     Animated.loop(

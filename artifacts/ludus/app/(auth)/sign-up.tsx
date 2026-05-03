@@ -8,13 +8,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { H_PAD, getTopPad, getBotPad, PadPreset } from '@/constants/spacing';
+import GoldButton from '@/components/GoldButton';
+import AuthField from '@/components/AuthField';
 
 export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
@@ -47,6 +48,11 @@ export default function SignUpScreen() {
   };
 
   const busy = fetchStatus === 'fetching';
+  const rawError =
+    errors.raw && errors.raw.length > 0 &&
+    !errors.fields.emailAddress && !errors.fields.password && !errors.fields.code
+      ? (errors.raw[0] as { message?: string })?.message ?? 'Sign-up failed'
+      : null;
 
   return (
     <KeyboardAvoidingView
@@ -54,7 +60,13 @@ export default function SignUpScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[
+          styles.scroll,
+          {
+            paddingTop: getTopPad(insets.top, PadPreset.auth),
+            paddingBottom: getBotPad(insets.bottom, { offset: 16, min: 24 }),
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.eyebrow}>LUDUS · ARENA</Text>
@@ -65,80 +77,59 @@ export default function SignUpScreen() {
 
         {!needsCode ? (
           <>
-            <View style={styles.field}>
-              <Text style={styles.label}>EMAIL</Text>
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                placeholder="you@example.com"
-                placeholderTextColor={Colors.muted}
+            <AuthField
+              label="EMAIL"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              placeholder="you@example.com"
+              error={errors.fields.emailAddress?.message}
+            />
+            <AuthField
+              label="PASSWORD"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              placeholder="At least 8 characters"
+              error={errors.fields.password?.message}
+            />
+            {rawError && <Text style={styles.error}>{rawError}</Text>}
+            <View style={styles.ctaWrap}>
+              <GoldButton
+                label={busy ? 'WORKING…' : 'CONTINUE'}
+                variant="primary"
+                onPress={handleStart}
+                loading={busy}
+                disabled={!email || !password}
               />
-              {errors.fields.emailAddress && (
-                <Text style={styles.error}>{errors.fields.emailAddress.message}</Text>
-              )}
             </View>
-            <View style={styles.field}>
-              <Text style={styles.label}>PASSWORD</Text>
-              <TextInput
-                style={styles.input}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                placeholder="At least 8 characters"
-                placeholderTextColor={Colors.muted}
-              />
-              {errors.fields.password && (
-                <Text style={styles.error}>{errors.fields.password.message}</Text>
-              )}
-            </View>
-            {errors.raw && errors.raw.length > 0 && !errors.fields.emailAddress && !errors.fields.password && (
-              <Text style={styles.error}>{(errors.raw[0] as { message?: string })?.message ?? 'Sign-up failed'}</Text>
-            )}
-            <Pressable
-              style={({ pressed }) => [
-                styles.primaryBtn,
-                (!email || !password || busy) && styles.primaryBtnDisabled,
-                pressed && !busy && { opacity: 0.85 },
-              ]}
-              onPress={handleStart}
-              disabled={!email || !password || busy}
-            >
-              <Text style={styles.primaryBtnText}>{busy ? 'WORKING…' : 'CONTINUE'}</Text>
-            </Pressable>
             <View nativeID="clerk-captcha" />
           </>
         ) : (
           <>
-            <View style={styles.field}>
-              <Text style={styles.label}>VERIFICATION CODE</Text>
-              <TextInput
-                style={styles.input}
-                value={code}
-                onChangeText={setCode}
-                keyboardType="numeric"
-                placeholder="123456"
-                placeholderTextColor={Colors.muted}
+            <AuthField
+              label="VERIFICATION CODE"
+              value={code}
+              onChangeText={setCode}
+              keyboardType="numeric"
+              placeholder="123456"
+              error={errors.fields.code?.message}
+            />
+            <View style={styles.ctaWrap}>
+              <GoldButton
+                label={busy ? 'VERIFYING…' : 'VERIFY'}
+                variant="primary"
+                onPress={handleVerify}
+                loading={busy}
+                disabled={!code}
               />
-              {errors.fields.code && (
-                <Text style={styles.error}>{errors.fields.code.message}</Text>
-              )}
             </View>
             <Pressable
-              style={({ pressed }) => [
-                styles.primaryBtn,
-                (!code || busy) && styles.primaryBtnDisabled,
-                pressed && !busy && { opacity: 0.85 },
-              ]}
-              onPress={handleVerify}
-              disabled={!code || busy}
+              onPress={() => signUp.verifications.sendEmailCode()}
+              style={({ pressed }) => [styles.secondaryBtn, pressed && { opacity: 0.6 }]}
             >
-              <Text style={styles.primaryBtnText}>{busy ? 'VERIFYING…' : 'VERIFY'}</Text>
-            </Pressable>
-            <Pressable onPress={() => signUp.verifications.sendEmailCode()}>
               <Text style={styles.secondaryLink}>Resend code</Text>
             </Pressable>
           </>
@@ -161,30 +152,10 @@ const styles = StyleSheet.create({
   eyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase', marginBottom: 8 },
   title: { ...Typography.heroTitle, color: Colors.white },
   subtitle: { ...Typography.bodySmall, color: Colors.muted, marginBottom: 16 },
-  field: { gap: 6 },
-  label: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
-  input: {
-    backgroundColor: Colors.glass.baseFill,
-    borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
-    borderRadius: Radius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: Colors.white,
-    fontSize: 16,
-  },
   error: { color: Colors.crimson, fontSize: 13 },
-  primaryBtn: {
-    height: BTN_H,
-    backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  primaryBtnDisabled: { opacity: 0.4 },
-  primaryBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
-  secondaryLink: { color: Colors.gold, textAlign: 'center', marginTop: 12, fontSize: 14 },
+  ctaWrap: { marginTop: 8 },
+  secondaryBtn: { alignSelf: 'center', marginTop: 12 },
+  secondaryLink: { color: Colors.gold, textAlign: 'center', fontSize: 14, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
   footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },

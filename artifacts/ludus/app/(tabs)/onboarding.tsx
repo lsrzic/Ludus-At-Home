@@ -29,7 +29,9 @@ import {
   useUser,
 } from '@/context/UserContext';
 import { Typography } from '@/constants/typography';
-import { H_PAD, INPUT_RADIUS, TAG_RADIUS } from '@/constants/spacing';
+import { H_PAD, INPUT_RADIUS, TAG_RADIUS, getTopPad, getBotPad, PadPreset } from '@/constants/spacing';
+import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
+import GoldButton from '@/components/GoldButton';
 
 const CRIMSON = Colors.crimson;
 const BG = Colors.arenaBlack;
@@ -41,9 +43,9 @@ const PROGRESS_INACTIVE = Colors.border;
 type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'done';
 
 const CONSISTENCY_OPTIONS: { value: TrainingConsistencyType; label: string }[] = [
-  { value: 'starting', label: 'Starting from scratch' },
-  { value: 'some_weeks', label: 'I train some weeks' },
-  { value: 'consistent', label: "I'm consistent" },
+  { value: 'starting', label: LEVEL_LABEL.starting },
+  { value: 'some_weeks', label: LEVEL_LABEL.some_weeks },
+  { value: 'consistent', label: LEVEL_LABEL.consistent },
 ];
 
 const CONSISTENCY_REPLIES: Record<TrainingConsistencyType, string> = {
@@ -65,9 +67,9 @@ const DURATION_REPLIES: Record<SessionDurationType, string> = {
 };
 
 const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
-  { value: 'bodyweight', label: 'Just my body' },
-  { value: 'basic', label: 'Basic gear (bands, DBs)' },
-  { value: 'full_gym', label: 'Full home gym' },
+  { value: 'bodyweight', label: EQUIPMENT_LABEL.bodyweight },
+  { value: 'basic', label: EQUIPMENT_LABEL.basic },
+  { value: 'full_gym', label: EQUIPMENT_LABEL.full_gym },
 ];
 
 const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
@@ -77,10 +79,10 @@ const EQUIPMENT_REPLIES: Record<EquipmentLevelType, string> = {
 };
 
 const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
-  { value: 'strength', label: 'Get stronger' },
-  { value: 'fat_loss', label: 'Burn fat / lean out' },
-  { value: 'endurance', label: 'Build endurance' },
-  { value: 'wellness', label: 'Feel better overall' },
+  { value: 'strength', label: GOAL_LABEL.strength },
+  { value: 'fat_loss', label: GOAL_LABEL.fat_loss },
+  { value: 'endurance', label: GOAL_LABEL.endurance },
+  { value: 'wellness', label: GOAL_LABEL.wellness },
 ];
 
 const GOAL_REPLIES: Record<PrimaryGoalType, string> = {
@@ -239,7 +241,7 @@ function NameInput({ onSubmit }: { onSubmit: (name: string) => void }) {
           ref={inputRef}
           style={styles.nameInput}
           placeholder="Your name..."
-          placeholderTextColor={Colors.placeholder}
+          placeholderTextColor={Colors.muted}
           value={value}
           onChangeText={setValue}
           onSubmitEditing={handleSend}
@@ -580,15 +582,11 @@ function MultiSelectPanel({
           { opacity: confirmFade, transform: [{ translateY: confirmSlide }], pointerEvents: selected.size > 0 ? 'auto' : 'none' },
         ]}
       >
-        <Pressable
+        <GoldButton
+          label="CONFIRM"
+          variant="primary"
           onPress={handleConfirm}
-          style={styles.confirmBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Confirm selections"
-        >
-          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: INPUT_RADIUS }]} />
-          <Text style={styles.confirmBtnText}>CONFIRM</Text>
-        </Pressable>
+        />
       </Animated.View>
     </View>
   );
@@ -736,8 +734,8 @@ export default function OnboardingScreen() {
   const contentFade = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
-  const topPad = Platform.OS === 'web' ? 67 : Math.max(insets.top + 16, 80);
-  const botPad = Platform.OS === 'web' ? 24 : Math.max(insets.bottom, 16);
+  const topPad = getTopPad(insets.top, PadPreset.onboarding);
+  const botPad = getBotPad(insets.bottom, { min: 16 });
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
@@ -1186,27 +1184,8 @@ const styles = StyleSheet.create({
     ...Typography.checkmarkSm,
   },
 
-  // ── Confirm button ──────────────────────────────────────────────────────────
   confirmBtnWrap: {
     marginTop: 24,
     width: '100%',
-  },
-  confirmBtn: {
-    height: 50,
-    borderRadius: INPUT_RADIUS,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  confirmBtnHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 14,
-  },
-  confirmBtnText: {
-    ...Typography.confirmBtnText,
-    color: Colors.white,
   },
 });

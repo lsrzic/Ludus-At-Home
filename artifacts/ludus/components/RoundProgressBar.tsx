@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import { Spacing, Stroke, Radius } from '@/constants/spacing';
 
 interface Props {
   totalRounds: number;
@@ -38,16 +39,16 @@ export default function RoundProgressBar({ totalRounds, currentRound, isRest }: 
 
 const styles = StyleSheet.create({
   container: {
-    gap: 8,
+    gap: Spacing.sm,
   },
   segments: {
     flexDirection: 'row',
-    gap: 4,
+    gap: Spacing.xs,
   },
   segment: {
     flex: 1,
-    height: 4,
-    borderRadius: 2,
+    height: Stroke.med + 1,
+    borderRadius: Radius.sm / 4,
     backgroundColor: Colors.border,
   },
   done: {

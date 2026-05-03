@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGenerateWorkout } from '@workspace/api-client-react';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, CARD_RADIUS, Radius } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Radius, getTopPad, getBotPad } from '@/constants/spacing';
 import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout, formatPrescription } from '@/context/WorkoutContext';
@@ -107,8 +107,8 @@ export default function GenerateScreen() {
   const ember3X = ember3.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 22, 10] });
   const ember3O = ember3.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, 0.8, 0.4, 0] });
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   return (
     <View style={[styles.container, { paddingTop: topPad, paddingBottom: botPad }]}>

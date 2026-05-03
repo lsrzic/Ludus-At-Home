@@ -8,13 +8,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { H_PAD, getTopPad, getBotPad, PadPreset } from '@/constants/spacing';
+import GoldButton from '@/components/GoldButton';
+import AuthField from '@/components/AuthField';
 
 type Step = 'request' | 'reset';
 
@@ -64,7 +65,8 @@ export default function ForgotPasswordScreen() {
 
   const rawError =
     localError ??
-    (errors.raw && errors.raw.length > 0
+    (errors.raw && errors.raw.length > 0 &&
+     !errors.fields.identifier && !errors.fields.code && !errors.fields.password
       ? (errors.raw[0] as { message?: string })?.message ?? null
       : null);
 
@@ -74,7 +76,13 @@ export default function ForgotPasswordScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 48, paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[
+          styles.scroll,
+          {
+            paddingTop: getTopPad(insets.top, PadPreset.auth),
+            paddingBottom: getBotPad(insets.bottom, { offset: 16, min: 24 }),
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={styles.eyebrow}>LUDUS · ARENA</Text>
@@ -87,85 +95,63 @@ export default function ForgotPasswordScreen() {
 
         {step === 'request' ? (
           <>
-            <View style={styles.field}>
-              <Text style={styles.label}>EMAIL</Text>
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                placeholder="you@example.com"
-                placeholderTextColor={Colors.muted}
-                editable={!busy}
+            <AuthField
+              label="EMAIL"
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              placeholder="you@example.com"
+              editable={!busy}
+              error={errors.fields.identifier?.message}
+            />
+            {rawError && <Text style={styles.error}>{rawError}</Text>}
+            <View style={styles.ctaWrap}>
+              <GoldButton
+                label={busy ? 'SENDING…' : 'SEND CODE'}
+                variant="primary"
+                onPress={handleRequest}
+                loading={busy}
+                disabled={!email}
               />
-              {errors.fields.identifier && (
-                <Text style={styles.error}>{errors.fields.identifier.message}</Text>
-              )}
             </View>
-            {rawError && !errors.fields.identifier && (
-              <Text style={styles.error}>{rawError}</Text>
-            )}
-            <Pressable
-              style={({ pressed }) => [
-                styles.primaryBtn,
-                (!email || busy) && styles.primaryBtnDisabled,
-                pressed && !busy && email && { opacity: 0.85 },
-              ]}
-              onPress={handleRequest}
-              disabled={!email || busy}
-            >
-              <Text style={styles.primaryBtnText}>{busy ? 'SENDING…' : 'SEND CODE'}</Text>
-            </Pressable>
           </>
         ) : (
           <>
-            <View style={styles.field}>
-              <Text style={styles.label}>VERIFICATION CODE</Text>
-              <TextInput
-                style={styles.input}
-                value={code}
-                onChangeText={setCode}
-                keyboardType="numeric"
-                placeholder="123456"
-                placeholderTextColor={Colors.muted}
-                editable={!busy}
+            <AuthField
+              label="VERIFICATION CODE"
+              value={code}
+              onChangeText={setCode}
+              keyboardType="numeric"
+              placeholder="123456"
+              editable={!busy}
+              error={errors.fields.code?.message}
+            />
+            <AuthField
+              label="NEW PASSWORD"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+              placeholder="At least 8 characters"
+              editable={!busy}
+              error={errors.fields.password?.message}
+            />
+            {rawError && <Text style={styles.error}>{rawError}</Text>}
+            <View style={styles.ctaWrap}>
+              <GoldButton
+                label={busy ? 'SAVING…' : 'SET NEW PASSWORD'}
+                variant="primary"
+                onPress={handleReset}
+                loading={busy}
+                disabled={!code || !newPassword}
               />
-              {errors.fields.code && (
-                <Text style={styles.error}>{errors.fields.code.message}</Text>
-              )}
             </View>
-            <View style={styles.field}>
-              <Text style={styles.label}>NEW PASSWORD</Text>
-              <TextInput
-                style={styles.input}
-                value={newPassword}
-                onChangeText={setNewPassword}
-                secureTextEntry
-                placeholder="At least 8 characters"
-                placeholderTextColor={Colors.muted}
-                editable={!busy}
-              />
-              {errors.fields.password && (
-                <Text style={styles.error}>{errors.fields.password.message}</Text>
-              )}
-            </View>
-            {rawError && !errors.fields.code && !errors.fields.password && (
-              <Text style={styles.error}>{rawError}</Text>
-            )}
             <Pressable
-              style={({ pressed }) => [
-                styles.primaryBtn,
-                (!code || !newPassword || busy) && styles.primaryBtnDisabled,
-                pressed && !busy && code && newPassword && { opacity: 0.85 },
-              ]}
-              onPress={handleReset}
-              disabled={!code || !newPassword || busy}
+              onPress={handleResend}
+              disabled={busy}
+              style={({ pressed }) => [styles.secondaryBtn, pressed && { opacity: 0.6 }]}
             >
-              <Text style={styles.primaryBtnText}>{busy ? 'SAVING…' : 'SET NEW PASSWORD'}</Text>
-            </Pressable>
-            <Pressable onPress={handleResend} disabled={busy}>
               <Text style={styles.secondaryLink}>Resend code</Text>
             </Pressable>
           </>
@@ -188,30 +174,10 @@ const styles = StyleSheet.create({
   eyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase', marginBottom: 8 },
   title: { ...Typography.heroTitle, color: Colors.white },
   subtitle: { ...Typography.bodySmall, color: Colors.muted, marginBottom: 16 },
-  field: { gap: 6 },
-  label: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
-  input: {
-    backgroundColor: Colors.glass.baseFill,
-    borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
-    borderRadius: Radius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    color: Colors.white,
-    fontSize: 16,
-  },
   error: { color: Colors.crimson, fontSize: 13 },
-  primaryBtn: {
-    height: BTN_H,
-    backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  primaryBtnDisabled: { opacity: 0.4 },
-  primaryBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
-  secondaryLink: { color: Colors.gold, textAlign: 'center', marginTop: 12, fontSize: 14 },
+  ctaWrap: { marginTop: 8 },
+  secondaryBtn: { alignSelf: 'center', marginTop: 12 },
+  secondaryLink: { color: Colors.gold, textAlign: 'center', fontSize: 14, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
   footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },

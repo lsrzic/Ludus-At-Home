@@ -16,28 +16,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius } from '@/constants/spacing';
+import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius, getTopPad, getBotPad } from '@/constants/spacing';
+import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
 import { useUser } from '@/context/UserContext';
 import { useSubscription, type SubscriptionView } from '@/hooks/useSubscription';
-
-const GOAL_LABEL: Record<string, string> = {
-  strength: 'Get stronger',
-  fat_loss: 'Burn fat / lean out',
-  endurance: 'Build endurance',
-  wellness: 'Feel better overall',
-};
-
-const LEVEL_LABEL: Record<string, string> = {
-  starting: 'Starting from scratch',
-  some_weeks: 'I train some weeks',
-  consistent: "I'm consistent",
-};
-
-const EQUIPMENT_LABEL: Record<string, string> = {
-  bodyweight: 'Just my body',
-  basic: 'Basic gear (bands, DBs)',
-  full_gym: 'Full home gym',
-};
 
 function confirm(title: string, message: string, onConfirm: () => void, confirmText = 'Confirm') {
   if (Platform.OS === 'web') {
@@ -62,8 +44,8 @@ export default function ProfileScreen() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const topPad = Platform.OS === 'web' ? 60 : insets.top + 8;
-  const botPad = Platform.OS === 'web' ? 24 : Math.max(insets.bottom + 16, 24);
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom, { offset: 16, min: 24 });
 
   const displayName = profile?.name ?? 'Athlete';
   const monogram = displayName.charAt(0).toUpperCase();
@@ -202,7 +184,6 @@ export default function ProfileScreen() {
         contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: botPad }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.headerRow}>
           <Pressable
             onPress={() => router.back()}

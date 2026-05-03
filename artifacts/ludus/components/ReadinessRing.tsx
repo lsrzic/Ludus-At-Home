@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import { Stroke } from '@/constants/spacing';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -14,7 +15,7 @@ interface Props {
 }
 
 const RADIUS = 80;
-const STROKE = 10;
+const STROKE = Stroke.ring;
 const SIZE = (RADIUS + STROKE) * 2 + 4;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 

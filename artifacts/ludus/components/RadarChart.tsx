@@ -3,6 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Polygon, G, Line, Circle as SvgCircle } from 'react-native-svg';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
+import { Stroke } from '@/constants/spacing';
 
 const AnimatedPolygon = Animated.createAnimatedComponent(Polygon);
 
@@ -63,7 +64,7 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
             points={pentagonPoints(cx, cy, maxR * lvl)}
             fill="none"
             stroke={Colors.border}
-            strokeWidth={1}
+            strokeWidth={Stroke.hair}
           />
         ))}
         {Array.from({ length: 5 }, (_, i) => {
@@ -76,7 +77,7 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
               x2={cx + maxR * Math.cos(angle)}
               y2={cy + maxR * Math.sin(angle)}
               stroke={Colors.border}
-              strokeWidth={1}
+              strokeWidth={Stroke.hair}
             />
           );
         })}
@@ -84,7 +85,7 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
           points={dataPoints(cx, cy, maxR, values)}
           fill={Colors.crimson + '33'}
           stroke={Colors.crimson}
-          strokeWidth={2}
+          strokeWidth={Stroke.thin}
         />
         {values.map((v, i) => {
           const angle = ((-90 + i * 72) * Math.PI) / 180;

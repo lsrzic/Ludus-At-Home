@@ -9,7 +9,7 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, BTN_RADIUS_PILL, Radius, getTopPad, getBotPad } from '@/constants/spacing';
 import { Feather } from '@expo/vector-icons';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
@@ -186,8 +186,8 @@ export default function WorkoutScreen() {
   const timerStr = `${minutes}:${String(seconds).padStart(2, '0')}`;
   const isWarning = timeLeft <= 30 && phase === 'work';
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   const getRepCount = (ex: WorkoutExercise | undefined) => {
     if (!ex) return '';
@@ -261,12 +261,11 @@ export default function WorkoutScreen() {
             </ScrollView>
 
             <View style={styles.controls}>
-              <Pressable
+              <GoldButton
+                label="START"
+                variant="primary"
                 onPress={handleStart}
-                style={({ pressed }) => [styles.startBtn, { opacity: pressed ? 0.88 : 1, transform: [{ scale: pressed ? 0.975 : 1 }] }]}
-              >
-                <Text style={styles.startBtnText}>START</Text>
-              </Pressable>
+              />
             </View>
           </View>
         </View>
@@ -478,11 +477,6 @@ const styles = StyleSheet.create({
   exerciseName: { ...Typography.exerciseName, color: Colors.white, lineHeight: 18 },
   exerciseCat: { ...Typography.exerciseCat, color: Colors.muted, textTransform: 'uppercase' },
   exerciseReps: { ...Typography.exerciseRepsSm, color: Colors.muted },
-  startBtn: {
-    height: BTN_H, backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL, alignItems: 'center', justifyContent: 'center',
-  },
-  startBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
   workContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   heroContainer: {
     flex: 1, borderRadius: Radius.lg, overflow: 'hidden',

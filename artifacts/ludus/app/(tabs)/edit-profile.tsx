@@ -14,7 +14,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, BTN_RADIUS_PILL, CARD_RADIUS, Radius, TAG_RADIUS } from '@/constants/spacing';
+import { H_PAD, Radius, TAG_RADIUS, getTopPad, getBotPad } from '@/constants/spacing';
+import GoldButton from '@/components/GoldButton';
+import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
 import {
   EquipmentLevelType,
   PrimaryGoalType,
@@ -25,24 +27,17 @@ import {
   useUser,
 } from '@/context/UserContext';
 
-const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = [
-  { value: 'strength', label: 'Get stronger' },
-  { value: 'fat_loss', label: 'Burn fat / lean out' },
-  { value: 'endurance', label: 'Build endurance' },
-  { value: 'wellness', label: 'Feel better overall' },
-];
+const GOAL_OPTIONS: { value: PrimaryGoalType; label: string }[] = (
+  ['strength', 'fat_loss', 'endurance', 'wellness'] as PrimaryGoalType[]
+).map(v => ({ value: v, label: GOAL_LABEL[v] }));
 
-const LEVEL_OPTIONS: { value: TrainingConsistencyType; label: string }[] = [
-  { value: 'starting', label: 'Starting from scratch' },
-  { value: 'some_weeks', label: 'I train some weeks' },
-  { value: 'consistent', label: "I'm consistent" },
-];
+const LEVEL_OPTIONS: { value: TrainingConsistencyType; label: string }[] = (
+  ['starting', 'some_weeks', 'consistent'] as TrainingConsistencyType[]
+).map(v => ({ value: v, label: LEVEL_LABEL[v] }));
 
-const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = [
-  { value: 'bodyweight', label: 'Just my body' },
-  { value: 'basic', label: 'Basic gear (bands, DBs)' },
-  { value: 'full_gym', label: 'Full home gym' },
-];
+const EQUIPMENT_OPTIONS: { value: EquipmentLevelType; label: string }[] = (
+  ['bodyweight', 'basic', 'full_gym'] as EquipmentLevelType[]
+).map(v => ({ value: v, label: EQUIPMENT_LABEL[v] }));
 
 export default function EditProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -55,8 +50,8 @@ export default function EditProfileScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const topPad = Platform.OS === 'web' ? 60 : insets.top + 8;
-  const botPad = Platform.OS === 'web' ? 24 : Math.max(insets.bottom + 16, 24);
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom, { offset: 16, min: 24 });
 
   const dirty =
     (name.trim() !== (profile?.name ?? '')) ||
@@ -158,17 +153,15 @@ export default function EditProfileScreen() {
 
         {error && <Text style={styles.errorText}>{error}</Text>}
 
-        <Pressable
-          onPress={handleSave}
-          disabled={!dirty || saving}
-          style={({ pressed }) => [
-            styles.primaryBtn,
-            (!dirty || saving) && styles.primaryBtnDisabled,
-            pressed && dirty && !saving && { opacity: 0.85 },
-          ]}
-        >
-          <Text style={styles.primaryBtnText}>{saving ? 'SAVING…' : 'SAVE CHANGES'}</Text>
-        </Pressable>
+        <View style={{ marginTop: 8 }}>
+          <GoldButton
+            label={saving ? 'SAVING…' : 'SAVE CHANGES'}
+            variant="primary"
+            onPress={handleSave}
+            loading={saving}
+            disabled={!dirty || saving}
+          />
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -247,15 +240,4 @@ const styles = StyleSheet.create({
   pillTextSelected: { color: Colors.crimson },
 
   errorText: { color: Colors.danger, fontSize: 13 },
-
-  primaryBtn: {
-    height: BTN_H,
-    backgroundColor: Colors.white,
-    borderRadius: BTN_RADIUS_PILL,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  primaryBtnDisabled: { opacity: 0.4 },
-  primaryBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
 });

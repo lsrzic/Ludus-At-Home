@@ -18,7 +18,8 @@ import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
-import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL } from '@/constants/spacing';
+import { H_PAD, CARD_RADIUS, Stroke, getTopPad, getBotPad } from '@/constants/spacing';
+import GoldButton from '@/components/GoldButton';
 import { useUser } from '@/context/UserContext';
 import { useWorkout } from '@/context/WorkoutContext';
 import { useGetCoachDebrief } from '@workspace/api-client-react';
@@ -58,7 +59,7 @@ function GlassCard({ style, children }: { style?: StyleProp<ViewStyle>; children
 }
 
 const RING_SIZE = 110;
-const RING_STROKE = 6;
+const RING_STROKE = Stroke.thick;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
@@ -219,7 +220,6 @@ export default function VictoryScreen() {
   const { submitFeedback } = useUser();
   const { workout, lastCompleted } = useWorkout();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
-  const [donePressed, setDonePressed] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -273,8 +273,8 @@ export default function VictoryScreen() {
     }
   };
 
-  const topPad = Platform.OS === 'web' ? 67 : insets.top;
-  const botPad = Platform.OS === 'web' ? 34 : insets.bottom;
+  const topPad = getTopPad(insets.top);
+  const botPad = getBotPad(insets.bottom);
 
   return (
     <View style={styles.root}>
@@ -399,17 +399,11 @@ export default function VictoryScreen() {
             </View>
           </View>
 
-          {/* Frosted glass DONE button */}
-          <Pressable
+          <GoldButton
+            label="DONE"
+            variant="mirror"
             onPress={() => router.replace('/home')}
-            onPressIn={() => setDonePressed(true)}
-            onPressOut={() => setDonePressed(false)}
-            style={({ pressed }) => [styles.doneBtn, { transform: [{ scale: pressed ? 0.975 : 1 }] }]}
-          >
-            <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFillObject} />
-            <View style={[styles.doneBtnFill, donePressed && styles.doneBtnFillPressed]} />
-            <Text style={styles.doneBtnText}>DONE</Text>
-          </Pressable>
+          />
 
         </Animated.View>
       </ScrollView>
@@ -694,38 +688,4 @@ const styles = StyleSheet.create({
     color: Colors.crimson,
   },
 
-  /* Frosted DONE button */
-  doneBtn: {
-    height: BTN_H,
-    borderRadius: BTN_RADIUS_PILL,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.glass.whiteStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  doneBtnFill: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.glass.whiteMid,
-    borderRadius: BTN_RADIUS_PILL,
-  },
-  doneBtnFillPressed: {
-    backgroundColor: Colors.glass.whitePressHover,
-  },
-  doneBtnHighlight: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 2,
-    backgroundColor: Colors.glass.whiteFull,
-    borderTopLeftRadius: BTN_RADIUS_PILL,
-    borderTopRightRadius: BTN_RADIUS_PILL,
-  },
-  doneBtnText: {
-    ...Typography.buttonLabel,
-    color: Colors.white,
-    textTransform: 'uppercase',
-  },
 });

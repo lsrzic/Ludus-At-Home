@@ -1,8 +1,27 @@
+/**
+ * Ludus colour palette. Glass / white-overlay tokens are organised by
+ * opacity step (8 → 82) so it is obvious which token is "stronger" than
+ * another.
+ */
+
+// Canonical white-overlay opacity steps.
+const WHITE_08 = 'rgba(255,255,255,0.08)';   // surface fill, faint skeleton
+const WHITE_15 = 'rgba(255,255,255,0.15)';   // subtle borders
+const WHITE_22 = 'rgba(255,255,255,0.22)';   // mid borders, mirror fill
+const WHITE_35 = 'rgba(255,255,255,0.35)';   // highlight stripe, press hover
+const WHITE_50 = 'rgba(255,255,255,0.50)';   // strong border, progress fill
+const WHITE_60 = 'rgba(255,255,255,0.60)';   // soft secondary text
+const WHITE_75 = 'rgba(255,255,255,0.75)';   // dim body text
+const WHITE_82 = 'rgba(255,255,255,0.82)';   // bright body text / skeleton
+
+const GOLD_HEX = '#ffc003';
+const CRIMSON_HEX = '#9B1D20';
+
 export const Colors = {
   arenaBlack: '#0E0E0E',
   iron: '#141414',
-  crimson: '#9B1D20',
-  gold: '#ffc003',
+  crimson: CRIMSON_HEX,
+  gold: GOLD_HEX,
   stoneGrey: '#888888',
   white: '#FFFFFF',
   surface: '#1A1A1A',
@@ -19,17 +38,18 @@ export const Colors = {
     tintCrimson: 'rgba(155,29,32,0.10)',
     activeCrimsonBorder: 'rgba(155,29,32,0.30)',
     activeCrimsonBg: 'rgba(155,29,32,0.06)',
-    whiteFill: 'rgba(255,255,255,0.08)',
-    whiteBorder: 'rgba(255,255,255,0.15)',
-    whiteHighlight: 'rgba(255,255,255,0.35)',
-    whiteMid: 'rgba(255,255,255,0.22)',
-    whiteFull: 'rgba(255,255,255,0.50)',
-    whiteSoft: 'rgba(255,255,255,0.60)',
-    whiteStrong: 'rgba(255,255,255,0.45)',
-    whitePressHover: 'rgba(255,255,255,0.32)',
-    whiteDim: 'rgba(255,255,255,0.75)',
-    whiteFaint: 'rgba(255,255,255,0.10)',
-    whiteSkeleton: 'rgba(255,255,255,0.82)',
+
+    // White-overlay scale — eight canonical opacity steps. There is
+    // intentionally no alias for any of these; consumers must pick one.
+    whiteFill: WHITE_08,
+    whiteBorder: WHITE_15,
+    whiteMid: WHITE_22,
+    whiteHighlight: WHITE_35,
+    whiteStrong: WHITE_50,
+    whiteSoft: WHITE_60,
+    whiteDim: WHITE_75,
+    whiteSkeleton: WHITE_82,
+
     overlay: 'rgba(0,0,0,0.55)',
     overlayLight: 'rgba(0,0,0,0.38)',
     crimsonStrong: 'rgba(155,29,32,0.35)',
@@ -39,6 +59,10 @@ export const Colors = {
     mirrorFill: 'rgba(160,185,220,0.18)',
   },
 
+  // Gold accent overlays. `gold_dim2` and `gold_border2` are kept as
+  // distinct values because they are used for visibly different roles
+  // (subtle tints vs. accent borders), but everything else collapses
+  // to the two canonical steps below.
   gold_dim: 'rgba(255,192,3,0.18)',
   gold_dim2: 'rgba(255,192,3,0.10)',
   gold_glow: 'rgba(255,192,3,0.42)',
@@ -69,7 +93,6 @@ export const Colors = {
   },
 
   ember: '#7A1518',
-  placeholder: '#555555',
   crimsonStrong: 'rgba(155,29,32,0.80)',
 
   gradient: {
