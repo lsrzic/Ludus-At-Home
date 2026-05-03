@@ -16,6 +16,7 @@ tags:
   - name: readiness
   - name: performance
   - name: coach
+  - name: subscription
 security:
   - bearerAuth: []
 paths:
@@ -288,6 +289,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CoachDebrief"
+
+  /subscription:
+    get:
+      operationId: getSubscription
+      tags: [subscription]
+      summary: Get the current user's subscription state
+      responses:
+        "200":
+          description: Subscription state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
 
   /coach/chat:
     post:
@@ -755,6 +769,36 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChatMessage"
+
+    SubscriptionStatus:
+      type: string
+      enum: [free, active, in_trial, in_grace_period, paused, expired, cancelled]
+
+    Subscription:
+      type: object
+      required: [status, entitlement, isPaid, willRenew]
+      properties:
+        status:
+          $ref: "#/components/schemas/SubscriptionStatus"
+        entitlement:
+          type: string
+        plan:
+          type: ["string", "null"]
+        productId:
+          type: ["string", "null"]
+        store:
+          type: ["string", "null"]
+          enum: [app_store, play_store, stripe, promotional, unknown, null]
+        trialEndsAt:
+          type: ["string", "null"]
+          format: date-time
+        renewsAt:
+          type: ["string", "null"]
+          format: date-time
+        willRenew:
+          type: boolean
+        isPaid:
+          type: boolean
 
     ChatReply:
       type: object

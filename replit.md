@@ -116,6 +116,17 @@ Expo React Native mobile fitness app — "Ludus At Home". Cinematic "God of War 
 - **New UserProfile fields**: `trainingConsistency`, `sessionDuration`, `equipmentLevel`, `primaryGoal`, `onboardingSkipped`, `onboardingCompletedAt`
 - New UserContext helpers: `mapTrainingConsistencyToLevel()`, `mapPrimaryGoalToGoal()`, `mapEquipmentLevelToEquipment()`
 
+### Subscriptions (RevenueCat)
+
+Real IAP-backed subscriptions wired through RevenueCat. The `subscriptions` table (`lib/db/src/schema/subscriptions.ts`) is the single source of truth for billing state, populated by the RevenueCat webhook.
+
+- **Webhook**: `POST /api/webhooks/revenuecat` (auth via `REVENUECAT_WEBHOOK_AUTH` header — must be added as a **Replit Secret** (not a shared env var), and the same value must be set as the Authorization header in the RevenueCat dashboard's webhook integration). The shared env var was intentionally removed to keep the secret out of `.replit`.
+- **API**: `GET /api/subscription` returns the current user's billing state (`{status, plan, trialEndsAt, renewsAt, willRenew, isPaid, store}`).
+- **Middleware**: `requirePaid` (`artifacts/api-server/src/middlewares/requirePaid.ts`) is exported but **not applied** anywhere — gating routes is a future product decision.
+- **Mobile**: `RevenueCatProvider` (`artifacts/ludus/lib/revenuecat.tsx`) configures `react-native-purchases` and identifies users with `Purchases.logIn(\`clerk:<userId>\`)` so webhook events map back via `users.externalId`. The trial screen calls `purchasePackage` against the current offering and exposes a Restore Purchases button. The `useSubscription` hook (`artifacts/ludus/hooks/useSubscription.ts`) is backed by the generated `useGetSubscription` React Query hook and refetches on app foreground.
+- **Seed**: `pnpm --filter @workspace/scripts run seed-revenuecat` provisions the project, apps, products (`ludus_pro_monthly` + `ludus_pro_annual`), entitlement (`pro`), and offering (`default` with `$rc_monthly` and `$rc_annual` packages). Requires the RevenueCat Replit integration to be connected — **the user dismissed the integration prompt**, so the seed script cannot run until they either (a) connect the RevenueCat integration in Replit, or (b) provide a `REVENUECAT_API_KEY` secret manually and we swap `scripts/src/revenueCatClient.ts` to read it.
+- **Env vars** (set after seeding): `EXPO_PUBLIC_REVENUECAT_TEST_API_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`, plus server-side `REVENUECAT_WEBHOOK_AUTH`.
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

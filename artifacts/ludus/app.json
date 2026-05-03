@@ -14,9 +14,12 @@
       "backgroundColor": "#0A0A0A"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ludus.athome"
     },
-    "android": {},
+    "android": {
+      "package": "com.ludus.athome"
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },

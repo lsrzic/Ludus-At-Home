@@ -1,7 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Animated,
   Platform,
   Pressable,
@@ -11,10 +13,13 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { PurchasesPackage } from 'react-native-purchases';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { H_PAD, BTN_H, CARD_RADIUS, BTN_RADIUS_PILL, Radius } from '@/constants/spacing';
 import { useUser } from '@/context/UserContext';
+import { useRevenueCat, REVENUECAT_ENTITLEMENT_IDENTIFIER } from '@/lib/revenuecat';
+import { useSubscription } from '@/hooks/useSubscription';
 
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
 
@@ -30,6 +35,66 @@ const IS_WEB = Platform.OS === 'web';
 export default function TrialScreen() {
   const insets = useSafeAreaInsets();
   const { profile } = useUser();
+  const rc = useRevenueCat();
+  const subscription = useSubscription();
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // If the user is already paid (existing entitlement, restored on launch),
+  // bounce them straight to home.
+  useEffect(() => {
+    if (rc.isSubscribed || subscription.isPaid) {
+      router.replace('/home');
+    }
+  }, [rc.isSubscribed, subscription.isPaid]);
+
+  const offering = rc.offerings;
+  const monthlyPackage: PurchasesPackage | undefined =
+    offering?.monthly ?? offering?.availablePackages?.[0];
+
+  const handlePurchase = async () => {
+    setErrorMsg(null);
+    if (!rc.isAvailable) {
+      setErrorMsg('Subscriptions are not available in this build.');
+      return;
+    }
+    if (!monthlyPackage) {
+      setErrorMsg('No subscription products available right now.');
+      return;
+    }
+    try {
+      const info = await rc.purchase(monthlyPackage);
+      if (info.entitlements.active?.[REVENUECAT_ENTITLEMENT_IDENTIFIER]) {
+        await subscription.refetch();
+        router.replace('/home');
+      }
+    } catch (e: unknown) {
+      const err = e as { userCancelled?: boolean; message?: string };
+      if (err?.userCancelled) return;
+      setErrorMsg(err?.message ?? 'Purchase failed. Please try again.');
+    }
+  };
+
+  const handleRestore = async () => {
+    setErrorMsg(null);
+    if (!rc.isAvailable) {
+      setErrorMsg('Subscriptions are not available in this build.');
+      return;
+    }
+    try {
+      const info = await rc.restore();
+      if (info.entitlements.active?.[REVENUECAT_ENTITLEMENT_IDENTIFIER]) {
+        await subscription.refetch();
+        router.replace('/home');
+      } else {
+        Alert.alert('No purchases found', 'We couldn\u2019t find an active subscription on this account.');
+      }
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      setErrorMsg(err?.message ?? 'Restore failed. Please try again.');
+    }
+  };
+
+  const priceLabel = monthlyPackage?.product.priceString ?? '$9.99';
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -103,7 +168,21 @@ export default function TrialScreen() {
           </View>
 
           {/* Pricing + CTA */}
-          <PricingBlock onPress={() => router.replace('/home')} />
+          <PricingBlock
+            onPress={handlePurchase}
+            isBusy={rc.isPurchasing}
+            priceLabel={priceLabel}
+          />
+
+          {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
+
+          <Pressable onPress={handleRestore} disabled={rc.isRestoring} style={styles.restoreBtn}>
+            {rc.isRestoring ? (
+              <ActivityIndicator color={Colors.white} />
+            ) : (
+              <Text style={styles.restoreText}>Restore Purchases</Text>
+            )}
+          </Pressable>
 
           <Pressable onPress={() => router.replace('/home')} style={styles.skipBtn}>
             <Text style={styles.skipText}>No thanks, continue without trial</Text>
@@ -142,23 +221,36 @@ function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
   );
 }
 
-function PricingBlock({ onPress }: { onPress: () => void }) {
+function PricingBlock({
+  onPress,
+  isBusy,
+  priceLabel,
+}: {
+  onPress: () => void;
+  isBusy: boolean;
+  priceLabel: string;
+}) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.pricingCta, { opacity: pressed ? 0.85 : 1 }]}
+      disabled={isBusy}
+      style={({ pressed }) => [styles.pricingCta, { opacity: pressed || isBusy ? 0.85 : 1 }]}
     >
       <View style={styles.pricingBorderWrapper}>
         <View style={styles.pricingInner}>
           <View style={styles.pricingContent}>
             <Text style={styles.pricingFree}>FREE FOR 7 DAYS</Text>
-            <Text style={styles.pricingAmount}>then $9.99 / month</Text>
+            <Text style={styles.pricingAmount}>then {priceLabel} / month</Text>
             <Text style={styles.pricingNote}>No charge until your trial ends</Text>
 
             {/* Solid crimson CTA inside pricing block */}
             <View style={styles.ctaBtnWrap}>
               <View style={styles.ctaButton}>
-                <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
+                {isBusy ? (
+                  <ActivityIndicator color={Colors.arenaBlack} />
+                ) : (
+                  <Text style={styles.ctaButtonText}>START FREE TRIAL</Text>
+                )}
               </View>
             </View>
           </View>
@@ -340,6 +432,24 @@ const styles = StyleSheet.create({
     ...Typography.buttonLabel,
     color: Colors.arenaBlack,
     textTransform: 'uppercase',
+  },
+
+  /* Restore */
+  restoreBtn: {
+    paddingVertical: 10,
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  restoreText: {
+    ...Typography.skipTextSm,
+    color: Colors.white,
+    textDecorationLine: 'underline',
+  },
+  errorText: {
+    ...Typography.bodySmall,
+    color: Colors.crimson,
+    textAlign: 'center',
+    marginBottom: 8,
   },
 
   /* Skip */

@@ -29,6 +29,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DevHomeButton } from '@/components/DevHomeButton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { initApiClient } from '@/services/api';
+import { RevenueCatProvider } from '@/lib/revenuecat';
 
 SplashScreen.preventAutoHideAsync();
 initApiClient();
@@ -87,11 +88,13 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ErrorBoundary>
             <QueryClientProvider client={queryClient}>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <KeyboardProvider>
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <RevenueCatProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <KeyboardProvider>
+                    <RootLayoutNav />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </RevenueCatProvider>
             </QueryClientProvider>
           </ErrorBoundary>
         </SafeAreaProvider>

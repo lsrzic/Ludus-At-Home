@@ -62,6 +62,7 @@
     "@expo-google-fonts/barlow-condensed": "^0.4.1",
     "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/inter": "^0.4.2",
-    "expo-keep-awake": "~15.0.8"
+    "expo-keep-awake": "~15.0.8",
+    "react-native-purchases": "^10.0.1"
   }
 }

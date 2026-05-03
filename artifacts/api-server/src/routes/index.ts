@@ -7,10 +7,13 @@ import sessionsRouter from "./sessions";
 import planRouter from "./plan";
 import insightsRouter from "./insights";
 import coachRouter from "./coach";
+import subscriptionRouter from "./subscription";
+import webhooksRouter from "./webhooks";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(webhooksRouter);
 // Legacy /coach-insight kept as a thin shim. It is now authenticated and
 // builds its reply from the same server-side profile/session/readiness
 // context that powers /coach/brief, so older clients see the same
@@ -22,5 +25,6 @@ router.use(sessionsRouter);
 router.use(planRouter);
 router.use(insightsRouter);
 router.use(coachRouter);
+router.use(subscriptionRouter);
 
 export default router;

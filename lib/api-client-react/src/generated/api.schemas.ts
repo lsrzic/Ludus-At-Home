@@ -364,6 +364,51 @@ export interface ChatInput {
   history?: ChatMessage[];
 }
 
+export type SubscriptionStatus =
+  (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus];
+
+export const SubscriptionStatus = {
+  free: "free",
+  active: "active",
+  in_trial: "in_trial",
+  in_grace_period: "in_grace_period",
+  paused: "paused",
+  expired: "expired",
+  cancelled: "cancelled",
+} as const;
+
+/**
+ * @nullable
+ */
+export type SubscriptionStore =
+  | (typeof SubscriptionStore)[keyof typeof SubscriptionStore]
+  | null;
+
+export const SubscriptionStore = {
+  app_store: "app_store",
+  play_store: "play_store",
+  stripe: "stripe",
+  promotional: "promotional",
+  unknown: "unknown",
+} as const;
+
+export interface Subscription {
+  status: SubscriptionStatus;
+  entitlement: string;
+  /** @nullable */
+  plan?: string | null;
+  /** @nullable */
+  productId?: string | null;
+  /** @nullable */
+  store?: SubscriptionStore;
+  /** @nullable */
+  trialEndsAt?: string | null;
+  /** @nullable */
+  renewsAt?: string | null;
+  willRenew: boolean;
+  isPaid: boolean;
+}
+
 export type ChatReplySource =
   (typeof ChatReplySource)[keyof typeof ChatReplySource];
 

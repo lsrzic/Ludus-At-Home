@@ -383,6 +383,38 @@ export const GetCoachDebriefResponse = zod.object({
 });
 
 /**
+ * @summary Get the current user's subscription state
+ */
+export const GetSubscriptionResponse = zod.object({
+  status: zod.enum([
+    "free",
+    "active",
+    "in_trial",
+    "in_grace_period",
+    "paused",
+    "expired",
+    "cancelled",
+  ]),
+  entitlement: zod.string(),
+  plan: zod.string().nullish(),
+  productId: zod.string().nullish(),
+  store: zod
+    .union([
+      zod.literal("app_store"),
+      zod.literal("play_store"),
+      zod.literal("stripe"),
+      zod.literal("promotional"),
+      zod.literal("unknown"),
+      zod.literal(null),
+    ])
+    .nullish(),
+  trialEndsAt: zod.coerce.date().nullish(),
+  renewsAt: zod.coerce.date().nullish(),
+  willRenew: zod.boolean(),
+  isPaid: zod.boolean(),
+});
+
+/**
  * @summary Conversational coach reply with full context
  */
 export const CoachChatBody = zod.object({
