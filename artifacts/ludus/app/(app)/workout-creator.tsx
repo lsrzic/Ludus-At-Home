@@ -57,15 +57,15 @@ const FORMATS: FormatOpt[] = [
 ];
 
 const OUTCOMES: { value: WorkoutSetOutcome; label: string }[] = [
-  { value: 'strength', label: 'STRENGTH' },
-  { value: 'cardio', label: 'CARDIO' },
-  { value: 'hybrid', label: 'HYBRID' },
+  { value: 'strength', label: 'Strength' },
+  { value: 'cardio', label: 'Cardio' },
+  { value: 'hybrid', label: 'Hybrid' },
 ];
 
 const LEVELS: { value: LevelType; label: string }[] = [
-  { value: 'beginner', label: 'BEGINNER' },
-  { value: 'intermediate', label: 'INTERMEDIATE' },
-  { value: 'advanced', label: 'ADVANCED' },
+  { value: 'beginner', label: 'Beginner' },
+  { value: 'intermediate', label: 'Intermediate' },
+  { value: 'advanced', label: 'Advanced' },
 ];
 
 type RoundDraft = {
@@ -222,7 +222,7 @@ export default function WorkoutCreatorScreen() {
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
           <Feather name="arrow-left" size={22} color={Colors.white} />
         </Pressable>
-        <Text style={styles.headerTitle}>{editId ? 'EDIT SET' : 'NEW SET'}</Text>
+        <Text style={styles.headerTitle}>{editId ? 'Edit set' : 'New set'}</Text>
         <View style={{ width: 38 }} />
       </View>
 
@@ -236,7 +236,7 @@ export default function WorkoutCreatorScreen() {
           keyboardShouldPersistTaps="handled"
         >
           {/* Format picker */}
-          <Text style={styles.section}>FORMAT</Text>
+          <Text style={styles.section}>Format</Text>
           <Text style={styles.helper}>
             Tabata is included on free. The other 10 Ludus formats unlock with Pro.
           </Text>
@@ -255,20 +255,20 @@ export default function WorkoutCreatorScreen() {
                   ]}
                 >
                   <View style={styles.formatTop}>
-                    <Text style={[styles.formatLabel, selected && { color: Colors.gold }]}>
-                      {opt.label.toUpperCase()}
+                    <Text style={[styles.formatLabel, selected && { color: Colors.accent }]}>
+                      {opt.label}
                     </Text>
                     {locked && <Feather name="lock" size={12} color={Colors.muted} />}
                   </View>
                   <Text style={styles.formatSub}>{opt.sub}</Text>
-                  {locked && <Text style={styles.proBadge}>PRO</Text>}
+                  {locked && <Text style={styles.proBadge}>Pro</Text>}
                 </Pressable>
               );
             })}
           </View>
 
           {/* Name */}
-          <Text style={styles.section}>NAME</Text>
+          <Text style={styles.section}>Name</Text>
           <TextInput
             value={name}
             onChangeText={setName}
@@ -279,7 +279,7 @@ export default function WorkoutCreatorScreen() {
           />
 
           {/* Outcome + level */}
-          <Text style={styles.section}>OUTCOME</Text>
+          <Text style={styles.section}>Outcome</Text>
           <View style={styles.chipRow}>
             {OUTCOMES.map((o) => (
               <Pressable
@@ -293,7 +293,7 @@ export default function WorkoutCreatorScreen() {
               </Pressable>
             ))}
           </View>
-          <Text style={styles.section}>LEVEL</Text>
+          <Text style={styles.section}>Level</Text>
           <View style={styles.chipRow}>
             {LEVELS.map((o) => (
               <Pressable
@@ -311,7 +311,7 @@ export default function WorkoutCreatorScreen() {
           {/* Coach-only: scope + publish toggles */}
           {isCoach && (
             <>
-              <Text style={styles.section}>SCOPE</Text>
+              <Text style={styles.section}>Scope</Text>
               <View style={styles.chipRow}>
                 <Pressable
                   onPress={() => setScope('member')}
@@ -326,7 +326,7 @@ export default function WorkoutCreatorScreen() {
                   style={[styles.chip, scope === 'coach' && styles.chipSel]}
                 >
                   <Text style={[styles.chipText, scope === 'coach' && styles.chipTextSel]}>
-                    COACH'S CORNER
+                    Coach's corner
                   </Text>
                 </Pressable>
               </View>
@@ -334,7 +334,7 @@ export default function WorkoutCreatorScreen() {
               {scope === 'coach' && (
                 <View style={styles.publishRow}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.publishLabel}>PUBLISH</Text>
+                    <Text style={styles.publishLabel}>Publish</Text>
                     <Text style={styles.publishSub}>
                       Visible to all members in Browse Coach Sets.
                     </Text>
@@ -342,7 +342,7 @@ export default function WorkoutCreatorScreen() {
                   <Switch
                     value={published}
                     onValueChange={setPublished}
-                    trackColor={{ false: Colors.glass.whiteBorder, true: Colors.gold }}
+                    trackColor={{ false: Colors.glass.whiteBorder, true: Colors.accent }}
                     thumbColor={Colors.white}
                   />
                 </View>
@@ -352,7 +352,7 @@ export default function WorkoutCreatorScreen() {
 
           {/* Rounds */}
           <Text style={styles.section}>
-            {format === 'tabata' ? 'ROUNDS · 8 × 20s WORK / 10s REST' : 'ROUNDS'}
+            {format === 'tabata' ? 'Rounds · 8 × 20s work / 10s rest' : 'Rounds'}
           </Text>
           <Text style={styles.helper}>
             Pick one exercise per round.{isCoach ? ' Add cues, regressions, alternatives below each round.' : ''}
@@ -374,10 +374,10 @@ export default function WorkoutCreatorScreen() {
           <GoldButton
             label={
               saving
-                ? 'SAVING…'
+                ? 'Saving…'
                 : editId
-                ? `UPDATE SET (${filledRoundCount}/${isTabata ? 8 : filledRoundCount} ROUNDS)`
-                : `SAVE SET (${filledRoundCount}/${isTabata ? 8 : filledRoundCount} ROUNDS)`
+                ? `Update set (${filledRoundCount}/${isTabata ? 8 : filledRoundCount} rounds)`
+                : `Save set (${filledRoundCount}/${isTabata ? 8 : filledRoundCount} rounds)`
             }
             onPress={onSave}
             disabled={!canSave}
@@ -402,7 +402,7 @@ export default function WorkoutCreatorScreen() {
         <View style={styles.modalRoot}>
           <View style={styles.modalSheet}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>PICK EXERCISE</Text>
+              <Text style={styles.modalTitle}>Pick exercise</Text>
               <Pressable onPress={() => setPickerForRound(null)} hitSlop={12}>
                 <Feather name="x" size={22} color={Colors.white} />
               </Pressable>
@@ -432,7 +432,7 @@ export default function WorkoutCreatorScreen() {
                   <Text
                     style={[styles.filterChipText, pickerCategory === c && styles.filterChipTextSel]}
                   >
-                    {c.toUpperCase()}
+                    {c}
                   </Text>
                 </Pressable>
               ))}
@@ -449,14 +449,14 @@ export default function WorkoutCreatorScreen() {
                       pickerDifficulty === d && styles.filterChipTextSel,
                     ]}
                   >
-                    {d === 'all' ? 'ANY DIFF' : `DIFF ${d}`}
+                    {d === 'all' ? 'Any diff' : `Diff ${d}`}
                   </Text>
                 </Pressable>
               ))}
             </ScrollView>
 
             {exLoading ? (
-              <ActivityIndicator color={Colors.gold} />
+              <ActivityIndicator color={Colors.accent} />
             ) : (
               <ScrollView contentContainerStyle={{ gap: 6, paddingBottom: 16 }}>
                 {(() => {
@@ -485,9 +485,9 @@ export default function WorkoutCreatorScreen() {
                     >
                       <Text style={styles.exRowName} numberOfLines={1}>{ex.name}</Text>
                       <Text style={styles.exRowMeta}>
-                        {ex.category.toUpperCase()} · DIFF {ex.difficulty}
+                        {ex.category} · Diff {ex.difficulty}
                         {(ex.equipment ?? []).length > 0
-                          ? ` · ${(ex.equipment ?? []).slice(0, 2).join(', ').toUpperCase()}`
+                          ? ` · ${(ex.equipment ?? []).slice(0, 2).join(', ')}`
                           : ''}
                       </Text>
                     </Pressable>
@@ -508,8 +508,8 @@ export default function WorkoutCreatorScreen() {
       >
         <View style={styles.modalRoot}>
           <View style={styles.proCard}>
-            <Feather name="lock" size={28} color={Colors.gold} />
-            <Text style={styles.proTitle}>{showPro?.label.toUpperCase()}</Text>
+            <Feather name="lock" size={28} color={Colors.accent} />
+            <Text style={styles.proTitle}>{showPro?.label}</Text>
             <Text style={styles.proBody}>
               {showPro?.sub}{'\n\n'}
               The other Ludus formats unlock with Pro. Free includes Tabata.
@@ -519,7 +519,7 @@ export default function WorkoutCreatorScreen() {
                 style={styles.proSecondary}
                 onPress={() => setShowPro(null)}
               >
-                <Text style={styles.proSecondaryText}>NOT NOW</Text>
+                <Text style={styles.proSecondaryText}>Not now</Text>
               </Pressable>
               <Pressable
                 style={styles.proPrimary}
@@ -529,7 +529,7 @@ export default function WorkoutCreatorScreen() {
                 }}
               >
                 <Text style={styles.proPrimaryText}>
-                  {isPaid ? 'COMING SOON' : 'START FREE TRIAL'}
+                  {isPaid ? 'Coming soon' : 'Start free trial'}
                 </Text>
               </Pressable>
             </View>
@@ -573,7 +573,7 @@ function RoundEditor({
           </Text>
           {draft.exercise && (
             <Text style={rstyles.exMeta}>
-              {draft.exercise.category.toUpperCase()} · DIFF {draft.exercise.difficulty}
+              {draft.exercise.category} · Diff {draft.exercise.difficulty}
             </Text>
           )}
         </View>
@@ -588,17 +588,17 @@ function RoundEditor({
           <Feather
             name={showCoach ? 'chevron-up' : 'chevron-down'}
             size={14}
-            color={Colors.gold}
+            color={Colors.accent}
           />
           <Text style={rstyles.coachToggleText}>
-            {showCoach ? 'HIDE COACH NOTES' : 'COACH NOTES (CUES, REGRESSIONS, ALTS)'}
+            {showCoach ? 'Hide coach notes' : 'Coach notes (cues, regressions, alts)'}
           </Text>
         </Pressable>
       )}
 
       {isCoach && draft.exercise && showCoach && (
         <View style={rstyles.coachBlock}>
-          <Text style={rstyles.coachLabel}>CUES (one per line)</Text>
+          <Text style={rstyles.coachLabel}>Cues (one per line)</Text>
           <TextInput
             value={cuesText}
             onChangeText={(t) =>
@@ -609,7 +609,7 @@ function RoundEditor({
             placeholder="Brace your core&#10;Drive heels"
             placeholderTextColor={Colors.muted}
           />
-          <Text style={rstyles.coachLabel}>REGRESSIONS</Text>
+          <Text style={rstyles.coachLabel}>Regressions</Text>
           <TextInput
             value={regsText}
             onChangeText={(t) =>
@@ -620,7 +620,7 @@ function RoundEditor({
             placeholder="Knees down&#10;Half range"
             placeholderTextColor={Colors.muted}
           />
-          <Text style={rstyles.coachLabel}>ALTERNATIVES</Text>
+          <Text style={rstyles.coachLabel}>Alternatives</Text>
           <TextInput
             value={altsText}
             onChangeText={(t) =>
@@ -651,18 +651,18 @@ const styles = StyleSheet.create({
   scroll: { paddingHorizontal: H_PAD, gap: 8 },
   section: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     letterSpacing: 1.6,
     marginTop: 18,
     marginBottom: 4,
   },
-  helper: { ...Typography.bodyDetail, color: Colors.muted, marginBottom: 8 },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
   input: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.white,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
-    borderRadius: 999,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
     backgroundColor: Colors.glass.baseFill,
@@ -678,13 +678,13 @@ const styles = StyleSheet.create({
     gap: 4,
     position: 'relative',
   },
-  formatCardSel: { borderColor: Colors.gold, backgroundColor: Colors.gold_dim2 },
+  formatCardSel: { borderColor: Colors.accent, backgroundColor: Colors.accentDim },
   formatTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   formatLabel: { ...Typography.label, color: Colors.white, letterSpacing: 1.2 },
-  formatSub: { ...Typography.bodyDetail, color: Colors.muted, fontSize: 11 },
+  formatSub: { ...Typography.bodySm, color: Colors.muted, fontSize: 11 },
   proBadge: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     fontSize: 9,
     letterSpacing: 1.4,
     position: 'absolute',
@@ -695,14 +695,14 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
     backgroundColor: Colors.glass.baseFill,
   },
-  chipSel: { borderColor: Colors.gold, backgroundColor: Colors.gold_dim2 },
+  chipSel: { borderColor: Colors.accent, backgroundColor: Colors.accentDim },
   chipText: { ...Typography.label, color: Colors.white, letterSpacing: 1.2 },
-  chipTextSel: { color: Colors.gold },
+  chipTextSel: { color: Colors.accent },
   publishRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -711,12 +711,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     backgroundColor: Colors.glass.baseFill,
     marginTop: 8,
   },
-  publishLabel: { ...Typography.label, color: Colors.gold, letterSpacing: 1.4 },
-  publishSub: { ...Typography.bodyDetail, color: Colors.muted, marginTop: 2 },
+  publishLabel: { ...Typography.label, color: Colors.accent, letterSpacing: 1.4 },
+  publishSub: { ...Typography.bodySm, color: Colors.muted, marginTop: 2 },
   footer: {
     paddingHorizontal: H_PAD,
     paddingTop: 8,
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.divider,
   },
   footerHelper: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.muted,
     textAlign: 'center',
     marginTop: 6,
@@ -749,11 +749,11 @@ const styles = StyleSheet.create({
   },
   modalTitle: { ...Typography.heading, color: Colors.white, fontSize: 16 },
   searchInput: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.white,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
-    borderRadius: 999,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 10,
     backgroundColor: Colors.arenaBlack,
@@ -763,17 +763,17 @@ const styles = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
     backgroundColor: Colors.glass.baseFill,
   },
-  filterChipSel: { borderColor: Colors.gold, backgroundColor: Colors.gold_dim2 },
+  filterChipSel: { borderColor: Colors.accent, backgroundColor: Colors.accentDim },
   filterChipText: { ...Typography.label, color: Colors.muted, fontSize: 10, letterSpacing: 1.1 },
-  filterChipTextSel: { color: Colors.gold },
+  filterChipTextSel: { color: Colors.accent },
   filterDivider: { width: 1, height: 16, backgroundColor: Colors.glass.whiteBorder, marginHorizontal: 4 },
   emptyExerciseText: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.muted,
     textAlign: 'center',
     paddingVertical: 24,
@@ -786,7 +786,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.glass.whiteBorder,
     backgroundColor: Colors.glass.baseFill,
   },
-  exRowName: { ...Typography.bodyDetail, color: Colors.white },
+  exRowName: { ...Typography.bodySm, color: Colors.white },
   exRowMeta: { ...Typography.label, color: Colors.muted, marginTop: 2 },
   proCard: {
     backgroundColor: Colors.surface,
@@ -794,18 +794,18 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: CARD_RADIUS,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     alignItems: 'center',
     gap: 8,
     alignSelf: 'center',
     maxWidth: 420,
   },
-  proTitle: { ...Typography.heading, color: Colors.gold, letterSpacing: 1.6 },
-  proBody: { ...Typography.bodyDetail, color: Colors.glass.whiteSoft, textAlign: 'center' },
+  proTitle: { ...Typography.heading, color: Colors.accent, letterSpacing: 1.6 },
+  proBody: { ...Typography.bodySm, color: Colors.glass.whiteStrong, textAlign: 'center' },
   proSecondary: {
     paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
   },
@@ -813,8 +813,8 @@ const styles = StyleSheet.create({
   proPrimary: {
     paddingHorizontal: 18,
     paddingVertical: 12,
-    borderRadius: 999,
-    backgroundColor: Colors.gold,
+    borderRadius: 14,
+    backgroundColor: Colors.accent,
   },
   proPrimaryText: { ...Typography.label, color: Colors.arenaBlack, letterSpacing: 1.4 },
 });
@@ -832,11 +832,11 @@ const rstyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   roundLabel: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     letterSpacing: 1,
     width: 32,
   },
-  exName: { ...Typography.bodyDetail, color: Colors.white },
+  exName: { ...Typography.bodySm, color: Colors.white },
   exMeta: { ...Typography.label, color: Colors.muted, marginTop: 2 },
   coachToggle: {
     flexDirection: 'row',
@@ -844,11 +844,11 @@ const rstyles = StyleSheet.create({
     gap: 6,
     paddingVertical: 4,
   },
-  coachToggleText: { ...Typography.label, color: Colors.gold, fontSize: 11, letterSpacing: 1.2 },
+  coachToggleText: { ...Typography.label, color: Colors.accent, fontSize: 11, letterSpacing: 1.2 },
   coachBlock: { gap: 6 },
   coachLabel: { ...Typography.label, color: Colors.muted, marginTop: 4 },
   coachInput: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.white,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,

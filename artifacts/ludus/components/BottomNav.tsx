@@ -36,8 +36,6 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const activeRouteName = state.routes[state.index]?.name;
 
-  // Defensive guard: only render when the active route is one of the
-  // three real tabs.
   if (!activeRouteName || !TAB_NAME_SET.has(activeRouteName)) return null;
 
   const botPad = Platform.OS === 'web' ? 8 : Math.max(insets.bottom, 8);
@@ -47,7 +45,7 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
       <View style={styles.inner}>
         {TABS.map((tab) => {
           const active = tab.routeName === activeRouteName;
-          const tint = active ? Colors.crimson : Colors.stoneGrey;
+          const tint = active ? Colors.accent : Colors.inkDim;
 
           const onPress = () => {
             const target = state.routes.find((r) => r.name === tab.routeName)?.key;
@@ -71,8 +69,7 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: active }}
             >
-              {active && <View style={styles.activeHighlight} />}
-              <Feather name={tab.icon} size={22} color={tint} />
+              <Feather name={tab.icon} size={20} color={tint} />
               <Text
                 style={[styles.tabLabel, active && styles.tabLabelActive]}
                 numberOfLines={1}
@@ -90,7 +87,7 @@ export default function BottomNav({ state, navigation }: TabBarProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.arenaBlack,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
   },
@@ -102,33 +99,22 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     gap: 4,
-    paddingBottom: 4,
-    paddingTop: 2,
+    paddingBottom: 6,
+    paddingTop: 4,
     position: 'relative',
   },
-  activeHighlight: {
-    position: 'absolute',
-    top: -2,
-    left: 6,
-    right: 6,
-    bottom: 2,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.glass.activeCrimsonBorder,
-    backgroundColor: Colors.glass.activeCrimsonBg,
-  },
   tabLabel: {
-    ...Typography.navLabel,
-    color: Colors.stoneGrey,
+    ...Typography.label,
+    color: Colors.inkDim,
   },
   tabLabelActive: {
-    color: Colors.crimson,
+    color: Colors.accent,
   },
   activeDot: {
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.crimson,
-    marginTop: -2,
+    backgroundColor: Colors.accent,
+    marginTop: 2,
   },
 });

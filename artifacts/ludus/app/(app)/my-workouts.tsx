@@ -93,7 +93,7 @@ export default function MyWorkoutsScreen() {
         >
           <Feather name="arrow-left" size={22} color={Colors.white} />
         </Pressable>
-        <Text style={styles.headerTitle}>MY WORKOUTS</Text>
+        <Text style={styles.headerTitle}>My workouts</Text>
         <Pressable
           onPress={() =>
             router.push({ pathname: '/workout-creator', params: { scope: 'member' } } as never)
@@ -103,7 +103,7 @@ export default function MyWorkoutsScreen() {
           accessibilityLabel="New set"
           hitSlop={12}
         >
-          <Feather name="plus" size={22} color={Colors.gold} />
+          <Feather name="plus" size={22} color={Colors.accent} />
         </Pressable>
       </View>
 
@@ -117,13 +117,13 @@ export default function MyWorkoutsScreen() {
         </Text>
 
         {list.isLoading && (
-          <View style={styles.spinner}><ActivityIndicator color={Colors.gold} /></View>
+          <View style={styles.spinner}><ActivityIndicator color={Colors.accent} /></View>
         )}
 
         {!list.isLoading && sets.length === 0 && (
           <View style={styles.empty}>
             <Feather name="inbox" size={28} color={Colors.muted} />
-            <Text style={styles.emptyTitle}>NO SETS YET</Text>
+            <Text style={styles.emptyTitle}>No sets yet</Text>
             <Text style={styles.emptyBody}>Tap + to author your first Tabata Set.</Text>
           </View>
         )}
@@ -134,7 +134,7 @@ export default function MyWorkoutsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardName} numberOfLines={1}>{s.name}</Text>
                 <Text style={styles.cardMeta}>
-                  {s.format.toUpperCase()} · {s.outcome.toUpperCase()} · {s.totalRounds} ROUNDS
+                  {s.format} · {s.outcome} · {s.totalRounds} Rounds
                 </Text>
               </View>
             </View>
@@ -147,7 +147,7 @@ export default function MyWorkoutsScreen() {
                 onPress={() => onRun(s)}
               >
                 <Feather name="play" size={14} color={Colors.arenaBlack} />
-                <Text style={styles.runBtnText}>RUN</Text>
+                <Text style={styles.runBtnText}>Run</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [styles.editBtn, pressed && { opacity: 0.6 }]}
@@ -159,14 +159,14 @@ export default function MyWorkoutsScreen() {
                 }
               >
                 <Feather name="edit-2" size={14} color={Colors.white} />
-                <Text style={styles.editBtnText}>EDIT</Text>
+                <Text style={styles.editBtnText}>Edit</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [styles.dupBtn, pressed && { opacity: 0.6 }]}
                 onPress={() => onDuplicate(s)}
                 accessibilityLabel="Duplicate"
               >
-                <Feather name="copy" size={14} color={Colors.gold} />
+                <Feather name="copy" size={14} color={Colors.accent} />
               </Pressable>
               <Pressable
                 style={({ pressed }) => [styles.delBtn, pressed && { opacity: 0.6 }]}
@@ -184,8 +184,8 @@ export default function MyWorkoutsScreen() {
             onPress={() => router.push('/browse-coach-sets' as never)}
             style={({ pressed }) => [styles.browseLink, pressed && { opacity: 0.7 }]}
           >
-            <Feather name="users" size={14} color={Colors.gold} />
-            <Text style={styles.browseLinkText}>BROWSE COACH SETS</Text>
+            <Feather name="users" size={14} color={Colors.accent} />
+            <Text style={styles.browseLinkText}>Browse coach sets</Text>
           </Pressable>
         )}
       </ScrollView>
@@ -205,11 +205,11 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8 },
   headerTitle: { ...Typography.heading, color: Colors.white, fontSize: 18 },
   scroll: { paddingHorizontal: H_PAD, gap: 12 },
-  helper: { ...Typography.bodyDetail, color: Colors.muted, marginBottom: 8 },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
   spinner: { alignItems: 'center', paddingVertical: 32 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
   emptyTitle: { ...Typography.label, color: Colors.muted, letterSpacing: 1.5 },
-  emptyBody: { ...Typography.bodyDetail, color: Colors.muted },
+  emptyBody: { ...Typography.bodySm, color: Colors.muted },
   card: {
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
@@ -220,8 +220,8 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start' },
   cardName: { ...Typography.heading, color: Colors.white, fontSize: 16 },
-  cardMeta: { ...Typography.label, color: Colors.gold, marginTop: 2 },
-  cardEx: { ...Typography.bodyDetail, color: Colors.glass.whiteSoft },
+  cardMeta: { ...Typography.label, color: Colors.accent, marginTop: 2 },
+  cardEx: { ...Typography.bodySm, color: Colors.glass.whiteStrong },
   cardActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   runBtn: {
     flex: 1,
@@ -229,9 +229,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 14,
   },
   runBtnText: { ...Typography.label, color: Colors.arenaBlack, letterSpacing: 1.5 },
   editBtn: {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
   },
@@ -249,15 +249,15 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
   delBtn: {
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.dangerBorder,
   },
@@ -268,9 +268,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     marginTop: 8,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
-  browseLinkText: { ...Typography.label, color: Colors.gold, letterSpacing: 1.8 },
+  browseLinkText: { ...Typography.label, color: Colors.accent, letterSpacing: 1.8 },
 });

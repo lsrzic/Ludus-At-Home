@@ -85,8 +85,8 @@ export default function ForgotPasswordScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.eyebrow}>LUDUS · ARENA</Text>
-        <Text style={styles.title}>RESET PASSWORD</Text>
+        <Text style={styles.eyebrow}>Ludus · Arena</Text>
+        <Text style={styles.title}>Reset password</Text>
         <Text style={styles.subtitle}>
           {step === 'request'
             ? "Enter your email and we'll send a reset code."
@@ -96,7 +96,7 @@ export default function ForgotPasswordScreen() {
         {step === 'request' ? (
           <>
             <AuthField
-              label="EMAIL"
+              label="Email"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -109,7 +109,7 @@ export default function ForgotPasswordScreen() {
             {rawError && <Text style={styles.error}>{rawError}</Text>}
             <View style={styles.ctaWrap}>
               <GoldButton
-                label={busy ? 'SENDING…' : 'SEND CODE'}
+                label={busy ? 'Sending…' : 'Send code'}
                 variant="primary"
                 onPress={handleRequest}
                 loading={busy}
@@ -120,7 +120,7 @@ export default function ForgotPasswordScreen() {
         ) : (
           <>
             <AuthField
-              label="VERIFICATION CODE"
+              label="Verification code"
               value={code}
               onChangeText={setCode}
               keyboardType="numeric"
@@ -129,7 +129,7 @@ export default function ForgotPasswordScreen() {
               error={errors.fields.code?.message}
             />
             <AuthField
-              label="NEW PASSWORD"
+              label="New password"
               value={newPassword}
               onChangeText={setNewPassword}
               secureTextEntry
@@ -140,7 +140,7 @@ export default function ForgotPasswordScreen() {
             {rawError && <Text style={styles.error}>{rawError}</Text>}
             <View style={styles.ctaWrap}>
               <GoldButton
-                label={busy ? 'SAVING…' : 'SET NEW PASSWORD'}
+                label={busy ? 'Saving…' : 'Set new password'}
                 variant="primary"
                 onPress={handleReset}
                 loading={busy}
@@ -171,14 +171,14 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.arenaBlack },
   scroll: { paddingHorizontal: H_PAD, gap: 16 },
-  eyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase', marginBottom: 8 },
-  title: { ...Typography.heroTitle, color: Colors.white },
-  subtitle: { ...Typography.bodySmall, color: Colors.muted, marginBottom: 16 },
-  error: { color: Colors.crimson, fontSize: 13 },
+  eyebrow: { ...Typography.label, color: Colors.accent, marginBottom: 8 },
+  title: { ...Typography.heading, color: Colors.white },
+  subtitle: { ...Typography.caption, color: Colors.muted, marginBottom: 16 },
+  error: { color: Colors.accent, fontSize: 13 },
   ctaWrap: { marginTop: 8 },
   secondaryBtn: { alignSelf: 'center', marginTop: 12 },
-  secondaryLink: { color: Colors.gold, textAlign: 'center', fontSize: 14, fontWeight: '600' },
+  secondaryLink: { color: Colors.accent, textAlign: 'center', fontSize: 14, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
-  footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },
+  footerLink: { color: Colors.accent, fontSize: 14, fontWeight: '600' },
 });

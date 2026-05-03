@@ -31,7 +31,7 @@ export default function RoundProgressBar({ totalRounds, currentRound, isRest }: 
         })}
       </View>
       <Text style={styles.label}>
-        {isRest ? 'REST' : `ROUND ${currentRound} OF ${totalRounds}`}
+        {isRest ? 'Rest' : `Round ${currentRound} of ${totalRounds}`}
       </Text>
     </View>
   );
@@ -52,17 +52,17 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.border,
   },
   done: {
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
   },
   active: {
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
   },
   rest: {
-    backgroundColor: Colors.stoneGrey,
+    backgroundColor: Colors.inkDim,
   },
   label: {
-    ...Typography.roundLabel,
-    color: Colors.stoneGrey,
+    ...Typography.label,
+    color: Colors.inkDim,
     textAlign: 'center',
   },
 });

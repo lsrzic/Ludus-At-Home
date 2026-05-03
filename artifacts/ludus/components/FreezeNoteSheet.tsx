@@ -13,7 +13,7 @@ interface Props {
 }
 
 // One-time Coach L moment shown the first time the freeze ledger consumes a
-// rest-day pass on the user's behalf. Mirrors the gold-accented chat styling
+// rest-day pass on the user's behalf. Mirrors the accent-tinted chat styling
 // used in CoachChatSheet so it feels like the same character speaking.
 export default function FreezeNoteSheet({ visible, onDismiss }: Props) {
   return (
@@ -23,16 +23,16 @@ export default function FreezeNoteSheet({ visible, onDismiss }: Props) {
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <View style={styles.iconRow}>
             <View style={styles.iceBadge}>
-              <Feather name="shield" size={18} color={Colors.gold} />
+              <Feather name="shield" size={18} color={Colors.accent} />
             </View>
-            <Text style={styles.label}>COACH L</Text>
+            <Text style={styles.label}>Coach L</Text>
           </View>
           <Text style={styles.title}>Your streak is safe.</Text>
           <Text style={styles.body}>
             You missed yesterday — life happens. I used a rest-day pass for you, so the streak holds. You earn one of these for every full week of training, banked up to two at a time.
           </Text>
           <View style={styles.cta}>
-            <GoldButton label="GOT IT" variant="primary" onPress={onDismiss} />
+            <GoldButton label="Got it" variant="primary" onPress={onDismiss} />
           </View>
         </Pressable>
       </Pressable>
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     padding: 22,
     gap: 14,
@@ -65,15 +65,14 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
-    backgroundColor: 'rgba(255,192,3,0.08)',
+    borderColor: Colors.accentDim,
+    backgroundColor: Colors.accentFaint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   title: {
     ...Typography.heading,
@@ -82,8 +81,8 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   body: {
-    ...Typography.bodyDetail,
-    color: Colors.glass.whiteSkeleton,
+    ...Typography.bodySm,
+    color: Colors.glass.whiteStrong,
     lineHeight: 22,
   },
   cta: {

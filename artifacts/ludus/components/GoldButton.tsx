@@ -11,10 +11,9 @@ import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
 import { BTN_H, BTN_RADIUS_PILL, CARD_RADIUS } from '@/constants/spacing';
 import LiquidGlassButton, {
+  ACCENT_GLASS,
   DANGER_GLASS,
   GHOST_GLASS,
-  GOLD_GLASS,
-  MIRROR_GLASS,
   LiquidGlassButtonHandle,
 } from './LiquidGlassButton';
 
@@ -23,7 +22,7 @@ interface Props {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: 'primary' | 'ghost' | 'danger' | 'mirror';
+  variant?: 'primary' | 'ghost' | 'danger';
   style?: StyleProp<ViewStyle>;
 }
 
@@ -34,20 +33,12 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
   const handlePressOut = () => glassRef.current?.animatePressOut();
 
   const glass =
-    variant === 'danger'
-      ? DANGER_GLASS
-      : variant === 'ghost'
-      ? GHOST_GLASS
-      : variant === 'mirror'
-      ? MIRROR_GLASS
-      : GOLD_GLASS;
+    variant === 'danger' ? DANGER_GLASS : variant === 'ghost' ? GHOST_GLASS : ACCENT_GLASS;
   const borderRadius = variant === 'primary' ? BTN_RADIUS_PILL : CARD_RADIUS;
 
   const textStyle =
     variant === 'primary'
       ? styles.primaryText
-      : variant === 'mirror'
-      ? styles.mirrorText
       : variant === 'ghost'
       ? styles.ghostText
       : styles.dangerText;
@@ -70,7 +61,7 @@ export default function GoldButton({ label, onPress, loading, disabled, variant 
         style={[styles.pressableBase, pressableStyle]}
       >
         {loading ? (
-          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : variant === 'mirror' ? Colors.white : Colors.stoneGrey} />
+          <ActivityIndicator color={variant === 'primary' ? Colors.arenaBlack : Colors.white} />
         ) : (
           <Text style={textStyle}>{label}</Text>
         )}
@@ -90,26 +81,18 @@ const styles = StyleSheet.create({
     height: BTN_H,
   },
   pressableSecondary: {
-    paddingVertical: 15,
+    paddingVertical: 14,
   },
   primaryText: {
-    ...Typography.buttonLabelPrimary,
+    ...Typography.button,
     color: Colors.arenaBlack,
-    textTransform: 'uppercase',
   },
   ghostText: {
-    ...Typography.buttonLabelGhost,
-    color: Colors.stoneGrey,
-    textTransform: 'uppercase',
+    ...Typography.button,
+    color: Colors.white,
   },
   dangerText: {
-    ...Typography.buttonLabelDanger,
+    ...Typography.button,
     color: Colors.danger,
-    textTransform: 'uppercase',
-  },
-  mirrorText: {
-    ...Typography.buttonLabelMirror,
-    color: Colors.white,
-    textTransform: 'uppercase',
   },
 });

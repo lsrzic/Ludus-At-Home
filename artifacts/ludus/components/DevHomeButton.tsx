@@ -1,3 +1,4 @@
+import { Colors } from '../constants/colors';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -12,7 +13,7 @@ export function DevHomeButton() {
         onPress={() => router.replace('/home')}
       >
         <Text style={styles.label}>⌂</Text>
-        <Text style={styles.devLabel}>DEV</Text>
+        <Text style={styles.devLabel}>Dev</Text>
       </Pressable>
     </View>
   );
@@ -28,7 +29,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   button: {
-    backgroundColor: 'rgba(255, 200, 0, 0.75)',
+    backgroundColor: Colors.accent,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 6,

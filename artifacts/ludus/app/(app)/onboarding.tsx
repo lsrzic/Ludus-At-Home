@@ -34,11 +34,10 @@ import { H_PAD, INPUT_RADIUS, TAG_RADIUS, getTopPad, getBotPad, PadPreset } from
 import { GOAL_LABEL, LEVEL_LABEL, EQUIPMENT_LABEL } from '@/lib/labels';
 import GoldButton from '@/components/GoldButton';
 
-const CRIMSON = Colors.crimson;
 const BG = Colors.arenaBlack;
 const BG_DARK = Colors.arenaBlack;
 const TEXT_PRIMARY = Colors.white;
-const TEXT_SECONDARY = Colors.stoneGrey;
+const TEXT_SECONDARY = Colors.inkDim;
 const PROGRESS_INACTIVE = Colors.border;
 
 type QuestionStep = 'intro' | 'name' | 'q1' | 'q2' | 'q3' | 'q4' | 'q5' | 'done';
@@ -153,7 +152,7 @@ function SegmentedProgressBar({ step, onSkip, showSkip }: {
                 },
               ]}
             >
-              <View style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, borderRadius: 2 }]} />
+              <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.accent, borderRadius: 2 }]} />
             </Animated.View>
           </View>
         ))}
@@ -335,10 +334,10 @@ function OptionPill({
   const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Colors.glass.whiteMid, Colors.crimsonStrong],
+    outputRange: [Colors.glass.whiteBorder, Colors.accent],
   });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, CRIMSON] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, Colors.accent] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', Colors.accent] });
 
   return (
     <Animated.View
@@ -359,7 +358,7 @@ function OptionPill({
         >
           <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.surface, borderRadius: TAG_RADIUS }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.accent, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
           <Animated.Text
             style={[styles.optionPillText, { color: textClr }]}
@@ -434,11 +433,11 @@ function MultiOptionPill({
   };
 
   const tintOpacity = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] });
-  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, CRIMSON] });
-  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', CRIMSON] });
+  const textClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: [TEXT_PRIMARY, Colors.accent] });
+  const checkClr = bgAnim.interpolate({ inputRange: [0, 1], outputRange: ['transparent', Colors.accent] });
   const borderColor = bgAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [Colors.glass.whiteMid, Colors.crimsonStrong],
+    outputRange: [Colors.glass.whiteBorder, Colors.accent],
   });
 
   return (
@@ -459,7 +458,7 @@ function MultiOptionPill({
         <Animated.View style={[styles.optionPill, { borderColor }]}>
           <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.surface, borderRadius: TAG_RADIUS }]} />
           <Animated.View
-            style={[StyleSheet.absoluteFillObject, { backgroundColor: CRIMSON, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
+            style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.accent, opacity: tintOpacity, borderRadius: TAG_RADIUS }]}
           />
           <Animated.Text
             style={[styles.optionPillText, { color: textClr }]}
@@ -594,7 +593,7 @@ function MultiSelectPanel({
         ]}
       >
         <GoldButton
-          label="CONFIRM"
+          label="Confirm"
           variant="primary"
           onPress={handleConfirm}
         />
@@ -703,7 +702,7 @@ function InjuriesPanel({
         ]}
       >
         <GoldButton
-          label="CONFIRM"
+          label="Confirm"
           variant="primary"
           onPress={handleConfirm}
         />
@@ -1172,7 +1171,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 8,
     borderRadius: 3,
-    backgroundColor: Colors.glass.activeCrimsonBorder,
+    backgroundColor: Colors.accent,
   },
   progressMeta: {
     flexDirection: 'row',
@@ -1181,12 +1180,12 @@ const styles = StyleSheet.create({
     minHeight: 28,
   },
   stepLabel: {
-    ...Typography.bodySmall,
+    ...Typography.caption,
     color: TEXT_SECONDARY,
   },
   skipText: {
-    ...Typography.skipTextSm,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
   },
 
   // ── Content area ───────────────────────────────────────────────────────────
@@ -1224,7 +1223,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: CRIMSON,
+    backgroundColor: Colors.accent,
   },
   prevAnswerPill: {
     backgroundColor: Colors.border,
@@ -1234,7 +1233,7 @@ const styles = StyleSheet.create({
     maxWidth: 180,
   },
   prevAnswerText: {
-    ...Typography.bodyMedium,
+    ...Typography.bodySm,
     color: TEXT_SECONDARY,
   },
 
@@ -1243,11 +1242,11 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   coachText: {
-    ...Typography.coachText,
+    ...Typography.body,
     color: TEXT_PRIMARY,
   },
   coachTextQuestion: {
-    ...Typography.coachText,
+    ...Typography.body,
     color: TEXT_PRIMARY,
     marginTop: 4,
   },
@@ -1281,7 +1280,7 @@ const styles = StyleSheet.create({
   },
   nameInput: {
     flex: 1,
-    ...Typography.pillText,
+    ...Typography.bodySm,
     color: TEXT_PRIMARY,
     paddingVertical: 10,
     minHeight: 44,
@@ -1296,10 +1295,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nameSendBtnActive: {
-    backgroundColor: CRIMSON,
+    backgroundColor: Colors.accent,
   },
   nameSendIcon: {
-    ...Typography.nameSendIcon,
+    ...Typography.title,
     color: 'transparent',
   },
   nameSendIconActive: {
@@ -1316,8 +1315,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   pickAllLabel: {
-    ...Typography.bodyMedium,
-    color: Colors.stoneGrey,
+    ...Typography.bodySm,
+    color: Colors.inkDim,
     width: '100%',
     marginBottom: 2,
     textAlign: 'right',
@@ -1328,7 +1327,7 @@ const styles = StyleSheet.create({
   optionPill: {
     borderRadius: TAG_RADIUS,
     borderWidth: 1,
-    borderColor: Colors.glass.whiteMid,
+    borderColor: Colors.glass.whiteBorder,
     paddingHorizontal: 22,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -1346,12 +1345,12 @@ const styles = StyleSheet.create({
     height: 28,
   },
   optionPillText: {
-    ...Typography.pillText,
+    ...Typography.bodySm,
     color: TEXT_PRIMARY,
     textAlign: 'center',
   },
   checkmark: {
-    ...Typography.checkmarkSm,
+    ...Typography.bodySm,
   },
 
   confirmBtnWrap: {

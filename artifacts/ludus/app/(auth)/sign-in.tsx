@@ -59,12 +59,12 @@ export default function SignInScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.eyebrow}>LUDUS · ARENA</Text>
-        <Text style={styles.title}>WELCOME BACK</Text>
+        <Text style={styles.eyebrow}>Ludus · Arena</Text>
+        <Text style={styles.title}>Welcome back</Text>
         <Text style={styles.subtitle}>Sign in to enter the arena.</Text>
 
         <AuthField
-          label="EMAIL"
+          label="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -75,7 +75,7 @@ export default function SignInScreen() {
         />
 
         <AuthField
-          label="PASSWORD"
+          label="Password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -88,7 +88,7 @@ export default function SignInScreen() {
 
         <View style={styles.ctaWrap}>
           <GoldButton
-            label={busy ? 'SIGNING IN…' : 'SIGN IN'}
+            label={busy ? 'Signing in…' : 'Sign in'}
             variant="primary"
             onPress={handleSubmit}
             loading={busy}
@@ -116,14 +116,14 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.arenaBlack },
   scroll: { paddingHorizontal: H_PAD, gap: 16 },
-  eyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase', marginBottom: 8 },
-  title: { ...Typography.heroTitle, color: Colors.white },
-  subtitle: { ...Typography.bodySmall, color: Colors.muted, marginBottom: 16 },
-  error: { color: Colors.crimson, fontSize: 13 },
+  eyebrow: { ...Typography.label, color: Colors.accent, marginBottom: 8 },
+  title: { ...Typography.heading, color: Colors.white },
+  subtitle: { ...Typography.caption, color: Colors.muted, marginBottom: 16 },
+  error: { color: Colors.accent, fontSize: 13 },
   ctaWrap: { marginTop: 8 },
   forgotLink: { alignSelf: 'center', marginTop: 12 },
-  forgotLinkText: { color: Colors.gold, fontSize: 14, fontWeight: '600' },
+  forgotLinkText: { color: Colors.accent, fontSize: 14, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
-  footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },
+  footerLink: { color: Colors.accent, fontSize: 14, fontWeight: '600' },
 });

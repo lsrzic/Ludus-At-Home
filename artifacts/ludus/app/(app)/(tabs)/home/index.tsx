@@ -122,7 +122,7 @@ export default function HomeScreen() {
             hitSlop={8}
           >
             <Text style={styles.avatarMonogram}>
-              {displayName.charAt(0).toUpperCase()}
+              {displayName.charAt(0)}
             </Text>
           </Pressable>
           <Pressable
@@ -143,7 +143,7 @@ export default function HomeScreen() {
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >
-            {displayName.toUpperCase()}
+            {displayName}
           </Text>
           <Text style={styles.greetingBadge} numberOfLines={1}>
             {readiness.score} · {tierLabel}
@@ -158,10 +158,10 @@ export default function HomeScreen() {
             accessibilityLabel="Open chat with Coach L"
           >
             <View style={styles.briefHeaderRow}>
-              <Text style={styles.briefLabel}>COACH L</Text>
+              <Text style={styles.briefLabel}>Coach L</Text>
               <View style={styles.briefAskPill}>
-                <Feather name="message-circle" size={12} color={Colors.gold} />
-                <Text style={styles.briefAskText}>ASK</Text>
+                <Feather name="message-circle" size={12} color={Colors.accent} />
+                <Text style={styles.briefAskText}>Ask</Text>
               </View>
             </View>
             <Text style={styles.briefText} numberOfLines={4}>{brief}</Text>
@@ -175,9 +175,9 @@ export default function HomeScreen() {
             <Text style={styles.statLabel}>Day streak</Text>
             {freezesAvailable > 0 && (
               <View style={styles.freezePill} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
-                <Feather name="shield" size={10} color={Colors.gold} />
+                <Feather name="shield" size={10} color={Colors.accent} />
                 <Text style={styles.freezePillText}>
-                  {freezesAvailable} REST PASS{freezesAvailable === 1 ? '' : 'ES'}
+                  {freezesAvailable} Rest pass{freezesAvailable === 1 ? '' : 'ES'}
                 </Text>
               </View>
             )}
@@ -192,7 +192,7 @@ export default function HomeScreen() {
         {/* ── This Week ── */}
         {weekDays.length > 0 && (
           <View style={styles.weekSection}>
-            <Text style={styles.sectionLabel}>THIS WEEK</Text>
+            <Text style={styles.sectionLabel}>This week</Text>
             <View style={styles.weekRow}>
               {weekDays.map((d, i) => {
                 const isToday = d.date === todayIso;
@@ -213,7 +213,7 @@ export default function HomeScreen() {
                     </Text>
                     <View style={styles.dayDot}>
                       {completed ? (
-                        <Feather name="check" size={10} color={Colors.gold} />
+                        <Feather name="check" size={10} color={Colors.accent} />
                       ) : rest ? (
                         <View style={styles.dayDotRest} />
                       ) : (
@@ -229,7 +229,7 @@ export default function HomeScreen() {
 
         {/* ── Today's Workout ── */}
         <View style={styles.workoutSection}>
-          <Text style={styles.sectionLabel}>TODAY'S WORKOUT</Text>
+          <Text style={styles.sectionLabel}>Today's workout</Text>
 
           <Pressable
             onPress={() => router.navigate('/generate' as never)}
@@ -265,7 +265,7 @@ export default function HomeScreen() {
 
           <View style={styles.ctaOuter}>
             <GoldButton
-              label="ENTER THE ARENA"
+              label="Enter the arena"
               variant="primary"
               onPress={() => router.navigate('/generate' as never)}
             />
@@ -276,7 +276,7 @@ export default function HomeScreen() {
               accessibilityLabel="Pick a saved Set"
             >
               <Feather name="bookmark" size={13} color={Colors.muted} />
-              <Text style={styles.savedSetText}>OR PICK A SAVED SET</Text>
+              <Text style={styles.savedSetText}>Or pick a saved set</Text>
             </Pressable>
           </View>
         </View>
@@ -324,14 +324,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarMonogram: {
-    ...Typography.monogram,
+    ...Typography.title,
     color: Colors.white,
   },
   iconBtn: {
     padding: 8,
   },
   iconBtnText: {
-    ...Typography.statSection,
+    ...Typography.label,
     color: Colors.muted,
   },
 
@@ -345,9 +345,8 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   greetingBadge: {
-    ...Typography.badge,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    ...Typography.label,
+    color: Colors.accent,
   },
 
   /* Stats — bare, no cards */
@@ -361,11 +360,11 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statValue: {
-    ...Typography.statDisplay,
+    ...Typography.heading,
     color: Colors.white,
   },
   statLabel: {
-    ...Typography.labelTracked,
+    ...Typography.label,
     color: Colors.muted,
   },
   statDivider: {
@@ -381,21 +380,21 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
-    backgroundColor: 'rgba(255,192,3,0.06)',
+    borderColor: Colors.accentDim,
+    backgroundColor: Colors.accentFaint,
   },
   freezePillText: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     fontSize: 9,
     letterSpacing: 1.2,
   },
 
   briefCard: {
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     padding: 14,
     marginBottom: 28,
@@ -409,8 +408,7 @@ const styles = StyleSheet.create({
   },
   briefLabel: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   briefAskPill: {
     flexDirection: 'row',
@@ -418,18 +416,18 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
   briefAskText: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     fontSize: 10,
   },
   briefText: {
-    ...Typography.bodyDetail,
-    color: Colors.glass.whiteSkeleton,
+    ...Typography.bodySm,
+    color: Colors.glass.whiteStrong,
     lineHeight: 22,
   },
 
@@ -446,14 +444,14 @@ const styles = StyleSheet.create({
     borderColor: Colors.glass.borderSubtle,
     gap: 8,
   },
-  dayPillToday: { borderColor: Colors.gold, backgroundColor: Colors.glass.baseFill },
-  dayPillDone: { borderColor: Colors.gold + '60' },
+  dayPillToday: { borderColor: Colors.accent, backgroundColor: Colors.glass.baseFill },
+  dayPillDone: { borderColor: Colors.accent + '60' },
   dayPillRest: { opacity: 0.55 },
-  dayLetter: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
-  dayLetterToday: { color: Colors.gold },
+  dayLetter: { ...Typography.label, color: Colors.muted },
+  dayLetterToday: { color: Colors.accent },
   dayDot: { height: 12, alignItems: 'center', justifyContent: 'center' },
   dayDotPlanned: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.muted },
-  dayDotToday: { backgroundColor: Colors.gold },
+  dayDotToday: { backgroundColor: Colors.accent },
   dayDotRest: { width: 8, height: 1, backgroundColor: Colors.muted },
 
   /* Workout section */
@@ -463,7 +461,6 @@ const styles = StyleSheet.create({
   sectionLabel: {
     ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
     marginBottom: 2,
   },
 
@@ -485,7 +482,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.sm,
   },
   durationChipText: {
-    ...Typography.chipText,
+    ...Typography.label,
     color: Colors.white,
   },
   workoutCardFooter: {
@@ -497,9 +494,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   workoutTag: {
-    ...Typography.ctaTextGold,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    ...Typography.button,
+    color: Colors.accent,
   },
   workoutNameRow: {
     flexDirection: 'row',
@@ -507,11 +503,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   workoutNameLight: {
-    ...Typography.cardNameLight,
-    color: Colors.glass.whiteSoft,
+    ...Typography.title,
+    color: Colors.glass.whiteStrong,
   },
   workoutNameBold: {
-    ...Typography.cardNameBold,
+    ...Typography.title,
     color: Colors.white,
   },
 

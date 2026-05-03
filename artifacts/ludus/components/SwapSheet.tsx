@@ -122,10 +122,10 @@ export default function SwapSheet({
           <View style={styles.handle} />
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.title}>SWAP MOVE</Text>
+              <Text style={styles.title}>Swap move</Text>
               {currentExerciseName ? (
                 <Text style={styles.subtitle} numberOfLines={1}>
-                  Replacing {currentExerciseName.toUpperCase()}
+                  Replacing {currentExerciseName}
                 </Text>
               ) : null}
             </View>
@@ -141,7 +141,7 @@ export default function SwapSheet({
 
           {state === 'loading' && (
             <View style={styles.statusBlock}>
-              <ActivityIndicator color={Colors.gold} />
+              <ActivityIndicator color={Colors.accent} />
               <Text style={styles.statusText}>Finding alternatives…</Text>
             </View>
           )}
@@ -157,7 +157,7 @@ export default function SwapSheet({
 
           {state === 'error' && (
             <View style={styles.statusBlock}>
-              <Feather name="alert-triangle" size={28} color={Colors.crimson} />
+              <Feather name="alert-triangle" size={28} color={Colors.accent} />
               <Text style={styles.statusText}>
                 {errorText ?? 'Could not load swaps.'}
               </Text>
@@ -199,10 +199,10 @@ export default function SwapSheet({
                     </View>
                     <View style={styles.info}>
                       <Text style={styles.cardName} numberOfLines={1}>
-                        {alt.name.toUpperCase()}
+                        {alt.name}
                       </Text>
                       <Text style={styles.cardMeta} numberOfLines={1}>
-                        {alt.category.toUpperCase()} · {alt.equipment.join(' / ').toUpperCase()}
+                        {alt.category} · {alt.equipment.join(' / ')}
                       </Text>
                       {alt.scaler ? (
                         <Text style={styles.cardScaler} numberOfLines={2}>
@@ -211,7 +211,7 @@ export default function SwapSheet({
                       ) : null}
                     </View>
                     {busy ? (
-                      <ActivityIndicator color={Colors.gold} style={{ marginLeft: 8 }} />
+                      <ActivityIndicator color={Colors.accent} style={{ marginLeft: 8 }} />
                     ) : (
                       <Feather
                         name="chevron-right"
@@ -262,8 +262,8 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     gap: 12,
   },
-  title: { ...Typography.label, color: Colors.gold, letterSpacing: 1.2 },
-  subtitle: { ...Typography.exerciseCat, color: Colors.muted, marginTop: 2 },
+  title: { ...Typography.label, color: Colors.accent, letterSpacing: 1.2 },
+  subtitle: { ...Typography.label, color: Colors.muted, marginTop: 2 },
   closeBtn: {
     width: 36,
     height: 36,
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statusText: {
-    ...Typography.exerciseCat,
+    ...Typography.label,
     color: Colors.muted,
     textAlign: 'center',
     paddingHorizontal: 16,
@@ -298,14 +298,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     minHeight: 76,
   },
-  cardPressed: { borderColor: Colors.gold, opacity: 0.92 },
+  cardPressed: { borderColor: Colors.accent, opacity: 0.92 },
   cardBusy: { opacity: 0.6 },
   thumbWrap: { width: 64, height: 76, flexShrink: 0 },
   thumb: { width: 64, height: 76 },
   thumbFallback: { backgroundColor: Colors.glass.overlayLight },
   info: { flex: 1, gap: 3, paddingVertical: 10 },
-  cardName: { ...Typography.exerciseName, color: Colors.white, lineHeight: 18 },
-  cardMeta: { ...Typography.exerciseCat, color: Colors.muted },
-  cardScaler: { ...Typography.exerciseCat, color: Colors.gold, marginTop: 2 },
-  inlineError: { ...Typography.exerciseCat, color: Colors.crimson, marginTop: 8, textAlign: 'center' },
+  cardName: { ...Typography.bodySm, color: Colors.white, lineHeight: 18 },
+  cardMeta: { ...Typography.label, color: Colors.muted },
+  cardScaler: { ...Typography.label, color: Colors.accent, marginTop: 2 },
+  inlineError: { ...Typography.label, color: Colors.accent, marginTop: 8, textAlign: 'center' },
 });

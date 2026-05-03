@@ -93,7 +93,7 @@ Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHea
 
 ### `artifacts/ludus` (`@workspace/ludus`)
 
-Expo React Native mobile fitness app — "Ludus At Home". Cinematic "God of War meets fitness" aesthetic.
+Expo React Native mobile fitness app — "Ludus At Home". Quiet-premium dark athletic aesthetic ("Whoop / Oura energy"): deep navy-leaning black canvas, soft ink whites, a single muted sky-blue accent, Inter typography across the entire app. Design tokens live in `artifacts/ludus/constants/{colors,typography,spacing}.ts` and are consumed by every screen — swap them to retune the system app-wide.
 
 - **Framework**: Expo + Expo Router (file-based routing)
 - **Navigation**: Stack navigator in `app/(tabs)/` with screens: index (splash), onboarding, home, generate, workout, victory, progress

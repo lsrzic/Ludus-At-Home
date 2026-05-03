@@ -50,7 +50,7 @@ export default function ReadinessRing({ score, status, statusColor, delta }: Pro
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={RADIUS}
-          stroke={Colors.crimson}
+          stroke={Colors.accent}
           strokeWidth={STROKE}
           fill="none"
           strokeDasharray={CIRCUMFERENCE}
@@ -63,7 +63,7 @@ export default function ReadinessRing({ score, status, statusColor, delta }: Pro
       <View style={styles.center}>
         <Text style={styles.score}>{score}</Text>
         {delta !== 0 && (
-          <Text style={[styles.delta, { color: delta > 0 ? Colors.crimson : Colors.stoneGrey }]}>
+          <Text style={[styles.delta, { color: delta > 0 ? Colors.accent : Colors.inkDim }]}>
             {delta > 0 ? '↑' : '↓'} {Math.abs(delta)}
           </Text>
         )}
@@ -89,14 +89,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   score: {
-    ...Typography.ringScore,
+    ...Typography.heading,
     color: Colors.white,
   },
   delta: {
-    ...Typography.ringDelta,
+    ...Typography.bodySm,
   },
   status: {
-    ...Typography.ringStatus,
-    textTransform: 'uppercase',
+    ...Typography.label,
   },
 });

@@ -28,9 +28,9 @@ import CoachChatSheet from '@/components/CoachChatSheet';
 type Feedback = 'too_hard' | 'just_right' | 'too_easy';
 
 const FEEDBACK_OPTIONS: { value: Feedback; label: string }[] = [
-  { value: 'too_hard',   label: 'TOO HARD'  },
-  { value: 'just_right', label: 'JUST RIGHT' },
-  { value: 'too_easy',   label: 'TOO EASY'  },
+  { value: 'too_hard',   label: 'Too hard'  },
+  { value: 'just_right', label: 'Just right' },
+  { value: 'too_easy',   label: 'Too easy'  },
 ];
 
 function useCountUp(target: number, duration = 1200) {
@@ -120,7 +120,7 @@ function SummaryCard({
           <Text style={styles.summaryFlankValue}>
             {durationMins}:{String(durationSecs).padStart(2, '0')}
           </Text>
-          <Text style={styles.summaryFlankLabel}>DURATION</Text>
+          <Text style={styles.summaryFlankLabel}>Duration</Text>
         </View>
 
         {/* Circular ring */}
@@ -153,14 +153,14 @@ function SummaryCard({
           {/* Centre label */}
           <View style={styles.ringCentre} pointerEvents="none">
             <Text style={styles.ringFraction}>{rounds}/{totalRounds}</Text>
-            <Text style={styles.ringLabel}>ROUNDS</Text>
+            <Text style={styles.ringLabel}>Rounds</Text>
           </View>
         </View>
 
         {/* Calories */}
         <View style={styles.summaryFlankStat}>
           <Text style={styles.summaryFlankValue}>{calDisplay}</Text>
-          <Text style={styles.summaryFlankLabel}>KCAL</Text>
+          <Text style={styles.summaryFlankLabel}>Kcal</Text>
         </View>
       </View>
 
@@ -169,10 +169,10 @@ function SummaryCard({
 
       {/* Progress bars */}
       <View style={styles.barsSection}>
-        {/* REPS bar */}
+        {/* Reps bar */}
         <View style={styles.barRow}>
           <View style={styles.barLabelRow}>
-            <Text style={styles.barLabel}>REPS</Text>
+            <Text style={styles.barLabel}>Reps</Text>
             <Text style={styles.barValue}>{repsDisplay}{totalReps > 0 ? `/${totalReps}` : ''}</Text>
           </View>
           <View style={styles.barTrack}>
@@ -190,10 +190,10 @@ function SummaryCard({
           </View>
         </View>
 
-        {/* ROUNDS bar */}
+        {/* Rounds bar */}
         <View style={styles.barRow}>
           <View style={styles.barLabelRow}>
-            <Text style={styles.barLabel}>ROUNDS</Text>
+            <Text style={styles.barLabel}>Rounds</Text>
             <Text style={styles.barValue}>{rounds}/{totalRounds}</Text>
           </View>
           <View style={styles.barTrack}>
@@ -298,14 +298,14 @@ export default function VictoryScreen() {
           <View style={styles.hero}>
             <View style={styles.heroAccent} />
             <View style={styles.heroText}>
-              <Text style={styles.heroEyebrow}>ARENA COMPLETE</Text>
+              <Text style={styles.heroEyebrow}>Session complete</Text>
               <Text
                 style={styles.heroTitle}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.7}
               >
-                {completedAll ? 'UNSTOPPABLE' : 'WELL FOUGHT'}
+                {completedAll ? 'Unstoppable' : 'Well done'}
               </Text>
               {completedAll && (
                 <Text style={styles.heroSub}>{rounds} rounds. Gladiator output.</Text>
@@ -328,7 +328,7 @@ export default function VictoryScreen() {
           {feedback !== null && !feedbackError && (
             <View style={styles.debriefCard}>
               <View style={styles.debriefHeader}>
-                <Text style={styles.debriefLabel}>COACH L · DEBRIEF</Text>
+                <Text style={styles.debriefLabel}>Coach L · Debrief</Text>
                 {debriefText && (
                   <Pressable
                     onPress={() => setChatOpen(true)}
@@ -336,8 +336,8 @@ export default function VictoryScreen() {
                     accessibilityRole="button"
                     accessibilityLabel="Talk to Coach L"
                   >
-                    <Feather name="message-circle" size={12} color={Colors.gold} />
-                    <Text style={styles.debriefAskText}>TALK</Text>
+                    <Feather name="message-circle" size={12} color={Colors.accent} />
+                    <Text style={styles.debriefAskText}>Talk</Text>
                   </Pressable>
                 )}
               </View>
@@ -363,7 +363,7 @@ export default function VictoryScreen() {
 
           {/* Feedback */}
           <View style={styles.feedbackSection}>
-            <Text style={styles.feedbackTitle}>HOW DID YOU FEEL?</Text>
+            <Text style={styles.feedbackTitle}>How did you feel?</Text>
             <View style={styles.feedbackRow}>
               {FEEDBACK_OPTIONS.map(f => {
                 const isSelected = feedback === f.value;
@@ -400,8 +400,8 @@ export default function VictoryScreen() {
           </View>
 
           <GoldButton
-            label="DONE"
-            variant="mirror"
+            label="Done"
+            variant="ghost"
             onPress={() => router.replace('/home')}
           />
 
@@ -451,7 +451,7 @@ const styles = StyleSheet.create({
   heroAccent: {
     width: 3,
     borderRadius: 1,
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
   },
   heroText: {
     flex: 1,
@@ -459,16 +459,15 @@ const styles = StyleSheet.create({
   },
   heroEyebrow: {
     ...Typography.label,
-    color: Colors.stoneGrey,
+    color: Colors.inkDim,
   },
   heroTitle: {
-    ...Typography.heroTitle,
+    ...Typography.heading,
     color: Colors.white,
-    textTransform: 'uppercase',
   },
   heroSub: {
-    ...Typography.bodySmall,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     marginTop: 2,
   },
 
@@ -490,7 +489,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2,
-    backgroundColor: Colors.glass.whiteHighlight,
+    backgroundColor: Colors.glass.whiteStrong,
   },
   glassCardChildren: {
     padding: 0,
@@ -515,12 +514,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   summaryFlankValue: {
-    ...Typography.statMedium,
+    ...Typography.stat,
     color: Colors.white,
   },
   summaryFlankLabel: {
     ...Typography.label,
-    color: Colors.stoneGrey,
+    color: Colors.inkDim,
   },
 
   /* Ring */
@@ -537,12 +536,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   ringFraction: {
-    ...Typography.statMedium,
+    ...Typography.stat,
     color: Colors.white,
   },
   ringLabel: {
-    ...Typography.labelTracked,
-    color: Colors.stoneGrey,
+    ...Typography.label,
+    color: Colors.inkDim,
   },
 
   /* Divider */
@@ -568,11 +567,11 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     ...Typography.label,
-    color: Colors.stoneGrey,
+    color: Colors.inkDim,
   },
   barValue: {
-    ...Typography.labelTracked,
-    color: Colors.glass.whiteDim,
+    ...Typography.label,
+    color: Colors.glass.whiteStrong,
   },
   barTrack: {
     height: 3,
@@ -589,7 +588,7 @@ const styles = StyleSheet.create({
   /* Debrief card */
   debriefCard: {
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     padding: 14,
     gap: 8,
@@ -602,8 +601,7 @@ const styles = StyleSheet.create({
   },
   debriefLabel: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   debriefAskBtn: {
     flexDirection: 'row',
@@ -611,27 +609,27 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
   debriefAskText: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     fontSize: 10,
   },
   debriefText: {
-    ...Typography.bodyDetail,
-    color: Colors.glass.whiteSkeleton,
+    ...Typography.bodySm,
+    color: Colors.glass.whiteStrong,
     lineHeight: 22,
   },
   debriefPending: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.muted,
     fontStyle: 'italic',
   },
   debriefError: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.danger,
   },
 
@@ -641,7 +639,7 @@ const styles = StyleSheet.create({
   },
   feedbackTitle: {
     ...Typography.label,
-    color: Colors.stoneGrey,
+    color: Colors.inkDim,
   },
   feedbackRow: {
     flexDirection: 'row',
@@ -659,14 +657,14 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   feedbackBtnSelectedOuter: {
-    borderColor: Colors.crimson,
+    borderColor: Colors.accent,
   },
   feedbackBtnFill: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: Colors.glass.whiteFill,
   },
   feedbackBtnFillSelected: {
-    backgroundColor: Colors.glass.crimsonStrong,
+    backgroundColor: Colors.accent,
   },
   feedbackBtnHighlight: {
     position: 'absolute',
@@ -674,18 +672,18 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: Colors.glass.whiteHighlight,
+    backgroundColor: Colors.glass.whiteStrong,
   },
   feedbackBtnHighlightSelected: {
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
     opacity: 0.8,
   },
   feedbackLabel: {
-    ...Typography.feedbackLabel,
-    color: Colors.stoneGrey,
+    ...Typography.label,
+    color: Colors.inkDim,
   },
   feedbackLabelSelected: {
-    color: Colors.crimson,
+    color: Colors.accent,
   },
 
 });

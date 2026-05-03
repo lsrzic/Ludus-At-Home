@@ -25,10 +25,10 @@ import { useSubscription } from '@/hooks/useSubscription';
 type FeatherIconName = React.ComponentProps<typeof Feather>['name'];
 
 const PERKS: { icon: FeatherIconName; title: string; desc: string }[] = [
-  { icon: 'zap',          title: 'UNLIMITED WORKOUTS',    desc: 'Access every session, every day' },
-  { icon: 'target',       title: 'AI-PERSONALIZED PLANS', desc: 'Adapts to your goals and progress' },
-  { icon: 'bar-chart-2',  title: 'PERFORMANCE TRACKING',  desc: 'Watch your stats climb week over week' },
-  { icon: 'award',        title: 'CHAMPION PROGRAMS',     desc: 'Elite training methods, zero fluff' },
+  { icon: 'zap',          title: 'Unlimited workouts',    desc: 'Access every session, every day' },
+  { icon: 'target',       title: 'AI-personalized plans', desc: 'Adapts to your goals and progress' },
+  { icon: 'bar-chart-2',  title: 'Performance tracking',  desc: 'Watch your stats climb week over week' },
+  { icon: 'award',        title: 'Champion programs',     desc: 'Elite training methods, zero fluff' },
 ];
 
 const IS_WEB = Platform.OS === 'web';
@@ -121,12 +121,12 @@ export default function TrialScreen() {
       >
         <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
 
-          {/* Badge — solid crimson circle */}
+          {/* Badge — solid accent circle */}
           <View style={styles.badgeContainer}>
             <View style={styles.badgeOuter}>
               <View style={styles.badgeInner}>
                 <Text style={styles.badgeNumber}>7</Text>
-                <Text style={styles.badgeLabel}>DAYS FREE</Text>
+                <Text style={styles.badgeLabel}>Days free</Text>
               </View>
             </View>
           </View>
@@ -134,16 +134,16 @@ export default function TrialScreen() {
           {/* Headline */}
           <View style={styles.headlineBlock}>
             <Text style={styles.headlineName}>
-              {name ? `${name.toUpperCase()}, ENTER` : 'ENTER'}
+              {name ? `${name}, enter` : 'Enter'}
             </Text>
-            <Text style={styles.headlineArena}>THE ARENA</Text>
+            <Text style={styles.headlineArena}>The arena</Text>
           </View>
 
           <Text style={styles.subHeadline}>
-            START FREE. TRAIN LIKE A CHAMPION.{'\n'}CANCEL ANYTIME.
+            Start free. Train like a champion.{'\n'}Cancel anytime.
           </Text>
 
-          {/* Crimson rule */}
+          {/* Accent rule */}
           <View style={styles.rule} />
 
           {/* Perks — flat cards with Feather icons */}
@@ -211,13 +211,13 @@ function PerkRowContent({ perk }: { perk: (typeof PERKS)[0] }) {
   return (
     <>
       <View style={styles.perkIconWrap}>
-        <Feather name={perk.icon} size={20} color={Colors.crimson} />
+        <Feather name={perk.icon} size={20} color={Colors.accent} />
       </View>
       <View style={styles.perkText}>
         <Text style={styles.perkTitle}>{perk.title}</Text>
         <Text style={styles.perkDesc}>{perk.desc}</Text>
       </View>
-      <Feather name="check" size={16} color={Colors.crimson} style={{ marginLeft: 10 }} />
+      <Feather name="check" size={16} color={Colors.accent} style={{ marginLeft: 10 }} />
     </>
   );
 }
@@ -242,7 +242,7 @@ function PricingBlock({
 
             <View style={styles.ctaBtnWrap}>
               <GoldButton
-                label="START FREE TRIAL"
+                label="Start free trial"
                 variant="primary"
                 onPress={onPress}
                 loading={isBusy}
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
 
-  /* Badge — solid crimson */
+  /* Badge — solid accent */
   badgeContainer: {
     width: 150,
     height: 150,
@@ -287,17 +287,17 @@ const styles = StyleSheet.create({
   },
   badgeInner: {
     flex: 1,
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeNumber: {
-    ...Typography.badgeNumber,
+    ...Typography.heading,
     color: Colors.white,
     lineHeight: 58,
   },
   badgeLabel: {
-    ...Typography.tag,
+    ...Typography.label,
     color: Colors.white,
     marginTop: -4,
   },
@@ -308,24 +308,23 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   headlineName: {
-    ...Typography.headlineName,
+    ...Typography.title,
     color: Colors.white,
     textAlign: 'center',
     lineHeight: 34,
   },
   headlineArena: {
-    ...Typography.headlineArena,
-    color: Colors.crimson,
+    ...Typography.heading,
+    color: Colors.accent,
     textAlign: 'center',
     lineHeight: 56,
   },
   subHeadline: {
-    ...Typography.subHeadline,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 26,
-    textTransform: 'uppercase',
   },
   rule: {
     width: '90%',
@@ -354,24 +353,24 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: CARD_RADIUS,
-    backgroundColor: Colors.glass.tintCrimson,
+    backgroundColor: Colors.accentDim,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
     borderWidth: 1,
-    borderColor: Colors.glass.crimsonBorder,
+    borderColor: Colors.accentDim,
   },
   perkText: {
     flex: 1,
   },
   perkTitle: {
-    ...Typography.perkTitle,
+    ...Typography.bodySm,
     color: Colors.white,
     marginBottom: 3,
   },
   perkDesc: {
-    ...Typography.bodySmall,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     lineHeight: 17,
   },
   /* Pricing CTA */
@@ -382,7 +381,7 @@ const styles = StyleSheet.create({
   pricingBorderWrapper: {
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.crimson,
+    borderColor: Colors.accent,
     overflow: 'hidden',
   },
   pricingInner: {
@@ -396,18 +395,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pricingFree: {
-    ...Typography.pricingFree,
-    color: Colors.crimson,
+    ...Typography.title,
+    color: Colors.accent,
     marginBottom: 6,
   },
   pricingAmount: {
-    ...Typography.pricingAmount,
+    ...Typography.button,
     color: Colors.white,
     marginBottom: 6,
   },
   pricingNote: {
-    ...Typography.bodySmall,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     marginBottom: 4,
   },
 
@@ -423,13 +422,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   restoreText: {
-    ...Typography.skipTextSm,
+    ...Typography.caption,
     color: Colors.white,
     textDecorationLine: 'underline',
   },
   errorText: {
-    ...Typography.bodySmall,
-    color: Colors.crimson,
+    ...Typography.caption,
+    color: Colors.accent,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -440,14 +439,14 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   skipText: {
-    ...Typography.skipTextSm,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     textDecorationLine: 'underline',
   },
 
   /* Legal */
   legalText: {
-    ...Typography.legalCaption,
+    ...Typography.caption,
     color: Colors.glass.whiteFill,
     textAlign: 'center',
   },

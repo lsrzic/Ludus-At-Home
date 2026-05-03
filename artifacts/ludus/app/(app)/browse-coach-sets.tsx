@@ -62,7 +62,7 @@ export default function BrowseCoachSetsScreen() {
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
           <Feather name="arrow-left" size={22} color={Colors.white} />
         </Pressable>
-        <Text style={styles.headerTitle}>COACH SETS</Text>
+        <Text style={styles.headerTitle}>Coach sets</Text>
         <View style={{ width: 38 }} />
       </View>
 
@@ -76,13 +76,13 @@ export default function BrowseCoachSetsScreen() {
         </Text>
 
         {list.isLoading && (
-          <View style={styles.spinner}><ActivityIndicator color={Colors.gold} /></View>
+          <View style={styles.spinner}><ActivityIndicator color={Colors.accent} /></View>
         )}
 
         {!list.isLoading && sets.length === 0 && (
           <View style={styles.empty}>
             <Feather name="users" size={28} color={Colors.muted} />
-            <Text style={styles.emptyTitle}>NO PUBLISHED SETS YET</Text>
+            <Text style={styles.emptyTitle}>No published sets yet</Text>
             <Text style={styles.emptyBody}>Coaches will post here soon.</Text>
           </View>
         )}
@@ -93,7 +93,7 @@ export default function BrowseCoachSetsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardName} numberOfLines={1}>{s.name}</Text>
                 <Text style={styles.cardMeta}>
-                  {s.format.toUpperCase()} · {s.outcome.toUpperCase()} · {s.level.toUpperCase()}
+                  {s.format} · {s.outcome} · {s.level}
                 </Text>
               </View>
             </View>
@@ -104,16 +104,16 @@ export default function BrowseCoachSetsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.exName} numberOfLines={1}>{r.exercise.name}</Text>
                   <Text style={styles.exMeta}>
-                    {r.prescription.reps} {r.prescription.unit.toUpperCase()}
+                    {r.prescription.reps} {r.prescription.unit}
                   </Text>
                   {r.cues.length > 0 && (
                     <Text style={styles.cuesText} numberOfLines={2}>
-                      <Text style={styles.cuesLabel}>CUES · </Text>{r.cues.join(' · ')}
+                      <Text style={styles.cuesLabel}>Cues · </Text>{r.cues.join(' · ')}
                     </Text>
                   )}
                   {r.regressions.length > 0 && (
                     <Text style={styles.regsText} numberOfLines={1}>
-                      <Text style={styles.regsLabel}>REGRESS · </Text>{r.regressions.join(', ')}
+                      <Text style={styles.regsLabel}>Regress · </Text>{r.regressions.join(', ')}
                     </Text>
                   )}
                 </View>
@@ -123,10 +123,10 @@ export default function BrowseCoachSetsScreen() {
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable style={[styles.runBtn, { flex: 1 }]} onPress={() => onRun(s)}>
                 <Feather name="play" size={14} color={Colors.arenaBlack} />
-                <Text style={styles.runBtnText}>RUN THIS SET</Text>
+                <Text style={styles.runBtnText}>Run this set</Text>
               </Pressable>
               <Pressable style={styles.copyBtn} onPress={() => onCopyToMine(s)} accessibilityLabel="Copy to my workouts">
-                <Feather name="copy" size={14} color={Colors.gold} />
+                <Feather name="copy" size={14} color={Colors.accent} />
               </Pressable>
             </View>
           </View>
@@ -148,14 +148,14 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8 },
   headerTitle: { ...Typography.heading, color: Colors.white, fontSize: 18 },
   scroll: { paddingHorizontal: H_PAD, gap: 12 },
-  helper: { ...Typography.bodyDetail, color: Colors.muted, marginBottom: 8 },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
   spinner: { alignItems: 'center', paddingVertical: 32 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
   emptyTitle: { ...Typography.label, color: Colors.muted, letterSpacing: 1.5 },
-  emptyBody: { ...Typography.bodyDetail, color: Colors.muted },
+  emptyBody: { ...Typography.bodySm, color: Colors.muted },
   card: {
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     backgroundColor: Colors.glass.baseFill,
     padding: 14,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start' },
   cardName: { ...Typography.heading, color: Colors.white, fontSize: 16 },
-  cardMeta: { ...Typography.label, color: Colors.gold, marginTop: 2 },
+  cardMeta: { ...Typography.label, color: Colors.accent, marginTop: 2 },
   roundRow: {
     flexDirection: 'row',
     gap: 10,
@@ -173,24 +173,24 @@ const styles = StyleSheet.create({
   },
   roundNum: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     width: 24,
     letterSpacing: 1,
   },
-  exName: { ...Typography.bodyDetail, color: Colors.white },
+  exName: { ...Typography.bodySm, color: Colors.white },
   exMeta: { ...Typography.label, color: Colors.muted, marginTop: 2 },
-  cuesText: { ...Typography.bodyDetail, color: Colors.glass.whiteSoft, marginTop: 4 },
-  cuesLabel: { color: Colors.gold, ...Typography.label },
-  regsText: { ...Typography.bodyDetail, color: Colors.glass.whiteDim, marginTop: 2 },
+  cuesText: { ...Typography.bodySm, color: Colors.glass.whiteStrong, marginTop: 4 },
+  cuesLabel: { color: Colors.accent, ...Typography.label },
+  regsText: { ...Typography.bodySm, color: Colors.glass.whiteStrong, marginTop: 2 },
   regsLabel: { color: Colors.muted, ...Typography.label },
   runBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
     paddingVertical: 12,
-    borderRadius: 999,
+    borderRadius: 14,
     marginTop: 4,
   },
   runBtnText: { ...Typography.label, color: Colors.arenaBlack, letterSpacing: 1.5 },
@@ -198,9 +198,9 @@ const styles = StyleSheet.create({
     width: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     marginTop: 4,
   },
 });

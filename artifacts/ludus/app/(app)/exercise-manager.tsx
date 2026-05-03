@@ -86,10 +86,10 @@ export default function ExerciseManagerScreen() {
   if (!subscription.isPaid && !subscription.isLoading) {
     return (
       <View style={styles.root}>
-        <Header title="EXERCISE MANAGER" onBack={() => router.back()} insetTop={topPad} />
+        <Header title="Exercise manager" onBack={() => router.back()} insetTop={topPad} />
         <View style={styles.upsell}>
-          <Feather name="lock" size={28} color={Colors.gold} />
-          <Text style={styles.upsellTitle}>PRO FEATURE</Text>
+          <Feather name="lock" size={28} color={Colors.accent} />
+          <Text style={styles.upsellTitle}>Pro feature</Text>
           <Text style={styles.upsellBody}>
             The Exercise Manager lets you browse the full Ludus catalog with CLUBBA tags, cues, and
             scaling options — and build your own exercises. Start your trial to unlock it.
@@ -98,7 +98,7 @@ export default function ExerciseManagerScreen() {
             onPress={() => router.push('/trial' as never)}
             style={({ pressed }) => [styles.upsellBtn, pressed && { opacity: 0.85 }]}
           >
-            <Text style={styles.upsellBtnText}>START FREE TRIAL</Text>
+            <Text style={styles.upsellBtnText}>Start free trial</Text>
           </Pressable>
         </View>
       </View>
@@ -108,7 +108,7 @@ export default function ExerciseManagerScreen() {
   return (
     <View style={styles.root}>
       <Header
-        title="EXERCISE MANAGER"
+        title="Exercise manager"
         onBack={() => router.back()}
         insetTop={topPad}
         rightIcon="plus"
@@ -151,8 +151,8 @@ export default function ExerciseManagerScreen() {
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: botPad }]} showsVerticalScrollIndicator={false}>
         {isCoach && (
           <View style={styles.coachBadge}>
-            <Feather name="award" size={14} color={Colors.gold} />
-            <Text style={styles.coachBadgeText}>COACH VIEW · cues, regressions & alternatives editable</Text>
+            <Feather name="award" size={14} color={Colors.accent} />
+            <Text style={styles.coachBadgeText}>Coach view · cues, regressions & alternatives editable</Text>
           </View>
         )}
 
@@ -171,7 +171,7 @@ export default function ExerciseManagerScreen() {
           if (list.length === 0) return null;
           return (
             <View key={cat} style={styles.section}>
-              <Text style={styles.sectionLabel}>{cat.toUpperCase()} · {list.length}</Text>
+              <Text style={styles.sectionLabel}>{cat} · {list.length}</Text>
               <View style={styles.card}>
                 {list.map((ex, idx) => (
                   <ExerciseRow
@@ -217,7 +217,7 @@ function Header({
       <Text style={styles.headerTitle}>{title}</Text>
       {rightIcon ? (
         <Pressable onPress={onRight} style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]} hitSlop={12}>
-          <Feather name={rightIcon} size={22} color={Colors.gold} />
+          <Feather name={rightIcon} size={22} color={Colors.accent} />
         </Pressable>
       ) : (
         <View style={{ width: 22 }} />
@@ -232,7 +232,7 @@ function FilterChip({ label, active, onPress }: { label: string; active: boolean
       onPress={onPress}
       style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && { opacity: 0.7 }]}
     >
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label.toUpperCase()}</Text>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </Pressable>
   );
 }
@@ -259,35 +259,35 @@ function ExerciseRow({
           </Text>
         </View>
         {!ex.isSystem && ex.canEdit && (
-          <View style={styles.ownTag}><Text style={styles.ownTagText}>MINE</Text></View>
+          <View style={styles.ownTag}><Text style={styles.ownTagText}>Mine</Text></View>
         )}
         <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.muted} />
       </Pressable>
 
       {expanded && (
         <View style={styles.detail}>
-          <DetailLine label="REPS · Beginner" value={ex.reps.beginner} />
-          <DetailLine label="REPS · Intermediate" value={ex.reps.intermediate} />
-          <DetailLine label="REPS · Advanced" value={ex.reps.advanced} />
-          {ex.scaler && <DetailLine label="SCALER" value={ex.scaler} />}
+          <DetailLine label="Reps · Beginner" value={ex.reps.beginner} />
+          <DetailLine label="Reps · Intermediate" value={ex.reps.intermediate} />
+          <DetailLine label="Reps · Advanced" value={ex.reps.advanced} />
+          {ex.scaler && <DetailLine label="Scaler" value={ex.scaler} />}
 
-          {isCoach && ex.cues.length > 0 && <DetailBlock label="COACH CUES" items={ex.cues} accent />}
-          {isCoach && ex.regressions.length > 0 && <DetailBlock label="REGRESSIONS" items={ex.regressions} accent />}
-          {ex.alternatives.length > 0 && <DetailBlock label="ALTERNATIVES" items={ex.alternatives} />}
+          {isCoach && ex.cues.length > 0 && <DetailBlock label="Coach cues" items={ex.cues} accent />}
+          {isCoach && ex.regressions.length > 0 && <DetailBlock label="Regressions" items={ex.regressions} accent />}
+          {ex.alternatives.length > 0 && <DetailBlock label="Alternatives" items={ex.alternatives} />}
 
           {ex.isSystem ? (
             <View style={styles.actionRow}>
               <Text style={styles.readOnlyNote}>System exercise — read-only.</Text>
               <Pressable style={styles.actionBtn} onPress={onClone}>
-                <Feather name="copy" size={14} color={Colors.gold} />
-                <Text style={styles.actionBtnText}>CLONE TO MINE</Text>
+                <Feather name="copy" size={14} color={Colors.accent} />
+                <Text style={styles.actionBtnText}>Clone to mine</Text>
               </Pressable>
             </View>
           ) : ex.canEdit ? (
             <View style={styles.actionRow}>
               <Pressable style={styles.actionBtn} onPress={onEdit}>
-                <Feather name="edit-2" size={14} color={Colors.gold} />
-                <Text style={styles.actionBtnText}>EDIT</Text>
+                <Feather name="edit-2" size={14} color={Colors.accent} />
+                <Text style={styles.actionBtnText}>Edit</Text>
               </Pressable>
             </View>
           ) : null}
@@ -311,7 +311,7 @@ function DetailLine({ label, value }: { label: string; value: string }) {
 function DetailBlock({ label, items, accent }: { label: string; items: string[]; accent?: boolean }) {
   return (
     <View style={styles.detailBlock}>
-      <Text style={[styles.detailLabel, accent && { color: Colors.gold }]}>{label}</Text>
+      <Text style={[styles.detailLabel, accent && { color: Colors.accent }]}>{label}</Text>
       {items.map((it, i) => (
         <Text key={`${label}-${i}`} style={styles.detailBullet}>• {it}</Text>
       ))}
@@ -460,7 +460,7 @@ function ExerciseEditor({
           <View style={styles.modalHeader}>
             <Pressable onPress={onClose} hitSlop={12}><Feather name="x" size={22} color={Colors.white} /></Pressable>
             <Text style={styles.headerTitle}>
-              {isReadOnly ? 'SYSTEM EXERCISE' : isNew ? 'NEW EXERCISE' : 'EDIT EXERCISE'}
+              {isReadOnly ? 'System exercise' : isNew ? 'New exercise' : 'Edit exercise'}
             </Text>
             <View style={{ width: 22 }} />
           </View>
@@ -470,43 +470,43 @@ function ExerciseEditor({
               <Text style={styles.readOnlyBanner}>System exercises cannot be modified. Use Clone to make your own copy.</Text>
             )}
 
-            <Field label="NAME">
+            <Field label="Name">
               <TextInput style={styles.input} value={name} onChangeText={setName} editable={!isReadOnly} placeholderTextColor={Colors.muted} />
             </Field>
 
-            <Field label="CATEGORY">
+            <Field label="Category">
               <ChipRow options={CATEGORIES} active={category} onPress={(v) => setCategory(v)} disabled={isReadOnly} />
             </Field>
 
-            <Field label="PATTERN">
+            <Field label="Pattern">
               <ChipRow options={PATTERNS} active={pattern} onPress={(v) => setPattern(v)} disabled={isReadOnly} />
             </Field>
 
-            <Field label="DIFFICULTY">
+            <Field label="Difficulty">
               <ChipRow options={[1, 2, 3] as const} active={difficulty} onPress={(v) => setDifficulty(v)} disabled={isReadOnly} render={(v) => `L${v}`} />
             </Field>
 
-            <Field label="EQUIPMENT (multi)">
+            <Field label="Equipment (multi)">
               <MultiChipRow options={EQUIPMENT} selected={equipment} onToggle={(v) => !isReadOnly && toggle(setEquipment, v)} />
             </Field>
 
-            <Field label="CLUBBA TAGS (multi)">
+            <Field label="Clubba tags (multi)">
               <MultiChipRow options={CLUBBA_TAGS} selected={tags} onToggle={(v) => !isReadOnly && toggle(setTags, v)} render={(v) => TAG_LABEL[v]} />
             </Field>
 
-            <Field label="REPS · BEGINNER">
+            <Field label="Reps · beginner">
               <TextInput style={styles.input} value={repsB} onChangeText={setRepsB} editable={!isReadOnly} />
             </Field>
-            <Field label="REPS · INTERMEDIATE">
+            <Field label="Reps · intermediate">
               <TextInput style={styles.input} value={repsI} onChangeText={setRepsI} editable={!isReadOnly} />
             </Field>
-            <Field label="REPS · ADVANCED">
+            <Field label="Reps · advanced">
               <TextInput style={styles.input} value={repsA} onChangeText={setRepsA} editable={!isReadOnly} />
             </Field>
-            <Field label="SCALER (optional)">
+            <Field label="Scaler (optional)">
               <TextInput style={styles.input} value={scaler} onChangeText={setScaler} editable={!isReadOnly} />
             </Field>
-            <Field label="IMAGE URL (optional)">
+            <Field label="Image URL (optional)">
               <TextInput
                 style={styles.input}
                 value={imageUrl}
@@ -521,20 +521,20 @@ function ExerciseEditor({
             </Field>
 
             <Pressable onPress={() => !isReadOnly && setIsCompound((v) => !v)} style={styles.checkRow}>
-              <Feather name={isCompound ? 'check-square' : 'square'} size={18} color={Colors.gold} />
+              <Feather name={isCompound ? 'check-square' : 'square'} size={18} color={Colors.accent} />
               <Text style={styles.checkLabel}>Compound movement</Text>
             </Pressable>
 
             {isCoach ? (
               <>
-                <Text style={styles.sectionDivider}>COACH-ONLY FIELDS</Text>
-                <Field label="CUES (one per line)">
+                <Text style={styles.sectionDivider}>Coach-only fields</Text>
+                <Field label="Cues (one per line)">
                   <TextInput style={[styles.input, styles.textarea]} value={cues} onChangeText={setCues} multiline editable={!isReadOnly} />
                 </Field>
-                <Field label="REGRESSIONS (one per line)">
+                <Field label="Regressions (one per line)">
                   <TextInput style={[styles.input, styles.textarea]} value={regressions} onChangeText={setRegressions} multiline editable={!isReadOnly} />
                 </Field>
-                <Field label="ALTERNATIVES (comma- or newline-separated ids)">
+                <Field label="Alternatives (comma- or newline-separated ids)">
                   <TextInput style={styles.input} value={alternatives} onChangeText={setAlternatives} editable={!isReadOnly} />
                 </Field>
               </>
@@ -553,7 +553,7 @@ function ExerciseEditor({
                 >
                   {create.isPending || update.isPending
                     ? <ActivityIndicator color={Colors.arenaBlack} />
-                    : <Text style={styles.saveBtnText}>{existing ? 'SAVE CHANGES' : 'CREATE EXERCISE'}</Text>}
+                    : <Text style={styles.saveBtnText}>{existing ? 'Save changes' : 'Create exercise'}</Text>}
                 </Pressable>
                 {existing && (
                   <Pressable
@@ -561,7 +561,7 @@ function ExerciseEditor({
                     disabled={del.isPending}
                     style={({ pressed }) => [styles.deleteBtn, (pressed || del.isPending) && { opacity: 0.7 }]}
                   >
-                    {del.isPending ? <ActivityIndicator color={Colors.danger} /> : <Text style={styles.deleteBtnText}>DELETE</Text>}
+                    {del.isPending ? <ActivityIndicator color={Colors.danger} /> : <Text style={styles.deleteBtnText}>Delete</Text>}
                   </Pressable>
                 )}
               </View>
@@ -619,7 +619,7 @@ function MultiChipRow<T extends string>({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.arenaBlack },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: H_PAD, paddingBottom: 8 },
-  headerTitle: { ...Typography.sectionTitle, color: Colors.white },
+  headerTitle: { ...Typography.label, color: Colors.white },
   iconBtn: { padding: 4 },
 
   searchRow: {
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   tagBarContent: { paddingHorizontal: H_PAD, gap: 8, alignItems: 'center' },
   divCol: { width: 1, height: 18, backgroundColor: Colors.divider, marginHorizontal: 4 },
   chip: {
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14,
     borderWidth: 1, borderColor: Colors.glass.whiteBorder,
     backgroundColor: Colors.glass.whiteFill,
   },
@@ -647,10 +647,10 @@ const styles = StyleSheet.create({
 
   coachBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start',
-    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999,
-    borderWidth: 1, borderColor: Colors.gold,
+    paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14,
+    borderWidth: 1, borderColor: Colors.accent,
   },
-  coachBadgeText: { ...Typography.label, color: Colors.gold },
+  coachBadgeText: { ...Typography.label, color: Colors.accent },
 
   section: { gap: 8 },
   sectionLabel: { ...Typography.label, color: Colors.muted },
@@ -660,39 +660,39 @@ const styles = StyleSheet.create({
   },
 
   row: { paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowName: { ...Typography.pillText, color: Colors.white },
-  rowMeta: { ...Typography.bodySmall, color: Colors.muted, marginTop: 2 },
+  rowName: { ...Typography.bodySm, color: Colors.white },
+  rowMeta: { ...Typography.caption, color: Colors.muted, marginTop: 2 },
   ownTag: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: Colors.glass.whiteFill },
   ownTagText: { ...Typography.label, color: Colors.white, fontSize: 10 },
 
   detail: { paddingHorizontal: 16, paddingBottom: 14, gap: 8 },
   detailLine: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   detailLabel: { ...Typography.label, color: Colors.muted },
-  detailValue: { ...Typography.bodyDetail, color: Colors.white, flexShrink: 1, textAlign: 'right' },
+  detailValue: { ...Typography.bodySm, color: Colors.white, flexShrink: 1, textAlign: 'right' },
   detailBlock: { gap: 4 },
-  detailBullet: { ...Typography.bodyDetail, color: Colors.white, opacity: 0.9 },
-  readOnlyNote: { ...Typography.bodySmall, color: Colors.muted, fontStyle: 'italic', flex: 1 },
+  detailBullet: { ...Typography.bodySm, color: Colors.white, opacity: 0.9 },
+  readOnlyNote: { ...Typography.caption, color: Colors.muted, fontStyle: 'italic', flex: 1 },
   actionRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, flexWrap: 'wrap' },
   actionBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
-    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
-    borderWidth: 1, borderColor: Colors.gold,
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14,
+    borderWidth: 1, borderColor: Colors.accent,
   },
-  actionBtnText: { ...Typography.label, color: Colors.gold },
+  actionBtnText: { ...Typography.label, color: Colors.accent },
 
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.divider, marginHorizontal: 16 },
 
   loadingRow: { paddingVertical: 24, alignItems: 'center' },
   errorBox: { padding: 12, borderRadius: Radius.md, borderWidth: 1, borderColor: Colors.glass.dangerBorder, backgroundColor: Colors.glass.baseFill },
-  errorText: { ...Typography.bodyDetail, color: Colors.danger, textAlign: 'center' },
-  offlineNote: { ...Typography.bodySmall, color: Colors.muted, textAlign: 'center', marginVertical: 4 },
-  emptyText: { ...Typography.bodyDetail, color: Colors.muted, textAlign: 'center', marginTop: 24 },
+  errorText: { ...Typography.bodySm, color: Colors.danger, textAlign: 'center' },
+  offlineNote: { ...Typography.caption, color: Colors.muted, textAlign: 'center', marginVertical: 4 },
+  emptyText: { ...Typography.bodySm, color: Colors.muted, textAlign: 'center', marginTop: 24 },
 
   upsell: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, paddingHorizontal: H_PAD },
-  upsellTitle: { ...Typography.sectionTitle, color: Colors.gold, marginTop: 4 },
-  upsellBody: { ...Typography.bodyDetail, color: Colors.white, textAlign: 'center', opacity: 0.85, maxWidth: 360 },
-  upsellBtn: { marginTop: 8, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 999, backgroundColor: Colors.gold },
-  upsellBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack },
+  upsellTitle: { ...Typography.label, color: Colors.accent, marginTop: 4 },
+  upsellBody: { ...Typography.bodySm, color: Colors.white, textAlign: 'center', opacity: 0.85, maxWidth: 360 },
+  upsellBtn: { marginTop: 8, paddingHorizontal: 22, paddingVertical: 14, borderRadius: 14, backgroundColor: Colors.accent },
+  upsellBtnText: { ...Typography.button, color: Colors.arenaBlack },
 
   // editor modal
   modalRoot: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
@@ -703,8 +703,8 @@ const styles = StyleSheet.create({
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: H_PAD, paddingVertical: 14 },
   modalScroll: { paddingHorizontal: H_PAD, paddingBottom: 32, gap: 14 },
   readOnlyBanner: {
-    ...Typography.bodySmall, color: Colors.gold, padding: 10,
-    borderWidth: 1, borderColor: Colors.gold, borderRadius: Radius.md, textAlign: 'center',
+    ...Typography.caption, color: Colors.accent, padding: 10,
+    borderWidth: 1, borderColor: Colors.accent, borderRadius: Radius.md, textAlign: 'center',
   },
   field: { gap: 6 },
   fieldLabel: { ...Typography.label, color: Colors.muted },
@@ -716,11 +716,11 @@ const styles = StyleSheet.create({
   },
   textarea: { minHeight: 90, textAlignVertical: 'top' },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
-  checkLabel: { ...Typography.bodyDetail, color: Colors.white },
-  sectionDivider: { ...Typography.label, color: Colors.gold, marginTop: 10 },
-  memberNote: { ...Typography.bodySmall, color: Colors.muted, marginTop: 8, fontStyle: 'italic' },
-  saveBtn: { backgroundColor: Colors.gold, paddingVertical: 14, borderRadius: 999, alignItems: 'center' },
-  saveBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack },
-  deleteBtn: { borderWidth: 1, borderColor: Colors.danger, paddingVertical: 14, borderRadius: 999, alignItems: 'center' },
-  deleteBtnText: { ...Typography.buttonLabel, color: Colors.danger },
+  checkLabel: { ...Typography.bodySm, color: Colors.white },
+  sectionDivider: { ...Typography.label, color: Colors.accent, marginTop: 10 },
+  memberNote: { ...Typography.caption, color: Colors.muted, marginTop: 8, fontStyle: 'italic' },
+  saveBtn: { backgroundColor: Colors.accent, paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
+  saveBtnText: { ...Typography.button, color: Colors.arenaBlack },
+  deleteBtn: { borderWidth: 1, borderColor: Colors.danger, paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
+  deleteBtnText: { ...Typography.button, color: Colors.danger },
 });

@@ -69,8 +69,8 @@ export default function SignUpScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.eyebrow}>LUDUS · ARENA</Text>
-        <Text style={styles.title}>{needsCode ? 'VERIFY EMAIL' : 'CREATE ACCOUNT'}</Text>
+        <Text style={styles.eyebrow}>Ludus · Arena</Text>
+        <Text style={styles.title}>{needsCode ? 'Verify email' : 'Create account'}</Text>
         <Text style={styles.subtitle}>
           {needsCode ? `Enter the 6-digit code sent to ${email}.` : 'Begin your training journey.'}
         </Text>
@@ -78,7 +78,7 @@ export default function SignUpScreen() {
         {!needsCode ? (
           <>
             <AuthField
-              label="EMAIL"
+              label="Email"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -88,7 +88,7 @@ export default function SignUpScreen() {
               error={errors.fields.emailAddress?.message}
             />
             <AuthField
-              label="PASSWORD"
+              label="Password"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -98,7 +98,7 @@ export default function SignUpScreen() {
             {rawError && <Text style={styles.error}>{rawError}</Text>}
             <View style={styles.ctaWrap}>
               <GoldButton
-                label={busy ? 'WORKING…' : 'CONTINUE'}
+                label={busy ? 'Working…' : 'Continue'}
                 variant="primary"
                 onPress={handleStart}
                 loading={busy}
@@ -110,7 +110,7 @@ export default function SignUpScreen() {
         ) : (
           <>
             <AuthField
-              label="VERIFICATION CODE"
+              label="Verification code"
               value={code}
               onChangeText={setCode}
               keyboardType="numeric"
@@ -119,7 +119,7 @@ export default function SignUpScreen() {
             />
             <View style={styles.ctaWrap}>
               <GoldButton
-                label={busy ? 'VERIFYING…' : 'VERIFY'}
+                label={busy ? 'Verifying…' : 'Verify'}
                 variant="primary"
                 onPress={handleVerify}
                 loading={busy}
@@ -149,14 +149,14 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.arenaBlack },
   scroll: { paddingHorizontal: H_PAD, gap: 16 },
-  eyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase', marginBottom: 8 },
-  title: { ...Typography.heroTitle, color: Colors.white },
-  subtitle: { ...Typography.bodySmall, color: Colors.muted, marginBottom: 16 },
-  error: { color: Colors.crimson, fontSize: 13 },
+  eyebrow: { ...Typography.label, color: Colors.accent, marginBottom: 8 },
+  title: { ...Typography.heading, color: Colors.white },
+  subtitle: { ...Typography.caption, color: Colors.muted, marginBottom: 16 },
+  error: { color: Colors.accent, fontSize: 13 },
   ctaWrap: { marginTop: 8 },
   secondaryBtn: { alignSelf: 'center', marginTop: 12 },
-  secondaryLink: { color: Colors.gold, textAlign: 'center', fontSize: 14, fontWeight: '600' },
+  secondaryLink: { color: Colors.accent, textAlign: 'center', fontSize: 14, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
-  footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },
+  footerLink: { color: Colors.accent, fontSize: 14, fontWeight: '600' },
 });

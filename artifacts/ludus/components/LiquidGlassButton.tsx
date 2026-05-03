@@ -1,39 +1,26 @@
 import React, { useImperativeHandle, useRef } from 'react';
 import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Colors } from '@/constants/colors';
 import { CARD_RADIUS } from '@/constants/spacing';
 
 export interface GlassConfig {
-  tintColor: string;
   borderColor: string;
-  solidFill?: string;
-  mirror?: boolean;
+  solidFill: string;
 }
 
-export const GOLD_GLASS: GlassConfig = {
-  tintColor: Colors.white,
+export const ACCENT_GLASS: GlassConfig = {
   borderColor: 'transparent',
-  solidFill: Colors.white,
+  solidFill: Colors.accent,
 };
 
 export const GHOST_GLASS: GlassConfig = {
-  tintColor: Colors.white,
-  borderColor: Colors.glass.whiteBorder,
-  solidFill: 'transparent',
+  borderColor: Colors.border,
+  solidFill: Colors.surface,
 };
 
 export const DANGER_GLASS: GlassConfig = {
-  tintColor: Colors.danger,
   borderColor: Colors.glass.dangerBorder,
-  solidFill: 'transparent',
-};
-
-export const MIRROR_GLASS: GlassConfig = {
-  tintColor: Colors.white,
-  borderColor: Colors.glass.mirrorBorder,
-  solidFill: Colors.glass.mirrorFill,
-  mirror: true,
+  solidFill: Colors.surface,
 };
 
 export interface LiquidGlassButtonHandle {
@@ -73,33 +60,15 @@ export default function LiquidGlassButton({
     <Animated.View style={[styles.wrapper, style, { transform: [{ scale: pressScale }] }]}>
       <View
         style={[
-          styles.glassContainer,
+          styles.surface,
           {
             borderRadius,
             borderColor: glass.borderColor,
-            backgroundColor: glass.solidFill ?? Colors.depth.surface,
+            backgroundColor: glass.solidFill,
             opacity: disabled ? 0.45 : 1,
           },
         ]}
       >
-        {glass.mirror && (
-          <>
-            <LinearGradient
-              colors={Colors.gradient.mirrorSheen}
-              locations={[0, 0.18, 0.45, 0.72, 1]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[StyleSheet.absoluteFillObject, { borderRadius }]}
-            />
-            <LinearGradient
-              colors={Colors.gradient.mirrorTop}
-              locations={[0, 1]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 0, y: 0.28 }}
-              style={[StyleSheet.absoluteFillObject, { borderRadius }]}
-            />
-          </>
-        )}
         <View style={styles.content}>{children}</View>
       </View>
     </Animated.View>
@@ -110,7 +79,7 @@ const styles = StyleSheet.create({
   wrapper: {
     alignSelf: 'stretch',
   },
-  glassContainer: {
+  surface: {
     overflow: 'hidden',
     borderWidth: 1,
   },

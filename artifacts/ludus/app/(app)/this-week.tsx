@@ -23,12 +23,12 @@ export default function ThisWeekScreen() {
         <Pressable onPress={() => router.back()} style={styles.backBtn} hitSlop={10}>
           <Feather name="arrow-left" size={20} color={Colors.muted} />
         </Pressable>
-        <Text style={styles.title}>THIS WEEK</Text>
+        <Text style={styles.title}>This week</Text>
         <View style={{ width: 32 }} />
       </View>
 
       {isLoading && (
-        <View style={styles.center}><ActivityIndicator color={Colors.crimson} /></View>
+        <View style={styles.center}><ActivityIndicator color={Colors.accent} /></View>
       )}
 
       {error && (
@@ -52,14 +52,14 @@ export default function ThisWeekScreen() {
                   </View>
                   <View style={styles.dayInfoCol}>
                     <Text style={styles.dayFocus} numberOfLines={1}>
-                      {d.isRest ? 'REST DAY' : (d.focus || 'TRAINING').toUpperCase().replace('_', ' ')}
+                      {d.isRest ? 'Rest day' : (d.focus || 'Training').replace('_', ' ')}
                     </Text>
                     <Text style={styles.dayMeta}>
                       {d.isRest ? 'Recover & move' : `${d.estimatedMinutes} min`}
                     </Text>
                   </View>
                   <View style={styles.dayStatusCol}>
-                    {d.completed && <Feather name="check-circle" size={20} color={Colors.crimson} />}
+                    {d.completed && <Feather name="check-circle" size={20} color={Colors.accent} />}
                   </View>
                 </View>
               );
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
   backBtn: { padding: 6 },
   title: { ...Typography.label, color: Colors.white, letterSpacing: 1.5 },
   scroll: { paddingBottom: 24, gap: 16 },
-  weekStart: { ...Typography.bodySmall, color: Colors.stoneGrey, marginTop: 4 },
+  weekStart: { ...Typography.caption, color: Colors.inkDim, marginTop: 4 },
   daysCol: { gap: 10 },
   dayRow: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
@@ -86,14 +86,14 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.glass.whiteBorder,
   },
   dayRowRest: { opacity: 0.55 },
-  dayRowDone: { borderColor: Colors.crimson + '50' },
+  dayRowDone: { borderColor: Colors.accent + '50' },
   dayLabelCol: { width: 50, alignItems: 'flex-start' },
-  dayLabel: { ...Typography.label, color: Colors.stoneGrey },
-  dayDate: { ...Typography.statMedium, color: Colors.white, fontSize: 22 },
+  dayLabel: { ...Typography.label, color: Colors.inkDim },
+  dayDate: { ...Typography.stat, color: Colors.white, fontSize: 22 },
   dayInfoCol: { flex: 1 },
   dayFocus: { ...Typography.label, color: Colors.white, letterSpacing: 1 },
-  dayMeta: { ...Typography.bodySmall, color: Colors.stoneGrey, marginTop: 2 },
+  dayMeta: { ...Typography.caption, color: Colors.inkDim, marginTop: 2 },
   dayStatusCol: { width: 28, alignItems: 'flex-end' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  errorText: { ...Typography.bodySmall, color: Colors.stoneGrey },
+  errorText: { ...Typography.caption, color: Colors.inkDim },
 });

@@ -261,16 +261,14 @@ export default function SplashScreen() {
 
       {/* Top vignette */}
       <LinearGradient
-        colors={Colors.gradient.indexTopScrim}
-        locations={[0, 0.16, 0.32, 0.52]}
+        colors={Colors.gradient.arenaScrim}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
       />
 
       {/* Side vignette */}
       <LinearGradient
-        colors={Colors.gradient.indexEdgeDim}
-        locations={[0, 0.22, 0.78, 1.0]}
+        colors={Colors.gradient.arenaScrim}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFillObject}
@@ -279,8 +277,7 @@ export default function SplashScreen() {
 
       {/* Bottom dark gradient */}
       <LinearGradient
-        colors={Colors.gradient.indexBottomRise}
-        locations={[0.38, 0.58, 0.76, 1.0]}
+        colors={Colors.gradient.arenaScrim}
         style={StyleSheet.absoluteFillObject}
         pointerEvents="none"
       />
@@ -334,7 +331,7 @@ export default function SplashScreen() {
               transform: [{ translateX: headlineX }],
             }}
           >
-            <Text style={styles.headline}>{'FORGED\nIN IRON.'}</Text>
+            <Text style={styles.headline}>{'Forged\nin iron.'}</Text>
           </Animated.View>
 
           <Animated.View
@@ -345,7 +342,7 @@ export default function SplashScreen() {
             ]}
           >
             <LinearGradient
-              colors={Colors.gradient.shimmerPulse}
+              colors={Colors.gradient.arenaScrim}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={styles.headlineShimmer}
@@ -379,7 +376,7 @@ export default function SplashScreen() {
                 {/* Inner top-edge highlight stripe */}
                 <View style={styles.ctaTopHighlight} pointerEvents="none">
                   <LinearGradient
-                    colors={Colors.gradient.shimmerEdge}
+                    colors={Colors.gradient.arenaScrim}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 0, y: 1 }}
                     style={StyleSheet.absoluteFillObject}
@@ -413,7 +410,7 @@ export default function SplashScreen() {
                   pointerEvents="none"
                 >
                   <LinearGradient
-                    colors={Colors.gradient.shimmerShort}
+                    colors={Colors.gradient.arenaScrim}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.shimmer}
@@ -450,7 +447,7 @@ const styles = StyleSheet.create({
 
   particle: {
     position: 'absolute',
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
   },
 
   logoBlock: {
@@ -494,7 +491,7 @@ const styles = StyleSheet.create({
 
   goldRule: {
     height: 1,
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
     opacity: 0.6,
   },
 
@@ -502,7 +499,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: CARD_RADIUS,
     borderWidth: 1.5,
-    borderColor: Colors.glass.whiteMid,
+    borderColor: Colors.glass.whiteBorder,
     marginBottom: 12,
   },
 
@@ -524,7 +521,7 @@ const styles = StyleSheet.create({
   },
 
   ctaLabel: {
-    ...Typography.ctaLabelLarge,
+    ...Typography.button,
     color: Colors.white,
   },
 
@@ -561,7 +558,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   loginLabel: {
-    ...Typography.buttonSublabel,
+    ...Typography.bodySm,
     color: Colors.glass.whiteStrong,
   },
 });

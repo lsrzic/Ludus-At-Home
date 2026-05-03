@@ -93,7 +93,7 @@ function HeatmapCell({ state }: { state: CellState }) {
   if (state === 'frozen') {
     return (
       <View style={[heatmapStyles.cell, heatmapStyles.cellFrozen]}>
-        <Feather name="shield" size={6} color={Colors.gold} />
+        <Feather name="shield" size={6} color={Colors.accent} />
       </View>
     );
   }
@@ -113,16 +113,16 @@ const heatmapStyles = StyleSheet.create({
     backgroundColor: Colors.glass.whiteFill,
   },
   cellActive: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
     opacity: 0.7,
   },
   cellActiveStreak: {
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
   },
   cellFrozen: {
-    backgroundColor: 'rgba(255,192,3,0.10)',
+    backgroundColor: Colors.accentFaint,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
 });
 
@@ -257,24 +257,24 @@ export default function ProgressScreen() {
         {/* Streak hero + sub-stats */}
         <View style={styles.heroSection}>
           <View style={styles.streakHeroRow}>
-            <Feather name="zap" size={26} color={Colors.gold} />
+            <Feather name="zap" size={26} color={Colors.accent} />
             <Text style={styles.streakHero}>
-              {streak}-DAY STREAK
+              {streak}-day streak
             </Text>
           </View>
           {freezesAvailable > 0 && (
             <View style={styles.freezeBadge} accessibilityLabel={`${freezesAvailable} rest-day pass available`}>
-              <Feather name="shield" size={12} color={Colors.gold} />
+              <Feather name="shield" size={12} color={Colors.accent} />
               <Text style={styles.freezeBadgeText}>
-                {freezesAvailable} REST-DAY PASS{freezesAvailable === 1 ? '' : 'ES'} BANKED
+                {freezesAvailable} Rest-day pass{freezesAvailable === 1 ? '' : 'ES'} banked
               </Text>
             </View>
           )}
           <View style={styles.statsRow}>
             {[
-              { val: completedSessions, lbl: 'SESSIONS' },
-              { val: totalReps,         lbl: 'TOTAL REPS' },
-              { val: `${avgDuration}m`, lbl: 'AVG DURATION' },
+              { val: completedSessions, lbl: 'Sessions' },
+              { val: totalReps,         lbl: 'Total reps' },
+              { val: `${avgDuration}m`, lbl: 'Avg duration' },
             ].map((s, i) => (
               <React.Fragment key={i}>
                 {i > 0 && <View style={styles.statDivider} />}
@@ -296,12 +296,12 @@ export default function ProgressScreen() {
           <View style={styles.streakStats}>
             <View style={styles.streakStat}>
               <Text style={styles.streakStatValue}>{longestStreak}</Text>
-              <Text style={styles.streakStatLabel}>LONGEST STREAK</Text>
+              <Text style={styles.streakStatLabel}>Longest streak</Text>
             </View>
             <View style={styles.streakStatDivider} />
             <View style={styles.streakStat}>
               <Text style={styles.streakStatValue}>{streak}</Text>
-              <Text style={styles.streakStatLabel}>CURRENT STREAK</Text>
+              <Text style={styles.streakStatLabel}>Current streak</Text>
             </View>
           </View>
         </View>
@@ -310,7 +310,7 @@ export default function ProgressScreen() {
         <View style={styles.coachCard}>
           <View style={styles.coachAccent} />
           <View style={styles.coachContent}>
-            <Text style={styles.coachLabel}>COACH L</Text>
+            <Text style={styles.coachLabel}>Coach L</Text>
             {insightLoading ? (
               <View style={{ gap: 4, paddingTop: 4 }}>
                 <SkeletonLine width="100%" />
@@ -327,7 +327,7 @@ export default function ProgressScreen() {
 
         {/* Recent wins */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>RECENT WINS</Text>
+          <Text style={styles.sectionTitle}>Recent wins</Text>
           {recentWins.length > 0 ? (
             <View style={styles.winsList}>
               {recentWins.map((win, i) => (
@@ -344,19 +344,19 @@ export default function ProgressScreen() {
 
         {/* Today's focus */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>TODAY'S FOCUS</Text>
+          <Text style={styles.sectionTitle}>Today's focus</Text>
           <View style={styles.focusRow}>
             <View style={styles.focusCardPrimary}>
               <View style={styles.focusAccent} />
               <View style={styles.focusCardContent}>
-                <Text style={styles.focusCardLabel}>PRIMARY</Text>
+                <Text style={styles.focusCardLabel}>Primary</Text>
                 <Text style={styles.focusCardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   {primaryFocus}
                 </Text>
               </View>
             </View>
             <View style={styles.focusCardSecondary}>
-              <Text style={styles.focusCardLabel}>ALSO</Text>
+              <Text style={styles.focusCardLabel}>Also</Text>
               <Text style={styles.focusCardValueSmall} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {secondaryFocus}
               </Text>
@@ -399,8 +399,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   streakHero: {
-    ...Typography.statHero,
-    color: Colors.gold,
+    ...Typography.heading,
+    color: Colors.accent,
     lineHeight: 40,
   },
   freezeBadge: {
@@ -410,14 +410,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
-    backgroundColor: 'rgba(255,192,3,0.06)',
+    borderColor: Colors.accentDim,
+    backgroundColor: Colors.accentFaint,
   },
   freezeBadgeText: {
     ...Typography.label,
-    color: Colors.gold,
+    color: Colors.accent,
     fontSize: 10,
     letterSpacing: 1.4,
   },
@@ -431,14 +431,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statValue: {
-    ...Typography.statValue,
+    ...Typography.title,
     color: Colors.white,
     lineHeight: 26,
   },
   statLabel: {
-    ...Typography.labelTracked,
+    ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
   },
   statDivider: {
     width: 1,
@@ -471,13 +470,12 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   streakStatValue: {
-    ...Typography.statMedium,
-    color: Colors.gold,
+    ...Typography.stat,
+    color: Colors.accent,
   },
   streakStatLabel: {
-    ...Typography.labelLoose,
+    ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
   },
   streakStatDivider: {
     width: 1,
@@ -490,14 +488,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
     borderRadius: CARD_RADIUS,
     overflow: 'hidden',
     marginBottom: 20,
   },
   coachAccent: {
     width: 3,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
   },
   coachContent: {
     flex: 1,
@@ -507,12 +505,11 @@ const styles = StyleSheet.create({
   },
   coachLabel: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   coachInsight: {
-    ...Typography.bodyDetail,
-    color: Colors.glass.whiteSkeleton,
+    ...Typography.bodySm,
+    color: Colors.glass.whiteStrong,
     lineHeight: 22,
   },
 
@@ -524,7 +521,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
   },
 
   /* Recent wins */
@@ -537,18 +533,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   winBullet: {
-    ...Typography.bodyDetail,
-    color: Colors.gold,
+    ...Typography.bodySm,
+    color: Colors.accent,
     lineHeight: 22,
   },
   winText: {
     flex: 1,
-    ...Typography.bodyDetail,
-    color: Colors.glass.whiteDim,
+    ...Typography.bodySm,
+    color: Colors.glass.whiteStrong,
     lineHeight: 22,
   },
   emptyWins: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.muted,
     fontStyle: 'italic',
   },
@@ -570,7 +566,7 @@ const styles = StyleSheet.create({
   },
   focusAccent: {
     width: 3,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
   },
   focusCardContent: {
     flex: 1,
@@ -592,14 +588,13 @@ const styles = StyleSheet.create({
   focusCardLabel: {
     ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
   },
   focusCardValue: {
-    ...Typography.focusValue,
+    ...Typography.bodySm,
     color: Colors.white,
   },
   focusCardValueSmall: {
-    ...Typography.focusValueSm,
+    ...Typography.bodySm,
     color: Colors.white,
   },
 });

@@ -115,7 +115,7 @@ export default function CoachChatSheet({ visible, onClose, seedMessage }: Props)
           </View>
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Text style={styles.eyebrow}>COACH L</Text>
+              <Text style={styles.eyebrow}>Coach L</Text>
               <Text style={styles.title}>Ask your coach</Text>
             </View>
             <Pressable
@@ -152,7 +152,7 @@ export default function CoachChatSheet({ visible, onClose, seedMessage }: Props)
                 ]}
               >
                 {m.role === 'assistant' && (
-                  <Text style={styles.bubbleSpeaker}>COACH L</Text>
+                  <Text style={styles.bubbleSpeaker}>Coach L</Text>
                 )}
                 <Text
                   style={[
@@ -166,8 +166,8 @@ export default function CoachChatSheet({ visible, onClose, seedMessage }: Props)
             ))}
             {sending && (
               <View style={[styles.bubble, styles.bubbleCoach]}>
-                <Text style={styles.bubbleSpeaker}>COACH L</Text>
-                <ActivityIndicator color={Colors.gold} size="small" />
+                <Text style={styles.bubbleSpeaker}>Coach L</Text>
+                <ActivityIndicator color={Colors.accent} size="small" />
               </View>
             )}
             {errorText && <Text style={styles.errorText}>{errorText}</Text>}
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.glass.whiteMid,
+    backgroundColor: Colors.glass.whiteBorder,
   },
   header: {
     flexDirection: 'row',
@@ -247,8 +247,7 @@ const styles = StyleSheet.create({
   headerLeft: { gap: 4 },
   eyebrow: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   title: {
     ...Typography.heading,
@@ -273,7 +272,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   emptyHintText: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     color: Colors.muted,
     textAlign: 'center',
   },
@@ -289,7 +288,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: Colors.glass.whiteFill,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
   bubbleUser: {
     alignSelf: 'flex-end',
@@ -297,17 +296,16 @@ const styles = StyleSheet.create({
   },
   bubbleSpeaker: {
     ...Typography.label,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    color: Colors.accent,
   },
   bubbleText: {
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
     lineHeight: 20,
   },
-  bubbleTextCoach: { color: Colors.glass.whiteSkeleton },
+  bubbleTextCoach: { color: Colors.glass.whiteStrong },
   bubbleTextUser: { color: Colors.arenaBlack },
   errorText: {
-    ...Typography.bodySmall,
+    ...Typography.caption,
     color: Colors.danger,
     paddingHorizontal: 6,
   },
@@ -331,13 +329,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
     color: Colors.white,
-    ...Typography.bodyDetail,
+    ...Typography.bodySm,
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

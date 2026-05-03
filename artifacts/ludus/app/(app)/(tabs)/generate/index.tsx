@@ -24,9 +24,9 @@ import { useWorkout, formatPrescription } from '@/context/WorkoutContext';
 
 
 const CATEGORY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  strength: { label: 'STRENGTH', color: Colors.gold, bg: Colors.gold_dim2 },
-  cardio:   { label: 'CARDIO',   color: Colors.crimson, bg: Colors.crimson_dim },
-  hybrid:   { label: 'ALL-ROUND', color: Colors.muted, bg: Colors.glass.whiteFill },
+  strength: { label: 'Strength', color: Colors.accent, bg: Colors.accentDim },
+  cardio:   { label: 'Cardio',   color: Colors.accent, bg: Colors.accentDim },
+  hybrid:   { label: 'All-round', color: Colors.muted, bg: Colors.glass.whiteFill },
 };
 
 export default function GenerateScreen() {
@@ -159,10 +159,10 @@ export default function GenerateScreen() {
 
       {phase === 'error' && (
         <View style={styles.loadingContainer}>
-          <Text style={styles.forgingText}>FORGE FAILED</Text>
+          <Text style={styles.forgingText}>Forge failed</Text>
           <Text style={styles.forgingSub}>{errorMsg}</Text>
           <View style={{ marginTop: 24, width: '80%' }}>
-            <GoldButton label="TRY AGAIN" variant="primary" onPress={forge} />
+            <GoldButton label="Try again" variant="primary" onPress={forge} />
           </View>
         </View>
       )}
@@ -174,8 +174,8 @@ export default function GenerateScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.header}>
-              <Text style={styles.headerEyebrow}>TODAY'S SESSION</Text>
-              <Text style={styles.workoutName}>{workout.name.toUpperCase()}</Text>
+              <Text style={styles.headerEyebrow}>Today's session</Text>
+              <Text style={styles.workoutName}>{workout.name}</Text>
               <View style={styles.metaRow}>
                 <Text style={styles.metaItem}>{workout.rounds.length} ROUNDS</Text>
                 <View style={styles.metaDot} />
@@ -226,12 +226,12 @@ export default function GenerateScreen() {
 
             <View style={styles.actions}>
               <GoldButton
-                label="BEGIN SESSION"
+                label="Begin session"
                 variant="primary"
                 onPress={() => router.push('/workout')}
               />
               <GoldButton
-                label="SHUFFLE"
+                label="Shuffle"
                 variant="ghost"
                 onPress={forge}
               />
@@ -251,18 +251,18 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 28 },
   emberOrigin: { position: 'absolute', top: '42%', alignItems: 'center', justifyContent: 'center' },
   ember: { position: 'absolute', borderRadius: 2 },
-  ember1: { width: 4, height: 8, backgroundColor: Colors.crimson },
-  ember2: { width: 3, height: 6, backgroundColor: Colors.crimson },
-  ember3: { width: 3, height: 5, backgroundColor: Colors.ember },
+  ember1: { width: 4, height: 8, backgroundColor: Colors.accent },
+  ember2: { width: 3, height: 6, backgroundColor: Colors.accent },
+  ember3: { width: 3, height: 5, backgroundColor: Colors.accent },
   outerRing: {
     position: 'absolute', width: RING_SIZE + 60, height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2, borderWidth: 1,
-    borderColor: Colors.gold_border2, borderStyle: 'dashed', opacity: 1,
+    borderColor: Colors.accentDim, borderStyle: 'dashed', opacity: 1,
   },
   spinRingWrap: { width: RING_SIZE, height: RING_SIZE, alignItems: 'center', justifyContent: 'center' },
   spinRing: {
     width: RING_SIZE, height: RING_SIZE, borderRadius: RING_SIZE / 2,
-    borderWidth: 4, borderColor: Colors.gold,
+    borderWidth: 4, borderColor: Colors.accent,
     borderTopColor: 'transparent', borderRightColor: 'transparent',
   },
   ringCenter: {
@@ -270,19 +270,19 @@ const styles = StyleSheet.create({
     borderRadius: (RING_SIZE - 16) / 2, backgroundColor: Colors.arenaBlack,
     alignItems: 'center', justifyContent: 'center',
   },
-  ringCenterDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.gold },
-  forgingText: { ...Typography.heroTitle, color: Colors.gold, textAlign: 'center' },
-  forgingSub: { ...Typography.bodySmall, color: Colors.muted, textAlign: 'center', paddingHorizontal: 32 },
+  ringCenterDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Colors.accent },
+  forgingText: { ...Typography.heading, color: Colors.accent, textAlign: 'center' },
+  forgingSub: { ...Typography.caption, color: Colors.muted, textAlign: 'center', paddingHorizontal: 32 },
   reveal: { flex: 1 },
   revealScroll: { paddingHorizontal: H_PAD, paddingTop: 56, gap: 0 },
   header: { gap: 8, marginBottom: 24 },
-  headerEyebrow: { ...Typography.label, color: Colors.gold, textTransform: 'uppercase' },
-  workoutName: { ...Typography.heroTitle, color: Colors.white },
+  headerEyebrow: { ...Typography.label, color: Colors.accent },
+  workoutName: { ...Typography.heading, color: Colors.white },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
-  metaItem: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
-  metaDot: { width: 3, height: 3, borderRadius: 999, backgroundColor: Colors.glass.whiteMid },
+  metaItem: { ...Typography.label, color: Colors.muted },
+  metaDot: { width: 3, height: 3, borderRadius: 14, backgroundColor: Colors.glass.whiteBorder },
   divider: { height: 1, backgroundColor: Colors.glass.whiteFill, marginBottom: 20 },
-  sectionLabel: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase', marginBottom: 14 },
+  sectionLabel: { ...Typography.label, color: Colors.muted, marginBottom: 14 },
   exerciseList: { gap: 8, marginBottom: 28 },
   exerciseCard: {
     flexDirection: 'row', alignItems: 'center',
@@ -296,12 +296,12 @@ const styles = StyleSheet.create({
   thumb: { width: 88, height: 88 },
   thumbScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.glass.overlayLight },
   exerciseInfo: { flex: 1, gap: 4, paddingVertical: 14 },
-  exerciseName: { ...Typography.sectionTitle, color: Colors.white, lineHeight: 20 },
-  exerciseMetaText: { ...Typography.bodySmall, color: Colors.muted },
+  exerciseName: { ...Typography.label, color: Colors.white, lineHeight: 20 },
+  exerciseMetaText: { ...Typography.caption, color: Colors.muted },
   categoryBadge: {
     paddingHorizontal: 10, paddingVertical: 5,
     borderRadius: Radius.sm, borderWidth: 1, alignSelf: 'center',
   },
-  categoryBadgeText: { ...Typography.label, textTransform: 'uppercase' },
+  categoryBadgeText: { ...Typography.label },
   actions: { gap: 10 },
 });

@@ -48,7 +48,7 @@ export default function ProfileScreen() {
   const botPad = getBotPad(insets.bottom, { offset: 16, min: 24 });
 
   const displayName = profile?.name ?? 'Athlete';
-  const monogram = displayName.charAt(0).toUpperCase();
+  const monogram = displayName.charAt(0);
   const email = clerkUser?.primaryEmailAddress?.emailAddress ?? '—';
 
   const handleSignOut = () => {
@@ -194,7 +194,7 @@ export default function ProfileScreen() {
           >
             <Feather name="arrow-left" size={22} color={Colors.white} />
           </Pressable>
-          <Text style={styles.headerTitle}>PROFILE</Text>
+          <Text style={styles.headerTitle}>Profile</Text>
           <View style={{ width: 22 }} />
         </View>
 
@@ -204,7 +204,7 @@ export default function ProfileScreen() {
             <Text style={styles.avatarText}>{monogram}</Text>
           </View>
           <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-            {displayName.toUpperCase()}
+            {displayName}
           </Text>
           <Text style={styles.email} numberOfLines={1}>
             {email}
@@ -213,7 +213,7 @@ export default function ProfileScreen() {
 
         {/* Plan summary */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>YOUR PLAN</Text>
+          <Text style={styles.sectionLabel}>Your plan</Text>
           <View style={styles.card}>
             <Row label="Goal" value={profile?.primaryGoal ? GOAL_LABEL[profile.primaryGoal] ?? profile.primaryGoal : '—'} />
             <Divider />
@@ -225,7 +225,7 @@ export default function ProfileScreen() {
 
         {/* Actions */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>ACCOUNT</Text>
+          <Text style={styles.sectionLabel}>Account</Text>
           <View style={styles.card}>
             <ActionRow
               icon="edit-2"
@@ -288,7 +288,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>DANGER ZONE</Text>
+          <Text style={styles.sectionLabel}>Danger zone</Text>
           <View style={[styles.card, styles.cardDanger]}>
             <ActionRow
               icon="trash-2"
@@ -308,7 +308,7 @@ export default function ProfileScreen() {
       {deleteStep === 1 && (
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>DELETE ACCOUNT?</Text>
+            <Text style={styles.modalTitle}>Delete account?</Text>
             <Text style={styles.modalBody}>
               This permanently deletes your profile, training plan, and workout history. Your sign-in will also be removed. This cannot be undone.
             </Text>
@@ -318,13 +318,13 @@ export default function ProfileScreen() {
                 style={({ pressed }) => [styles.modalSecondary, pressed && { opacity: 0.7 }]}
                 onPress={() => { setDeleteStep(0); setError(null); }}
               >
-                <Text style={styles.modalSecondaryText}>CANCEL</Text>
+                <Text style={styles.modalSecondaryText}>Cancel</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [styles.modalDanger, pressed && { opacity: 0.85 }]}
                 onPress={() => { setDeleteConfirmText(''); setDeleteStep(2); }}
               >
-                <Text style={styles.modalDangerText}>CONTINUE</Text>
+                <Text style={styles.modalDangerText}>Continue</Text>
               </Pressable>
             </View>
           </View>
@@ -335,7 +335,7 @@ export default function ProfileScreen() {
       {deleteStep === 2 && (
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>TYPE DELETE TO CONFIRM</Text>
+            <Text style={styles.modalTitle}>Type delete to confirm</Text>
             <Text style={styles.modalBody}>
               We need to be sure. Type <Text style={styles.modalBodyEmph}>DELETE</Text> below to permanently remove your account.
             </Text>
@@ -356,7 +356,7 @@ export default function ProfileScreen() {
                 onPress={() => { setDeleteStep(0); setError(null); setDeleteConfirmText(''); }}
                 disabled={deleting}
               >
-                <Text style={styles.modalSecondaryText}>CANCEL</Text>
+                <Text style={styles.modalSecondaryText}>Cancel</Text>
               </Pressable>
               <Pressable
                 style={({ pressed }) => [
@@ -367,7 +367,7 @@ export default function ProfileScreen() {
                 onPress={handleConfirmDelete}
                 disabled={deleteConfirmText.trim().toUpperCase() !== 'DELETE' || deleting}
               >
-                <Text style={styles.modalDangerText}>{deleting ? 'DELETING…' : 'DELETE FOREVER'}</Text>
+                <Text style={styles.modalDangerText}>{deleting ? 'Deleting…' : 'Delete forever'}</Text>
               </Pressable>
             </View>
           </View>
@@ -380,7 +380,7 @@ export default function ProfileScreen() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.rowStatic}>
-      <Text style={styles.rowLabel}>{label.toUpperCase()}</Text>
+      <Text style={styles.rowLabel}>{label}</Text>
       <Text style={styles.rowValue} numberOfLines={1}>{value}</Text>
     </View>
   );
@@ -419,7 +419,7 @@ function ActionRow({
       </View>
     );
   }
-  const accent = danger ? Colors.danger : warning ? Colors.gold : Colors.white;
+  const accent = danger ? Colors.danger : warning ? Colors.accent : Colors.white;
   return (
     <Pressable
       onPress={onPress}
@@ -432,7 +432,7 @@ function ActionRow({
       <View style={{ flex: 1 }}>
         <Text style={[styles.actionLabel, { color: accent }]}>{label}</Text>
         {sublabel && (
-          <Text style={[styles.actionSublabel, warning && { color: Colors.gold }]}>{sublabel}</Text>
+          <Text style={[styles.actionSublabel, warning && { color: Colors.accent }]}>{sublabel}</Text>
         )}
       </View>
       <Feather name="chevron-right" size={18} color={Colors.muted} />
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  headerTitle: { ...Typography.sectionTitle, color: Colors.white },
+  headerTitle: { ...Typography.label, color: Colors.white },
   iconBtn: { padding: 4 },
 
   identity: { alignItems: 'center', gap: 8, marginTop: 8 },
@@ -580,17 +580,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   avatarText: {
-    ...Typography.heroTitle,
+    ...Typography.heading,
     color: Colors.white,
   },
   name: { ...Typography.heading, color: Colors.white },
-  email: { ...Typography.bodyDetail, color: Colors.muted },
+  email: { ...Typography.bodySm, color: Colors.muted },
 
   section: { gap: 10 },
   sectionLabel: {
     ...Typography.label,
     color: Colors.muted,
-    textTransform: 'uppercase',
   },
   card: {
     borderWidth: 1,
@@ -617,7 +616,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   rowLabel: { ...Typography.label, color: Colors.muted },
-  rowValue: { ...Typography.pillText, color: Colors.white, flexShrink: 1, textAlign: 'right' },
+  rowValue: { ...Typography.bodySm, color: Colors.white, flexShrink: 1, textAlign: 'right' },
 
   actionRow: {
     paddingHorizontal: 16,
@@ -626,8 +625,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
   },
-  actionLabel: { ...Typography.pillText, color: Colors.white },
-  actionSublabel: { ...Typography.bodySmall, color: Colors.muted, marginTop: 2 },
+  actionLabel: { ...Typography.bodySm, color: Colors.white },
+  actionSublabel: { ...Typography.caption, color: Colors.muted, marginTop: 2 },
 
   skeletonLineLg: {
     height: 14,
@@ -644,7 +643,7 @@ const styles = StyleSheet.create({
   },
 
   footnote: {
-    ...Typography.bodySmall,
+    ...Typography.caption,
     color: Colors.muted,
     textAlign: 'center',
     marginTop: -8,
@@ -667,9 +666,9 @@ const styles = StyleSheet.create({
     padding: 20,
     gap: 14,
   },
-  modalTitle: { ...Typography.sectionTitle, color: Colors.white },
-  modalBody: { ...Typography.bodyDetail, color: Colors.white, opacity: 0.85 },
-  modalBodyEmph: { color: Colors.danger, fontFamily: Typography.buttonLabel.fontFamily },
+  modalTitle: { ...Typography.label, color: Colors.white },
+  modalBody: { ...Typography.bodySm, color: Colors.white, opacity: 0.85 },
+  modalBodyEmph: { color: Colors.danger, fontFamily: Typography.button.fontFamily },
   modalInput: {
     backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
@@ -696,7 +695,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalSecondaryText: { ...Typography.buttonLabel, color: Colors.white },
+  modalSecondaryText: { ...Typography.button, color: Colors.white },
   modalDanger: {
     flex: 1,
     height: BTN_H,
@@ -706,5 +705,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   modalDangerDisabled: { opacity: 0.4 },
-  modalDangerText: { ...Typography.buttonLabelDanger, color: Colors.arenaBlack },
+  modalDangerText: { ...Typography.button, color: Colors.arenaBlack },
 });

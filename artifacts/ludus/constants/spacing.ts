@@ -1,6 +1,8 @@
 /**
  * Design tokens — spacing, radii, stroke weights, shadows, layout helpers.
- * 8pt grid scale; 4-step radius scale (sm/md/lg/pill).
+ * 8pt grid scale; tight 3-step radius scale (sm/md/lg) — pill is kept as
+ * an alias but resolves to `lg` so the entire app drops the
+ * pill-everywhere look in favour of soft rounded rectangles.
  */
 
 import { Platform } from 'react-native';
@@ -17,51 +19,49 @@ export const Spacing = {
 } as const;
 
 export const Radius = {
-  sm: 8,
-  md: 12,
+  sm: 10,
+  md: 14,
   lg: 16,
-  pill: 999,
+  pill: 16,
 } as const;
 
 /**
  * Stroke weights for SVG, dividers and accent rules.
- * Use these instead of hard-coded `strokeWidth={1|2|6|10}` so chart, ring and
- * card hairlines stay visually consistent.
  */
 export const Stroke = {
-  hair: 1,    // grid lines, fine borders
-  thin: 2,    // accent shapes (radar polygon)
-  med: 3,    // accent rules (heroAccent), bar fills
-  thick: 6,  // small ring (victory summary)
-  ring: 10,  // large readiness ring
+  hair: 1,
+  thin: 1.5,
+  med: 2,
+  thick: 4,
+  ring: 8,
 } as const;
 
 /* Page-level horizontal padding (8pt grid). */
-export const H_PAD = 20;
+export const H_PAD = 24;
 
 /* Standard tap-target height for primary buttons. */
-export const BTN_H = 56;
+export const BTN_H = 52;
 
-/* Legacy aliases — all snap to the 4-step Radius scale. */
-export const CARD_RADIUS = Radius.md;       // 12 — cards, image containers
-export const BTN_RADIUS_PILL = Radius.pill; // 999 — pill buttons
-export const BTN_RADIUS_RECT = Radius.md;   // 12 — rectangular buttons
-export const INPUT_RADIUS = Radius.pill;    // 999 — pill text inputs
-export const CHIP_RADIUS = Radius.sm;       // 8 — small chips, badges
-export const TAG_RADIUS = Radius.pill;      // 999 — option pills
+/* Legacy aliases — all snap to the rounded-rect Radius scale. */
+export const CARD_RADIUS = Radius.lg;       // 16 — cards, image containers
+export const BTN_RADIUS_PILL = Radius.md;   // 14 — primary CTA (no longer pill)
+export const BTN_RADIUS_RECT = Radius.md;   // 14 — rectangular buttons
+export const INPUT_RADIUS = Radius.md;      // 14 — text inputs
+export const CHIP_RADIUS = Radius.sm;       // 10 — small chips, badges
+export const TAG_RADIUS = Radius.sm;        // 10 — option pills
 
 export const SHADOW_CARD = {
-  boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.25)',
-  elevation: 3,
+  boxShadow: '0px 1px 0px rgba(0, 0, 0, 0.35)',
+  elevation: 0,
 } as const;
 
 export const SHADOW_SUBTLE = {
-  boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.18)',
-  elevation: 2,
+  boxShadow: '0px 1px 0px rgba(0, 0, 0, 0.25)',
+  elevation: 0,
 } as const;
 
-const WEB_TOP_PAD = 67;
-const WEB_BOT_PAD = 34;
+const WEB_TOP_PAD = 60;
+const WEB_BOT_PAD = 32;
 
 interface PadOpts {
   /** Extra spacing added on top of the safe-area inset (native only). */

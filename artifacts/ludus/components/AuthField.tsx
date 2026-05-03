@@ -16,7 +16,7 @@ export default function AuthField({ label, error, ...inputProps }: Props) {
       <Text style={styles.label}>{label}</Text>
       <TextInput
         {...inputProps}
-        placeholderTextColor={Colors.muted}
+        placeholderTextColor={Colors.inkMute}
         onFocus={(e) => {
           setFocused(true);
           inputProps.onFocus?.(e);
@@ -37,24 +37,28 @@ export default function AuthField({ label, error, ...inputProps }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 6 },
-  label: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
+  field: { gap: 8 },
+  label: {
+    ...Typography.label,
+    color: Colors.inkDim,
+  },
   input: {
-    backgroundColor: Colors.glass.baseFill,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
+    borderColor: Colors.border,
     borderRadius: Radius.md,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     color: Colors.white,
-    fontSize: 16,
+    fontSize: 15,
+    fontFamily: 'Inter_400Regular',
   },
   inputFocused: {
-    borderColor: Colors.gold,
-    backgroundColor: Colors.glass.whiteFill,
+    borderColor: Colors.accent,
+    backgroundColor: Colors.surface2,
   },
   inputError: {
-    borderColor: Colors.crimson,
+    borderColor: Colors.danger,
   },
-  error: { color: Colors.crimson, fontSize: 13 },
+  error: { color: Colors.danger, fontSize: 12, fontFamily: 'Inter_400Regular' },
 });

@@ -20,7 +20,7 @@ interface Props {
   size?: number;
 }
 
-const LABELS = ['POWER', 'ENGINE', 'RECOVERY', 'CONSISTENCY', 'MOBILITY'];
+const LABELS = ['Power', 'Engine', 'Recovery', 'Consistency', 'Mobility'];
 
 function pentagonPoints(cx: number, cy: number, r: number, startAngle = -90): string {
   return Array.from({ length: 5 }, (_, i) => {
@@ -83,8 +83,8 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
         })}
         <Polygon
           points={dataPoints(cx, cy, maxR, values)}
-          fill={Colors.crimson + '33'}
-          stroke={Colors.crimson}
+          fill={Colors.accent + '33'}
+          stroke={Colors.accent}
           strokeWidth={Stroke.thin}
         />
         {values.map((v, i) => {
@@ -96,7 +96,7 @@ export default function RadarChart({ metrics, size = 240 }: Props) {
               cx={cx + r * Math.cos(angle)}
               cy={cy + r * Math.sin(angle)}
               r={4}
-              fill={Colors.crimson}
+              fill={Colors.accent}
             />
           );
         })}
@@ -133,8 +133,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    ...Typography.tagSmall,
-    color: Colors.stoneGrey,
-    textTransform: 'uppercase',
+    ...Typography.label,
+    color: Colors.inkDim,
   },
 });

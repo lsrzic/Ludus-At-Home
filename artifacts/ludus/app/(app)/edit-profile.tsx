@@ -101,12 +101,12 @@ export default function EditProfileScreen() {
           >
             <Feather name="arrow-left" size={22} color={Colors.white} />
           </Pressable>
-          <Text style={styles.headerTitle}>EDIT PROFILE</Text>
+          <Text style={styles.headerTitle}>Edit profile</Text>
           <View style={{ width: 22 }} />
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.fieldLabel}>NAME</Text>
+          <Text style={styles.fieldLabel}>Name</Text>
           <TextInput
             style={styles.input}
             value={name}
@@ -118,7 +118,7 @@ export default function EditProfileScreen() {
           />
         </View>
 
-        <Group label="GOAL">
+        <Group label="Goal">
           {GOAL_OPTIONS.map(opt => (
             <PillOption
               key={opt.value}
@@ -129,7 +129,7 @@ export default function EditProfileScreen() {
           ))}
         </Group>
 
-        <Group label="FITNESS LEVEL">
+        <Group label="Fitness level">
           {LEVEL_OPTIONS.map(opt => (
             <PillOption
               key={opt.value}
@@ -140,7 +140,7 @@ export default function EditProfileScreen() {
           ))}
         </Group>
 
-        <Group label="EQUIPMENT">
+        <Group label="Equipment">
           {EQUIPMENT_OPTIONS.map(opt => (
             <PillOption
               key={opt.value}
@@ -155,7 +155,7 @@ export default function EditProfileScreen() {
 
         <View style={{ marginTop: 8 }}>
           <GoldButton
-            label={saving ? 'SAVING…' : 'SAVE CHANGES'}
+            label={saving ? 'Saving…' : 'Save changes'}
             variant="primary"
             onPress={handleSave}
             loading={saving}
@@ -189,7 +189,7 @@ function PillOption({ label, selected, onPress }: { label: string; selected: boo
       accessibilityState={{ selected }}
     >
       <Text style={[styles.pillText, selected && styles.pillTextSelected]}>{label}</Text>
-      {selected && <Feather name="check" size={16} color={Colors.crimson} />}
+      {selected && <Feather name="check" size={16} color={Colors.accent} />}
     </Pressable>
   );
 }
@@ -203,11 +203,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  headerTitle: { ...Typography.sectionTitle, color: Colors.white },
+  headerTitle: { ...Typography.label, color: Colors.white },
   iconBtn: { padding: 4 },
 
   field: { gap: 8 },
-  fieldLabel: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase' },
+  fieldLabel: { ...Typography.label, color: Colors.muted },
   input: {
     backgroundColor: Colors.glass.baseFill,
     borderWidth: 1,
@@ -226,18 +226,18 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: TAG_RADIUS,
     borderWidth: 1,
-    borderColor: Colors.glass.whiteMid,
+    borderColor: Colors.glass.whiteBorder,
     backgroundColor: Colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   pillSelected: {
-    borderColor: Colors.crimsonStrong,
-    backgroundColor: Colors.crimson_dim,
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accentDim,
   },
-  pillText: { ...Typography.pillText, color: Colors.white },
-  pillTextSelected: { color: Colors.crimson },
+  pillText: { ...Typography.bodySm, color: Colors.white },
+  pillTextSelected: { color: Colors.accent },
 
   errorText: { color: Colors.danger, fontSize: 13 },
 });

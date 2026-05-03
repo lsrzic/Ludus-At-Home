@@ -311,7 +311,7 @@ export default function WorkoutScreen() {
           />
           <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
           <LinearGradient
-            colors={Colors.gradient.heroScrimLight}
+            colors={Colors.gradient.heroScrim}
             locations={[0, 0.4, 0.85]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -327,7 +327,7 @@ export default function WorkoutScreen() {
 
             <View style={styles.readyTimerBlock}>
               <View style={styles.phasePill}>
-                <Text style={styles.phasePillText}>READY</Text>
+                <Text style={styles.phasePillText}>Ready</Text>
               </View>
               <Text style={styles.timer}>{`${Math.floor(workSecs / 60)}:00`}</Text>
               <Text style={styles.timerHint}>tap start to begin</Text>
@@ -352,10 +352,10 @@ export default function WorkoutScreen() {
                   </View>
                   <View style={styles.exerciseInfo}>
                     <Text style={styles.exerciseName} numberOfLines={1} ellipsizeMode="tail">
-                      {ex.name.toUpperCase()}
+                      {ex.name}
                     </Text>
                     <Text style={styles.exerciseCat} numberOfLines={1}>
-                      {ex.category.toUpperCase()}
+                      {ex.category}
                     </Text>
                   </View>
                   <Text style={styles.exerciseReps} numberOfLines={1}>{getRepCount(ex)}</Text>
@@ -365,7 +365,7 @@ export default function WorkoutScreen() {
 
             <View style={styles.controls}>
               <GoldButton
-                label="START"
+                label="Start"
                 variant="primary"
                 onPress={handleStart}
               />
@@ -393,7 +393,7 @@ export default function WorkoutScreen() {
                 resizeMode="cover"
               />
               <LinearGradient
-                colors={Colors.gradient.warmFadeMd}
+                colors={Colors.gradient.warmFade}
                 style={styles.heroGradient}
                 locations={[0, 0.5, 1]}
               />
@@ -404,7 +404,7 @@ export default function WorkoutScreen() {
                     <Feather name="zap" size={11} color={Colors.danger} style={{ marginRight: 4 }} />
                   )}
                   <Text style={[styles.phasePillText, isWarning && styles.phasePillTextWarning]}>
-                    {isWarning ? 'PUSH IT' : 'WORK'}
+                    {isWarning ? 'Push it' : 'Work'}
                   </Text>
                 </View>
                 <Text
@@ -421,7 +421,7 @@ export default function WorkoutScreen() {
                   adjustsFontSizeToFit
                   minimumFontScale={0.65}
                 >
-                  {activeExercise.name.toUpperCase()}
+                  {activeExercise.name}
                 </Text>
                 <Text style={styles.heroReps} numberOfLines={1}>{getRepCount(activeExercise)}</Text>
                 {activeExercise.scaler ? (
@@ -454,7 +454,7 @@ export default function WorkoutScreen() {
                   accessibilityLabel="Swap exercise"
                 >
                   <Feather name="refresh-cw" size={14} color={Colors.white} />
-                  <Text style={styles.miniBtnText}>SWAP</Text>
+                  <Text style={styles.miniBtnText}>Swap</Text>
                 </Pressable>
                 <Pressable
                   onPress={handleSkip}
@@ -463,25 +463,25 @@ export default function WorkoutScreen() {
                   accessibilityLabel="Skip exercise"
                 >
                   <Feather name="skip-forward" size={14} color={Colors.white} />
-                  <Text style={styles.miniBtnText}>SKIP</Text>
+                  <Text style={styles.miniBtnText}>Skip</Text>
                 </Pressable>
               </View>
               <View style={styles.controlRow}>
                 <GoldButton
-                  label={paused ? 'RESUME' : 'PAUSE'}
+                  label={paused ? 'Resume' : 'Pause'}
                   onPress={() => setPaused(p => !p)}
                   style={styles.pauseBtn}
                 />
                 {isLastExercise && currentRound >= totalRounds ? (
                   <GoldButton
-                    label="FINISH"
+                    label="Finish"
                     variant="danger"
                     onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound, currentExerciseIndex); finishWorkout(); }}
                     style={styles.nextBtn}
                   />
                 ) : (
                   <GoldButton
-                    label="NEXT MOVE"
+                    label="Next move"
                     variant="ghost"
                     onPress={handleNextMove}
                     style={styles.nextBtn}
@@ -515,7 +515,7 @@ export default function WorkoutScreen() {
             </>
           )}
           <LinearGradient
-            colors={Colors.gradient.heroScrimDeep}
+            colors={Colors.gradient.heroScrim}
             locations={[0, 0.5, 1]}
             style={StyleSheet.absoluteFillObject}
           />
@@ -531,15 +531,15 @@ export default function WorkoutScreen() {
 
             <View style={styles.restArea}>
               <View style={styles.phasePill}>
-                <Text style={[styles.phasePillText, { color: Colors.muted }]}>REST</Text>
+                <Text style={[styles.phasePillText, { color: Colors.muted }]}>Rest</Text>
               </View>
               <Text style={[styles.timer, styles.restTimer]}>{timerStr}</Text>
 
               {nextRoundFirstExercise && (
                 <View style={styles.nextUpBlock}>
-                  <Text style={styles.nextUpLabel}>NEXT UP</Text>
+                  <Text style={styles.nextUpLabel}>Next up</Text>
                   <View style={styles.nextUpAccent} />
-                  <Text style={styles.nextUpName}>{nextRoundFirstExercise.name.toUpperCase()}</Text>
+                  <Text style={styles.nextUpName}>{nextRoundFirstExercise.name}</Text>
                   <Text style={styles.nextUpReps}>{getRepCount(nextRoundFirstExercise)}</Text>
                 </View>
               )}
@@ -555,7 +555,7 @@ export default function WorkoutScreen() {
                     accessibilityLabel="Swap upcoming exercise"
                   >
                     <Feather name="refresh-cw" size={14} color={Colors.white} />
-                    <Text style={styles.miniBtnText}>SWAP</Text>
+                    <Text style={styles.miniBtnText}>Swap</Text>
                   </Pressable>
                   <Pressable
                     onPress={handleSkip}
@@ -564,26 +564,26 @@ export default function WorkoutScreen() {
                     accessibilityLabel="Skip upcoming exercise"
                   >
                     <Feather name="skip-forward" size={14} color={Colors.white} />
-                    <Text style={styles.miniBtnText}>SKIP</Text>
+                    <Text style={styles.miniBtnText}>Skip</Text>
                   </Pressable>
                 </View>
               )}
               <View style={styles.controlRow}>
                 <GoldButton
-                  label={paused ? 'RESUME' : 'PAUSE'}
+                  label={paused ? 'Resume' : 'Pause'}
                   onPress={() => setPaused(p => !p)}
                   style={styles.pauseBtn}
                 />
                 {currentRound < totalRounds ? (
                   <GoldButton
-                    label="NEXT ROUND"
+                    label="Next round"
                     variant="ghost"
                     onPress={handleNextRound}
                     style={styles.nextBtn}
                   />
                 ) : (
                   <GoldButton
-                    label="FINISH"
+                    label="Finish"
                     variant="danger"
                     onPress={finishWorkout}
                     style={styles.nextBtn}
@@ -603,17 +603,17 @@ const styles = StyleSheet.create({
   readyContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   progressArea: {},
   readyTimerBlock: { gap: 4 },
-  timer: { ...Typography.heroTimer, color: Colors.white },
+  timer: { ...Typography.display, color: Colors.white },
   restTimer: { color: Colors.muted },
-  timerHint: { ...Typography.timerHint, color: Colors.muted, marginTop: 4 },
+  timerHint: { ...Typography.caption, color: Colors.muted, marginTop: 4 },
   phasePill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center',
-    backgroundColor: Colors.glass.tintCrimson, borderWidth: 1,
-    borderColor: Colors.glass.activeCrimsonBorder, borderRadius: BTN_RADIUS_PILL,
+    backgroundColor: Colors.accentDim, borderWidth: 1,
+    borderColor: Colors.accent, borderRadius: BTN_RADIUS_PILL,
     paddingHorizontal: 14, paddingVertical: 5, marginBottom: 6,
   },
   phasePillWarning: { backgroundColor: Colors.warn.fill, borderColor: Colors.warn.border },
-  phasePillText: { ...Typography.tag, color: Colors.crimson, textTransform: 'uppercase' },
+  phasePillText: { ...Typography.label, color: Colors.accent },
   phasePillTextWarning: { color: Colors.danger },
   exerciseArea: { flex: 1 },
   exerciseContent: { gap: 8 },
@@ -623,14 +623,14 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.glass.borderSubtle,
     overflow: 'hidden', gap: 12, paddingRight: 14,
   },
-  exerciseAccent: { width: 3, alignSelf: 'stretch', backgroundColor: Colors.crimson, opacity: 0.70 },
+  exerciseAccent: { width: 3, alignSelf: 'stretch', backgroundColor: Colors.accent, opacity: 0.70 },
   thumbWrap: { width: 64, height: 64, flexShrink: 0 },
   thumb: { width: 64, height: 64 },
   thumbScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: Colors.glass.overlayLight },
   exerciseInfo: { flex: 1, gap: 3, paddingVertical: 12 },
-  exerciseName: { ...Typography.exerciseName, color: Colors.white, lineHeight: 18 },
-  exerciseCat: { ...Typography.exerciseCat, color: Colors.muted, textTransform: 'uppercase' },
-  exerciseReps: { ...Typography.exerciseRepsSm, color: Colors.muted },
+  exerciseName: { ...Typography.bodySm, color: Colors.white, lineHeight: 18 },
+  exerciseCat: { ...Typography.label, color: Colors.muted },
+  exerciseReps: { ...Typography.bodySm, color: Colors.muted },
   workContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   heroContainer: {
     flex: 1, borderRadius: Radius.lg, overflow: 'hidden',
@@ -639,22 +639,22 @@ const styles = StyleSheet.create({
   heroImage: { width: '100%', height: '100%' },
   heroGradient: { position: 'absolute', bottom: 0, left: 0, right: 0, height: '70%' },
   heroOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, gap: 4 },
-  heroTimer: { ...Typography.heroTimer72, color: Colors.white },
-  timerWarning: { color: Colors.crimson },
-  heroExerciseName: { ...Typography.heroExerciseName, color: Colors.white },
-  heroReps: { ...Typography.heroRepsNum, color: Colors.crimson },
-  heroScaler: { ...Typography.heroScaler, color: Colors.muted, marginTop: 2 },
+  heroTimer: { ...Typography.heroNumber, color: Colors.white },
+  timerWarning: { color: Colors.accent },
+  heroExerciseName: { ...Typography.title, color: Colors.white },
+  heroReps: { ...Typography.title, color: Colors.accent },
+  heroScaler: { ...Typography.caption, color: Colors.muted, marginTop: 2 },
   dotsRow: { flexDirection: 'row', gap: 6, justifyContent: 'center', paddingVertical: 2 },
   dot: { width: 6, height: 4, borderRadius: 2, backgroundColor: Colors.border },
-  dotActive: { backgroundColor: Colors.crimson, width: 20 },
-  dotDone: { backgroundColor: Colors.stoneGrey },
+  dotActive: { backgroundColor: Colors.accent, width: 20 },
+  dotDone: { backgroundColor: Colors.inkDim },
   restContent: { flex: 1, paddingHorizontal: H_PAD, gap: 16 },
   restArea: { flex: 1, alignItems: 'flex-start', paddingVertical: 4 },
   nextUpBlock: { marginTop: 28, gap: 6 },
-  nextUpLabel: { ...Typography.label, color: Colors.muted, textTransform: 'uppercase', marginBottom: 4 },
-  nextUpAccent: { width: 32, height: 2, backgroundColor: Colors.gold, borderRadius: 1, marginBottom: 8 },
-  nextUpName: { ...Typography.statNextUp, color: Colors.white },
-  nextUpReps: { ...Typography.statSmall, color: Colors.gold, marginTop: 4 },
+  nextUpLabel: { ...Typography.label, color: Colors.muted, marginBottom: 4 },
+  nextUpAccent: { width: 32, height: 2, backgroundColor: Colors.accent, borderRadius: 1, marginBottom: 8 },
+  nextUpName: { ...Typography.stat, color: Colors.white },
+  nextUpReps: { ...Typography.bodySm, color: Colors.accent, marginTop: 4 },
   controls: { gap: 10 },
   controlRow: { flexDirection: 'row', gap: 10 },
   pauseBtn: { flex: 1 },
@@ -668,6 +668,6 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: Colors.glass.borderSubtle,
     minHeight: 40,
   },
-  miniBtnPressed: { opacity: 0.7, borderColor: Colors.gold },
-  miniBtnText: { ...Typography.tag, color: Colors.white, letterSpacing: 1 },
+  miniBtnPressed: { opacity: 0.7, borderColor: Colors.accent },
+  miniBtnText: { ...Typography.label, color: Colors.white, letterSpacing: 1 },
 });

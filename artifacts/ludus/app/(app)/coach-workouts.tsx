@@ -52,12 +52,12 @@ export default function CoachWorkoutsScreen() {
           <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
             <Feather name="arrow-left" size={22} color={Colors.white} />
           </Pressable>
-          <Text style={styles.headerTitle}>COACH'S CORNER</Text>
+          <Text style={styles.headerTitle}>Coach's corner</Text>
           <View style={{ width: 38 }} />
         </View>
         <View style={styles.gate}>
-          <Feather name="lock" size={28} color={Colors.gold} />
-          <Text style={styles.gateTitle}>COACH ONLY</Text>
+          <Feather name="lock" size={28} color={Colors.accent} />
+          <Text style={styles.gateTitle}>Coach only</Text>
           <Text style={styles.gateBody}>
             This area is for verified Ludus coaches. If you should have access, contact support.
           </Text>
@@ -140,7 +140,7 @@ export default function CoachWorkoutsScreen() {
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={12}>
           <Feather name="arrow-left" size={22} color={Colors.white} />
         </Pressable>
-        <Text style={styles.headerTitle}>COACH'S CORNER</Text>
+        <Text style={styles.headerTitle}>Coach's corner</Text>
         <Pressable
           onPress={() =>
             router.push({ pathname: '/workout-creator', params: { scope: 'coach' } } as never)
@@ -149,7 +149,7 @@ export default function CoachWorkoutsScreen() {
           hitSlop={12}
           accessibilityLabel="New coach set"
         >
-          <Feather name="plus" size={22} color={Colors.gold} />
+          <Feather name="plus" size={22} color={Colors.accent} />
         </Pressable>
       </View>
 
@@ -163,13 +163,13 @@ export default function CoachWorkoutsScreen() {
         </Text>
 
         {list.isLoading && (
-          <View style={styles.spinner}><ActivityIndicator color={Colors.gold} /></View>
+          <View style={styles.spinner}><ActivityIndicator color={Colors.accent} /></View>
         )}
 
         {!list.isLoading && sets.length === 0 && (
           <View style={styles.empty}>
             <Feather name="feather" size={28} color={Colors.muted} />
-            <Text style={styles.emptyTitle}>NO COACH SETS YET</Text>
+            <Text style={styles.emptyTitle}>No coach sets yet</Text>
             <Text style={styles.emptyBody}>Tap + to author your first cued Set.</Text>
           </View>
         )}
@@ -180,7 +180,7 @@ export default function CoachWorkoutsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardName} numberOfLines={1}>{s.name}</Text>
                 <Text style={styles.cardMeta}>
-                  {s.format.toUpperCase()} · {s.outcome.toUpperCase()} · {s.level.toUpperCase()}
+                  {s.format} · {s.outcome} · {s.level}
                 </Text>
               </View>
               <Pressable
@@ -189,7 +189,7 @@ export default function CoachWorkoutsScreen() {
                 accessibilityLabel={s.published ? 'Unpublish' : 'Publish'}
               >
                 <Text style={[styles.pillText, s.published ? styles.pillTextOn : styles.pillTextOff]}>
-                  {s.published ? 'PUBLISHED' : 'DRAFT · TAP TO PUBLISH'}
+                  {s.published ? 'Published' : 'Draft · tap to publish'}
                 </Text>
               </Pressable>
             </View>
@@ -199,7 +199,7 @@ export default function CoachWorkoutsScreen() {
             <View style={styles.cardActions}>
               <Pressable style={styles.runBtn} onPress={() => onRun(s)}>
                 <Feather name="play" size={14} color={Colors.arenaBlack} />
-                <Text style={styles.runBtnText}>RUN</Text>
+                <Text style={styles.runBtnText}>Run</Text>
               </Pressable>
               <Pressable
                 style={styles.editBtn}
@@ -211,10 +211,10 @@ export default function CoachWorkoutsScreen() {
                 }
               >
                 <Feather name="edit-2" size={14} color={Colors.white} />
-                <Text style={styles.editBtnText}>EDIT</Text>
+                <Text style={styles.editBtnText}>Edit</Text>
               </Pressable>
               <Pressable style={styles.dupBtn} onPress={() => onDuplicate(s)} accessibilityLabel="Duplicate">
-                <Feather name="copy" size={14} color={Colors.gold} />
+                <Feather name="copy" size={14} color={Colors.accent} />
               </Pressable>
               <Pressable style={styles.delBtn} onPress={() => onDelete(s)} accessibilityLabel="Delete">
                 <Feather name="trash-2" size={14} color={Colors.danger} />
@@ -239,11 +239,11 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8 },
   headerTitle: { ...Typography.heading, color: Colors.white, fontSize: 18 },
   scroll: { paddingHorizontal: H_PAD, gap: 12 },
-  helper: { ...Typography.bodyDetail, color: Colors.muted, marginBottom: 8 },
+  helper: { ...Typography.bodySm, color: Colors.muted, marginBottom: 8 },
   spinner: { alignItems: 'center', paddingVertical: 32 },
   empty: { alignItems: 'center', paddingVertical: 40, gap: 8 },
   emptyTitle: { ...Typography.label, color: Colors.muted, letterSpacing: 1.5 },
-  emptyBody: { ...Typography.bodyDetail, color: Colors.muted },
+  emptyBody: { ...Typography.bodySm, color: Colors.muted },
   card: {
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
@@ -254,13 +254,13 @@ const styles = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   cardName: { ...Typography.heading, color: Colors.white, fontSize: 16 },
-  cardMeta: { ...Typography.label, color: Colors.gold, marginTop: 2 },
-  cardEx: { ...Typography.bodyDetail, color: Colors.glass.whiteSoft },
-  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1 },
-  pillOn: { backgroundColor: Colors.gold_dim, borderColor: Colors.gold_border2 },
+  cardMeta: { ...Typography.label, color: Colors.accent, marginTop: 2 },
+  cardEx: { ...Typography.bodySm, color: Colors.glass.whiteStrong },
+  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, borderWidth: 1 },
+  pillOn: { backgroundColor: Colors.accentDim, borderColor: Colors.accentDim },
   pillOff: { backgroundColor: 'transparent', borderColor: Colors.glass.whiteBorder },
   pillText: { ...Typography.label, fontSize: 10, letterSpacing: 1.4 },
-  pillTextOn: { color: Colors.gold },
+  pillTextOn: { color: Colors.accent },
   pillTextOff: { color: Colors.muted },
   cardActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
   runBtn: {
@@ -269,9 +269,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: Colors.gold,
+    backgroundColor: Colors.accent,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 14,
   },
   runBtnText: { ...Typography.label, color: Colors.arenaBlack, letterSpacing: 1.5 },
   editBtn: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.whiteBorder,
   },
@@ -289,19 +289,19 @@ const styles = StyleSheet.create({
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.gold_border,
+    borderColor: Colors.accentDim,
   },
   delBtn: {
     width: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 999,
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.glass.dangerBorder,
   },
   gate: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, padding: H_PAD },
-  gateTitle: { ...Typography.heading, color: Colors.gold, letterSpacing: 2 },
-  gateBody: { ...Typography.bodyDetail, color: Colors.muted, textAlign: 'center' },
+  gateTitle: { ...Typography.heading, color: Colors.accent, letterSpacing: 2 },
+  gateBody: { ...Typography.bodySm, color: Colors.muted, textAlign: 'center' },
 });

@@ -117,7 +117,7 @@ function BurstParticle({ index, total }: { index: number; total: number }) {
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: Colors.crimson,
+        backgroundColor: Colors.accent,
         opacity,
         transform: [{ translateX: x }, { translateY: y }, { scale }],
       }}
@@ -232,7 +232,7 @@ export default function PlanReadyScreen() {
 
               <View style={styles.ringCenter}>
                 <View style={styles.iconInner}>
-                  <Feather name="zap" size={32} color={Colors.gold} />
+                  <Feather name="zap" size={32} color={Colors.accent} />
                 </View>
               </View>
 
@@ -241,7 +241,7 @@ export default function PlanReadyScreen() {
                   <Particle
                     key={i}
                     delay={i * 180}
-                    color={i % 2 === 0 ? Colors.crimson : Colors.ember}
+                    color={i % 2 === 0 ? Colors.accent : Colors.accent}
                   />
                 ))}
               </View>
@@ -274,7 +274,7 @@ export default function PlanReadyScreen() {
               <Animated.View style={[styles.completeRingOuter, { opacity: innerGlowAnim }]} />
               <Animated.View style={[styles.completeRingMiddle, { opacity: innerGlowAnim }]} />
 
-              {/* Crimson circle with logo */}
+              {/* Accent circle with logo */}
               <View style={styles.completeCircle}>
                 <View style={styles.completeCircleFill}>
                   <Image
@@ -295,8 +295,8 @@ export default function PlanReadyScreen() {
             </View>
 
             <Animated.View style={[styles.completeTextBlock, { opacity: titleAnim, transform: [{ scale: titleScale }] }]}>
-              <Text style={styles.completeLabel}>YOUR PLAN</Text>
-              <Text style={styles.completeLabelBold}>IS COMPLETE</Text>
+              <Text style={styles.completeLabel}>Your plan</Text>
+              <Text style={styles.completeLabelBold}>Is complete</Text>
             </Animated.View>
 
             <Animated.Text style={[styles.completeSub, { opacity: subtitleAnim }]}>
@@ -315,9 +315,9 @@ export default function PlanReadyScreen() {
                   {Platform.OS !== 'web' ? (
                     <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFillObject} />
                   ) : (
-                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.parchment.bgDark }]} />
+                    <View style={[StyleSheet.absoluteFillObject, { backgroundColor: Colors.surface }]} />
                   )}
-                  <Text style={styles.ctaText}>CLAIM YOUR 7 DAYS FREE</Text>
+                  <Text style={styles.ctaText}>Claim your 7 days free</Text>
                 </View>
               </Pressable>
 
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   flash: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
     zIndex: 10,
     pointerEvents: 'none',
   },
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE + 60,
     borderRadius: (RING_SIZE + 60) / 2,
     borderWidth: 1,
-    borderColor: Colors.parchment.borderDim,
+    borderColor: Colors.border,
     borderStyle: 'dashed',
     opacity: 1,
   },
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     borderRadius: RING_SIZE / 2,
     borderWidth: 4,
-    borderColor: Colors.parchment.borderStrong,
+    borderColor: Colors.accentDim,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
   },
@@ -403,16 +403,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconText: {
-    ...Typography.iconEmoji,
-  },
   textBlock: {
     alignItems: 'center',
     paddingHorizontal: H_PAD,
   },
   writingLabel: {
-    ...Typography.statSection,
-    color: Colors.crimson,
+    ...Typography.label,
+    color: Colors.accent,
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -425,13 +422,12 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.crimson,
+    backgroundColor: Colors.accent,
   },
   writingSub: {
-    ...Typography.writingSub,
-    color: Colors.stoneGrey,
+    ...Typography.caption,
+    color: Colors.inkDim,
     textAlign: 'center',
-    textTransform: 'uppercase',
   },
   particleOrigin: {
     position: 'absolute',
@@ -458,7 +454,7 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 80,
     borderRadius: (COMPLETE_RING + 80) / 2,
     borderWidth: 1,
-    borderColor: Colors.parchment.borderDim,
+    borderColor: Colors.border,
     opacity: 1,
   },
   completeRingMiddle: {
@@ -467,7 +463,7 @@ const styles = StyleSheet.create({
     height: COMPLETE_RING + 40,
     borderRadius: (COMPLETE_RING + 40) / 2,
     borderWidth: 1.5,
-    borderColor: Colors.parchment.borderMid,
+    borderColor: Colors.accentDim,
     opacity: 1,
   },
   completeCircle: {
@@ -476,11 +472,11 @@ const styles = StyleSheet.create({
     borderRadius: COMPLETE_RING / 2,
     overflow: 'hidden',
     borderWidth: 1.5,
-    borderColor: Colors.parchment.borderBright,
+    borderColor: Colors.accent,
   },
   completeCircleFill: {
     flex: 1,
-    backgroundColor: Colors.parchment.bgDeep,
+    backgroundColor: Colors.arenaBlack,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -499,18 +495,18 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   completeLabel: {
-    ...Typography.completeLabel,
+    ...Typography.title,
     color: Colors.white,
     textAlign: 'center',
   },
   completeLabelBold: {
-    ...Typography.completeLabelBold,
-    color: Colors.crimson,
+    ...Typography.heading,
+    color: Colors.accent,
     textAlign: 'center',
   },
   completeSub: {
-    ...Typography.buttonSublabel,
-    color: Colors.stoneGrey,
+    ...Typography.bodySm,
+    color: Colors.inkDim,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 40,
@@ -526,28 +522,27 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: Radius.md,
     borderWidth: 1.5,
-    borderColor: Colors.parchment.borderBright,
+    borderColor: Colors.accent,
     overflow: 'hidden',
   },
   ctaBody: {
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.parchment.bgDeeper,
+    backgroundColor: Colors.surface,
     borderRadius: Radius.md,
     overflow: 'hidden',
   },
   ctaText: {
-    ...Typography.ctaTextGold,
-    color: Colors.gold,
-    textTransform: 'uppercase',
+    ...Typography.button,
+    color: Colors.accent,
   },
   skipBtn: {
     paddingVertical: 8,
   },
   skipText: {
-    ...Typography.buttonSublabel,
-    color: Colors.stoneGrey,
+    ...Typography.bodySm,
+    color: Colors.inkDim,
     textDecorationLine: 'underline',
   },
   cornerAccentTL: {
@@ -558,7 +553,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderTopWidth: 2,
     borderLeftWidth: 2,
-    borderColor: Colors.crimson,
+    borderColor: Colors.accent,
     opacity: 0.3,
   },
   cornerAccentBR: {
@@ -569,7 +564,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderBottomWidth: 2,
     borderRightWidth: 2,
-    borderColor: Colors.crimson,
+    borderColor: Colors.accent,
     opacity: 0.3,
   },
 });
