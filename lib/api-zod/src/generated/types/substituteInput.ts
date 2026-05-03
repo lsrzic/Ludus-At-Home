@@ -8,4 +8,6 @@
 
 export interface SubstituteInput {
   exerciseId: string;
+  /** Specific replacement to apply. If omitted, server picks the best candidate. */
+  replacementId?: string;
 }

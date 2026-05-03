@@ -507,8 +507,20 @@ export function findSubstitute(
   ctx: UserContext,
   excludeIds: string[] = [],
 ): ExerciseDef | undefined {
+  return findSubstitutes(exerciseId, ctx, excludeIds, 1)[0];
+}
+
+// Returns up to `limit` ranked alternatives suitable to swap in for
+// `exerciseId`. Same scoring as findSubstitute but exposes more options for
+// the in-workout swap sheet.
+export function findSubstitutes(
+  exerciseId: string,
+  ctx: UserContext,
+  excludeIds: string[] = [],
+  limit = 3,
+): ExerciseDef[] {
   const original = getExercise(exerciseId);
-  if (!original) return undefined;
+  if (!original) return [];
   const candidates = EXERCISES.filter((e) => {
     if (e.id === exerciseId) return false;
     if (excludeIds.includes(e.id)) return false;
@@ -516,12 +528,11 @@ export function findSubstitute(
     if (Math.abs(e.difficulty - original.difficulty) > 1) return false;
     return e.equipment.some((eq) => eq === "bodyweight" || ctx.equipment.includes(eq));
   });
-  if (candidates.length === 0) return undefined;
-  // Prefer ones not seen recently
+  if (candidates.length === 0) return [];
   const ranked = candidates
     .map((c) => ({ c, score: varietyScore(c, ctx.recentSessions) + (c.difficulty - original.difficulty) ** 2 }))
     .sort((a, b) => a.score - b.score);
-  return ranked[0]?.c;
+  return ranked.slice(0, Math.max(1, limit)).map((r) => r.c);
 }
 
 // ─── Onboarding mappers (server-authoritative) ──────────────────────────────

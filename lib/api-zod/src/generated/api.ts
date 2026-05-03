@@ -244,6 +244,8 @@ export const CompleteSessionParams = zod.object({
 
 export const completeSessionBodyRpeMax = 10;
 
+export const completeSessionBodyResultsItemRoundNumberMax = 50;
+
 export const CompleteSessionBody = zod.object({
   totalRounds: zod.number(),
   totalReps: zod.number(),
@@ -253,8 +255,28 @@ export const CompleteSessionBody = zod.object({
   results: zod.array(
     zod.object({
       exerciseId: zod.string(),
+      roundNumber: zod
+        .number()
+        .min(1)
+        .max(completeSessionBodyResultsItemRoundNumberMax)
+        .optional()
+        .describe(
+          "The round (1-indexed) this result belongs to. When omitted the server applies the result across all rounds containing the exercise (legacy behavior).",
+        ),
       completedReps: zod.number(),
       loadKg: zod.number().optional(),
+      skipped: zod
+        .boolean()
+        .optional()
+        .describe(
+          "True if the user explicitly skipped this exercise during the session.",
+        ),
+      substitutedFor: zod
+        .string()
+        .optional()
+        .describe(
+          "Original exercise id that this entry replaced via in-workout swap.",
+        ),
     }),
   ),
 });
@@ -323,12 +345,48 @@ export const SessionFeedbackResponse = zod.object({
   feedback: zod.enum(["too_hard", "just_right", "too_easy"]).optional(),
 });
 
+/**
+ * @summary Preview alternative exercises for the current movement
+ */
+export const GetSubstituteOptionsParams = zod.object({
+  id: zod.coerce.string(),
+  exerciseId: zod.coerce.string(),
+});
+
+export const GetSubstituteOptionsResponse = zod.object({
+  originalId: zod.string(),
+  alternatives: zod.array(
+    zod.object({
+      id: zod.string(),
+      name: zod.string(),
+      category: zod.string(),
+      equipment: zod.array(zod.string()),
+      difficulty: zod.number(),
+      isCompound: zod.boolean(),
+      imageUrl: zod.string().optional(),
+      scaler: zod.string().optional(),
+      prescription: zod.object({
+        reps: zod.number(),
+        unit: zod.enum(["reps", "sec", "m", "each"]),
+        loadKg: zod.number().nullish(),
+        notes: zod.string().optional(),
+      }),
+    }),
+  ),
+});
+
 export const SubstituteExerciseParams = zod.object({
   id: zod.coerce.string(),
 });
 
 export const SubstituteExerciseBody = zod.object({
   exerciseId: zod.string(),
+  replacementId: zod
+    .string()
+    .optional()
+    .describe(
+      "Specific replacement to apply. If omitted, server picks the best candidate.",
+    ),
 });
 
 export const SubstituteExerciseResponse = zod.object({

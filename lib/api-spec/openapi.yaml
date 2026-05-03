@@ -202,6 +202,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/Session"
 
+  /sessions/{id}/substitute-options/{exerciseId}:
+    get:
+      operationId: getSubstituteOptions
+      tags: [sessions]
+      summary: Preview alternative exercises for the current movement
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - in: path
+          name: exerciseId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Candidate replacements (may be empty)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubstituteOptions"
+
   /sessions/{id}/substitute:
     post:
       operationId: substituteExercise
@@ -952,10 +972,21 @@ components:
       properties:
         exerciseId:
           type: string
+        roundNumber:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: The round (1-indexed) this result belongs to. When omitted the server applies the result across all rounds containing the exercise (legacy behavior).
         completedReps:
           type: integer
         loadKg:
           type: number
+        skipped:
+          type: boolean
+          description: True if the user explicitly skipped this exercise during the session.
+        substitutedFor:
+          type: string
+          description: Original exercise id that this entry replaced via in-workout swap.
 
     CompleteSessionInput:
       type: object
@@ -1033,6 +1064,9 @@ components:
       properties:
         exerciseId:
           type: string
+        replacementId:
+          type: string
+          description: Specific replacement to apply. If omitted, server picks the best candidate.
 
     SubstituteResult:
       type: object
@@ -1042,6 +1076,17 @@ components:
           type: string
         replacement:
           $ref: "#/components/schemas/Exercise"
+
+    SubstituteOptions:
+      type: object
+      required: [originalId, alternatives]
+      properties:
+        originalId:
+          type: string
+        alternatives:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
 
     Session:
       type: object

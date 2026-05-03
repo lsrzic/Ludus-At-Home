@@ -14,8 +14,10 @@ import { H_PAD, CARD_RADIUS, BTN_RADIUS_PILL, Radius, getTopPad, getBotPad } fro
 import { Feather } from '@expo/vector-icons';
 import RoundProgressBar from '@/components/RoundProgressBar';
 import GoldButton from '@/components/GoldButton';
+import SwapSheet from '@/components/SwapSheet';
 import { useUser } from '@/context/UserContext';
 import { useWorkout, formatPrescription, type WorkoutExercise } from '@/context/WorkoutContext';
+import type { Exercise as ApiExercise } from '@workspace/api-client-react';
 
 
 type Phase = 'ready' | 'work' | 'rest' | 'done';
@@ -24,7 +26,7 @@ export default function WorkoutScreen() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { workout, setLastCompleted } = useWorkout();
+  const { workout, setWorkout, setLastCompleted } = useWorkout();
   const { addWorkoutHistory, profile } = useUser();
 
   const [phase, setPhase] = useState<Phase>('ready');
@@ -32,14 +34,21 @@ export default function WorkoutScreen() {
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(workout?.workSeconds ?? 240);
   const [paused, setPaused] = useState(false);
+  const [swapOpen, setSwapOpen] = useState(false);
   // Source of truth for completion totals lives in refs so that finishWorkout()
   // and the timer callback never read stale React state.
   const totalRepsRef = useRef(0);
   const [, setTotalRepsView] = useState(0); // forces re-render only when needed
-  // Per-exercise actual completed reps. Keyed by exerciseId; sum across rounds.
-  const resultsRef = useRef<Map<string, { completedReps: number; loadKg?: number }>>(new Map());
-  // Dedup key per (round, exerciseId) so the timer-expiry sweep cannot
-  // double-count exercises the user already advanced through manually.
+  // Per-(round, slot) actual completed reps. Keyed by `${round}:${slot}` so
+  // the same exercise appearing across multiple rounds keeps independent
+  // records — skipping it in round 2 must not wipe a completion in round 1.
+  const resultsRef = useRef<Map<string, { exerciseId: string; roundNumber: number; completedReps: number; loadKg?: number; skipped?: boolean; substitutedFor?: string }>>(new Map());
+  // Maps a current exercise id to the *true original* id it was substituted
+  // for (chasing chains: X→X'→Y collapses to Y→X). Used to stamp
+  // substitutedFor on every record of the replacement, in any round.
+  const substitutionOriginRef = useRef<Map<string, string>>(new Map());
+  // Dedup key per (round, slot) so the timer-expiry sweep cannot
+  // double-count slots the user already advanced through manually.
   const recordedRef = useRef<Set<string>>(new Set());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -66,17 +75,35 @@ export default function WorkoutScreen() {
     }
   }, []);
 
-  const recordExercise = useCallback((ex: WorkoutExercise, roundNum: number) => {
-    const key = `${roundNum}:${ex.id}`;
-    if (recordedRef.current.has(key)) return; // dedupe per round visit
+  const recordExercise = useCallback((ex: WorkoutExercise, roundNum: number, slot: number) => {
+    const key = `${roundNum}:${slot}`;
+    if (recordedRef.current.has(key)) return; // dedupe per (round, slot)
     recordedRef.current.add(key);
     const reps = ex.prescription.reps;
     totalRepsRef.current += reps;
     setTotalRepsView(totalRepsRef.current);
-    const prev = resultsRef.current.get(ex.id);
-    resultsRef.current.set(ex.id, {
-      completedReps: (prev?.completedReps ?? 0) + reps,
-      loadKg: ex.prescription.loadKg ?? prev?.loadKg,
+    resultsRef.current.set(key, {
+      exerciseId: ex.id,
+      roundNumber: roundNum,
+      completedReps: reps,
+      loadKg: ex.prescription.loadKg ?? undefined,
+      skipped: false,
+      substitutedFor: substitutionOriginRef.current.get(ex.id),
+    });
+  }, []);
+
+  // Mark a (round, slot) as visited+skipped: contributes 0 reps, but
+  // dedupes so the timer sweep doesn't re-record it as completed.
+  const markSkipped = useCallback((ex: WorkoutExercise, roundNum: number, slot: number) => {
+    const key = `${roundNum}:${slot}`;
+    if (recordedRef.current.has(key)) return;
+    recordedRef.current.add(key);
+    resultsRef.current.set(key, {
+      exerciseId: ex.id,
+      roundNumber: roundNum,
+      completedReps: 0,
+      skipped: true,
+      substitutedFor: substitutionOriginRef.current.get(ex.id),
     });
   }, []);
 
@@ -85,10 +112,13 @@ export default function WorkoutScreen() {
     setPhase('done');
     haptic('heavy');
     const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
-    const results = Array.from(resultsRef.current.entries()).map(([exerciseId, v]) => ({
-      exerciseId,
+    const results = Array.from(resultsRef.current.values()).map((v) => ({
+      exerciseId: v.exerciseId,
+      roundNumber: v.roundNumber,
       completedReps: v.completedReps,
       loadKg: v.loadKg,
+      skipped: v.skipped || undefined,
+      substitutedFor: v.substitutedFor,
     }));
     const completedFlag = currentRound >= totalRounds;
     // Capture an authoritative snapshot of what the user just finished so the
@@ -140,15 +170,18 @@ export default function WorkoutScreen() {
       setTimeLeft(t => {
         if (t <= 1) {
           if (phase === 'work') {
-            // Auto-record any unrecorded exercises in this round (dedup key
+            // Auto-record any unrecorded slots in this round (dedup key
             // prevents double-counting ones the user already advanced past).
-            currentExercises.forEach((ex) => recordExercise(ex, currentRound));
+            currentExercises.forEach((ex, slot) => recordExercise(ex, currentRound, slot));
             advanceRound();
             return restSecs;
           } else if (phase === 'rest') {
             haptic('medium');
             setPhase('work');
-            setCurrentExerciseIndex(0);
+            // NOTE: do not reset currentExerciseIndex here. advanceRound()
+            // already sets it to 0 when entering rest; the user may have
+            // bumped it via Skip during rest, and we need to honor that
+            // when work resumes.
             setTimeLeft(workSecs);
             return workSecs;
           }
@@ -197,7 +230,7 @@ export default function WorkoutScreen() {
 
   const handleNextMove = () => {
     haptic('light');
-    if (activeExercise) recordExercise(activeExercise, currentRound);
+    if (activeExercise) recordExercise(activeExercise, currentRound, currentExerciseIndex);
     if (currentExerciseIndex < currentExercises.length - 1) {
       setCurrentExerciseIndex(i => i + 1);
     } else {
@@ -205,8 +238,49 @@ export default function WorkoutScreen() {
     }
   };
 
+  // Skip the current/upcoming exercise without recording reps. Works in both
+  // work and rest phases — during rest it advances the index so when work
+  // resumes, the skipped slot is bypassed.
+  const handleSkip = useCallback(() => {
+    haptic('medium');
+    if (activeExercise) markSkipped(activeExercise, currentRound, currentExerciseIndex);
+    if (currentExerciseIndex < currentExercises.length - 1) {
+      setCurrentExerciseIndex(i => i + 1);
+    } else {
+      advanceRound();
+    }
+  }, [activeExercise, currentExerciseIndex, currentExercises.length, currentRound, markSkipped, advanceRound, haptic]);
+
+  // Replace the current exercise in-place across every remaining round so the
+  // user doesn't get the original back next round. Resets the work timer (if
+  // currently in work) to give them a fresh window for the new movement.
+  const handleSwapApplied = useCallback((replacement: ApiExercise) => {
+    if (!workout || !activeExercise) return;
+    const originalId = activeExercise.id;
+    // Resolve back to the very first id this slot held so substitutedFor on
+    // every recorded round always points to the user's original prescription.
+    const trueOrigin = substitutionOriginRef.current.get(originalId) ?? originalId;
+    if (replacement.id !== trueOrigin) {
+      substitutionOriginRef.current.set(replacement.id, trueOrigin);
+    } else {
+      // Swapping back to the original — drop any mapping for it.
+      substitutionOriginRef.current.delete(replacement.id);
+    }
+
+    const newRounds = workout.rounds.map((r) => ({
+      ...r,
+      exercises: r.exercises.map((e) => (e.id === originalId ? replacement : e)),
+    }));
+    setWorkout({ ...workout, rounds: newRounds });
+
+    // Reset the work timer so the user gets the full window for the new move.
+    if (phase === 'work') {
+      setTimeLeft(workSecs);
+    }
+  }, [workout, setWorkout, activeExercise, phase, workSecs]);
+
   const handleNextRound = () => {
-    currentExercises.forEach((ex) => recordExercise(ex, currentRound));
+    currentExercises.forEach((ex, slot) => recordExercise(ex, currentRound, slot));
     advanceRound();
   };
 
@@ -372,6 +446,26 @@ export default function WorkoutScreen() {
             )}
 
             <View style={styles.controls}>
+              <View style={styles.swapSkipRow}>
+                <Pressable
+                  onPress={() => { haptic('light'); setSwapOpen(true); }}
+                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                  hitSlop={8}
+                  accessibilityLabel="Swap exercise"
+                >
+                  <Feather name="refresh-cw" size={14} color={Colors.white} />
+                  <Text style={styles.miniBtnText}>SWAP</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleSkip}
+                  style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                  hitSlop={8}
+                  accessibilityLabel="Skip exercise"
+                >
+                  <Feather name="skip-forward" size={14} color={Colors.white} />
+                  <Text style={styles.miniBtnText}>SKIP</Text>
+                </Pressable>
+              </View>
               <View style={styles.controlRow}>
                 <GoldButton
                   label={paused ? 'RESUME' : 'PAUSE'}
@@ -382,7 +476,7 @@ export default function WorkoutScreen() {
                   <GoldButton
                     label="FINISH"
                     variant="danger"
-                    onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound); finishWorkout(); }}
+                    onPress={() => { if (activeExercise) recordExercise(activeExercise, currentRound, currentExerciseIndex); finishWorkout(); }}
                     style={styles.nextBtn}
                   />
                 ) : (
@@ -398,6 +492,15 @@ export default function WorkoutScreen() {
           </View>
         </View>
       )}
+
+      <SwapSheet
+        visible={swapOpen}
+        onClose={() => setSwapOpen(false)}
+        sessionId={workout?.sessionId ?? null}
+        currentExerciseId={activeExercise?.id ?? null}
+        currentExerciseName={activeExercise?.name ?? null}
+        onSwapped={handleSwapApplied}
+      />
 
       {phase === 'rest' && (
         <View style={StyleSheet.absoluteFillObject}>
@@ -443,6 +546,28 @@ export default function WorkoutScreen() {
             </View>
 
             <View style={styles.controls}>
+              {activeExercise && (
+                <View style={styles.swapSkipRow}>
+                  <Pressable
+                    onPress={() => { haptic('light'); setSwapOpen(true); }}
+                    style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                    hitSlop={8}
+                    accessibilityLabel="Swap upcoming exercise"
+                  >
+                    <Feather name="refresh-cw" size={14} color={Colors.white} />
+                    <Text style={styles.miniBtnText}>SWAP</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleSkip}
+                    style={({ pressed }) => [styles.miniBtn, pressed && styles.miniBtnPressed]}
+                    hitSlop={8}
+                    accessibilityLabel="Skip upcoming exercise"
+                  >
+                    <Feather name="skip-forward" size={14} color={Colors.white} />
+                    <Text style={styles.miniBtnText}>SKIP</Text>
+                  </Pressable>
+                </View>
+              )}
               <View style={styles.controlRow}>
                 <GoldButton
                   label={paused ? 'RESUME' : 'PAUSE'}
@@ -534,4 +659,15 @@ const styles = StyleSheet.create({
   controlRow: { flexDirection: 'row', gap: 10 },
   pauseBtn: { flex: 1 },
   nextBtn: { flex: 1 },
+  swapSkipRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
+  miniBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 14, paddingVertical: 10,
+    borderRadius: BTN_RADIUS_PILL,
+    backgroundColor: Colors.glass.baseFill,
+    borderWidth: 1, borderColor: Colors.glass.borderSubtle,
+    minHeight: 40,
+  },
+  miniBtnPressed: { opacity: 0.7, borderColor: Colors.gold },
+  miniBtnText: { ...Typography.tag, color: Colors.white, letterSpacing: 1 },
 });

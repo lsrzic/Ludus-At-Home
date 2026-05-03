@@ -46,6 +46,7 @@ import type {
   StreakSummary,
   Subscription,
   SubstituteInput,
+  SubstituteOptions,
   SubstituteResult,
   WeekPlan,
   Workout,
@@ -882,6 +883,108 @@ export const useSessionFeedback = <
 > => {
   return useMutation(getSessionFeedbackMutationOptions(options));
 };
+
+/**
+ * @summary Preview alternative exercises for the current movement
+ */
+export const getGetSubstituteOptionsUrl = (id: string, exerciseId: string) => {
+  return `/api/sessions/${id}/substitute-options/${exerciseId}`;
+};
+
+export const getSubstituteOptions = async (
+  id: string,
+  exerciseId: string,
+  options?: RequestInit,
+): Promise<SubstituteOptions> => {
+  return customFetch<SubstituteOptions>(
+    getGetSubstituteOptionsUrl(id, exerciseId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetSubstituteOptionsQueryKey = (
+  id: string,
+  exerciseId: string,
+) => {
+  return [`/api/sessions/${id}/substitute-options/${exerciseId}`] as const;
+};
+
+export const getGetSubstituteOptionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSubstituteOptions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  exerciseId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSubstituteOptions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetSubstituteOptionsQueryKey(id, exerciseId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSubstituteOptions>>
+  > = ({ signal }) =>
+    getSubstituteOptions(id, exerciseId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(id && exerciseId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSubstituteOptions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSubstituteOptionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSubstituteOptions>>
+>;
+export type GetSubstituteOptionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Preview alternative exercises for the current movement
+ */
+
+export function useGetSubstituteOptions<
+  TData = Awaited<ReturnType<typeof getSubstituteOptions>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  exerciseId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSubstituteOptions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSubstituteOptionsQueryOptions(
+    id,
+    exerciseId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getSubstituteExerciseUrl = (id: string) => {
   return `/api/sessions/${id}/substitute`;

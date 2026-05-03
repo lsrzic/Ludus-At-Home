@@ -70,6 +70,7 @@ export * from "./subscription";
 export * from "./subscriptionStatus";
 export * from "./subscriptionStore";
 export * from "./substituteInput";
+export * from "./substituteOptions";
 export * from "./substituteResult";
 export * from "./tierType";
 export * from "./userRole";

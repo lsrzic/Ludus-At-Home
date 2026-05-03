@@ -8,7 +8,7 @@ import {
   sessionExercises,
   sessions,
 } from "@workspace/db";
-import { findSubstitute, getExercise, parseRepsTarget } from "@workspace/coach-engine";
+import { findSubstitute, findSubstitutes, getExercise, parseRepsTarget } from "@workspace/coach-engine";
 import { requireAuth } from "../middlewares/auth";
 import { loadProfile, loadUserContext } from "../lib/userContext";
 
@@ -23,8 +23,11 @@ const completeSchema = z.object({
   feedback: z.enum(["too_hard", "just_right", "too_easy"]).optional(),
   results: z.array(z.object({
     exerciseId: z.string().min(1).max(80),
+    roundNumber: z.number().int().min(1).max(50).optional(),
     completedReps: z.number().int().min(0).max(2000),
     loadKg: z.number().min(0).max(500).optional(),
+    skipped: z.boolean().optional(),
+    substitutedFor: z.string().min(1).max(80).optional(),
   })).max(200),
 });
 
@@ -133,10 +136,36 @@ router.post("/sessions/:id/complete", async (req, res, next) => {
           },
         });
 
+      // When the client tells us *which round* this result is for, scope the
+      // update to that specific (round, exercise) row so a skip in one round
+      // can't wipe out a completion of the same exercise in another round.
+      const whereClause = r.roundNumber
+        ? and(
+            eq(sessionExercises.sessionId, id),
+            eq(sessionExercises.exerciseId, r.exerciseId),
+            eq(sessionExercises.roundNumber, r.roundNumber),
+          )
+        : and(eq(sessionExercises.sessionId, id), eq(sessionExercises.exerciseId, r.exerciseId));
       await db
         .update(sessionExercises)
         .set({ completedReps: r.completedReps, completedLoadKg: r.loadKg ?? null })
-        .where(and(eq(sessionExercises.sessionId, id), eq(sessionExercises.exerciseId, r.exerciseId)));
+        .where(whereClause);
+    }
+
+    // Record any explicitly skipped exercises so history/analytics can
+    // attribute them correctly. The completedReps=0 is already persisted
+    // above by the per-result loop; here we just append a feedback event
+    // capturing what was skipped (with round when known).
+    const skipped = input.results.filter((r) => r.skipped);
+    if (skipped.length > 0) {
+      await db.insert(feedbackEvents).values({
+        userId,
+        sessionId: id,
+        kind: "skip",
+        payload: {
+          entries: skipped.map((r) => ({ exerciseId: r.exerciseId, roundNumber: r.roundNumber ?? null })),
+        },
+      });
     }
 
     await db.insert(feedbackEvents).values({
@@ -265,13 +294,38 @@ router.post("/sessions/:id/feedback", async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-const subSchema = z.object({ exerciseId: z.string().min(1).max(80) });
+const subSchema = z.object({
+  exerciseId: z.string().min(1).max(80),
+  replacementId: z.string().min(1).max(80).optional(),
+});
 
-router.post("/sessions/:id/substitute", async (req, res, next) => {
+const subOptionsParamsSchema = z.object({
+  id: z.string().min(1),
+  exerciseId: z.string().min(1).max(80),
+});
+
+function exerciseShape(def: ReturnType<typeof getExercise>, level: "beginner" | "intermediate" | "advanced") {
+  if (!def) return null;
+  const repTarget = parseRepsTarget(def.reps[level]);
+  return {
+    id: def.id,
+    name: def.name,
+    category: def.category,
+    equipment: def.equipment,
+    difficulty: def.difficulty,
+    isCompound: def.isCompound,
+    imageUrl: def.imageUrl,
+    scaler: def.scaler,
+    prescription: { reps: repTarget.reps, unit: repTarget.unit, loadKg: null },
+  };
+}
+
+// Preview alternatives without persisting anything. Used by the in-workout
+// swap sheet so the user can pick which alternative to swap in.
+router.get("/sessions/:id/substitute-options/:exerciseId", async (req, res, next) => {
   try {
     const userId = req.user!.id;
-    const id = req.params.id;
-    const { exerciseId } = subSchema.parse(req.body);
+    const { id, exerciseId } = subOptionsParamsSchema.parse(req.params);
     const session = await loadOwnedSession(userId, id);
     if (!session) { res.status(404).json({ error: "no_session" }); return; }
     const profile = await loadProfile(userId);
@@ -282,21 +336,45 @@ router.post("/sessions/:id/substitute", async (req, res, next) => {
     const rounds = (session.rounds as Array<{ exercises: Array<{ id: string }> }>) ?? [];
     for (const r of rounds) for (const e of r.exercises) usedIds.push(e.id);
 
-    const replacement = findSubstitute(exerciseId, ctx, usedIds);
+    const candidates = findSubstitutes(exerciseId, ctx, usedIds, 3);
+    const alternatives = candidates
+      .map((c) => exerciseShape(c, ctx.level))
+      .filter((x): x is NonNullable<typeof x> => x !== null);
+    res.json({ originalId: exerciseId, alternatives });
+  } catch (err) { next(err); }
+});
+
+router.post("/sessions/:id/substitute", async (req, res, next) => {
+  try {
+    const userId = req.user!.id;
+    const id = req.params.id;
+    const { exerciseId, replacementId } = subSchema.parse(req.body);
+    const session = await loadOwnedSession(userId, id);
+    if (!session) { res.status(404).json({ error: "no_session" }); return; }
+    const profile = await loadProfile(userId);
+    if (!profile) { res.status(404).json({ error: "no_profile" }); return; }
+    const ctx = await loadUserContext(userId, profile);
+
+    const usedIds: string[] = [];
+    const rounds = (session.rounds as Array<{ exercises: Array<{ id: string }> }>) ?? [];
+    for (const r of rounds) for (const e of r.exercises) usedIds.push(e.id);
+
+    // Always derive the candidate set from the same constraints the swap
+    // sheet uses (equipment, injuries, category, dedup vs current rounds)
+    // so a tampered client can't slip in an unsafe or off-limits exercise
+    // by passing an arbitrary replacementId.
+    const candidates = findSubstitutes(exerciseId, ctx, usedIds, 5);
+    let replacement;
+    if (replacementId) {
+      replacement = candidates.find((c) => c.id === replacementId);
+      if (!replacement) { res.status(400).json({ error: "invalid_replacement" }); return; }
+    } else {
+      // Backwards-compatible: server picks the best candidate.
+      replacement = findSubstitute(exerciseId, ctx, usedIds);
+    }
     if (!replacement) { res.status(409).json({ error: "no_substitute" }); return; }
 
-    const repTarget = parseRepsTarget(replacement.reps[ctx.level]);
-    const replacementShape = {
-      id: replacement.id,
-      name: replacement.name,
-      category: replacement.category,
-      equipment: replacement.equipment,
-      difficulty: replacement.difficulty,
-      isCompound: replacement.isCompound,
-      imageUrl: replacement.imageUrl,
-      scaler: replacement.scaler,
-      prescription: { reps: repTarget.reps, unit: repTarget.unit, loadKg: null },
-    };
+    const replacementShape = exerciseShape(replacement, ctx.level)!;
 
     const newRounds = rounds.map((r) => ({
       ...r,
@@ -306,7 +384,7 @@ router.post("/sessions/:id/substitute", async (req, res, next) => {
 
     await db
       .update(sessionExercises)
-      .set({ exerciseId: replacement.id, substitutedFor: exerciseId, prescribedReps: repTarget.reps })
+      .set({ exerciseId: replacement.id, substitutedFor: exerciseId, prescribedReps: replacementShape.prescription.reps })
       .where(and(eq(sessionExercises.sessionId, id), eq(sessionExercises.exerciseId, exerciseId)));
 
     await db.insert(feedbackEvents).values({

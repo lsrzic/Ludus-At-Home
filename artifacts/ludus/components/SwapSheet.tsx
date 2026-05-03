@@ -1,0 +1,311 @@
+import { Feather } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import { Image as ExpoImage } from 'expo-image';
+import * as Haptics from 'expo-haptics';
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/colors';
+import { Typography } from '@/constants/typography';
+import { CARD_RADIUS, H_PAD } from '@/constants/spacing';
+import {
+  getSubstituteOptions,
+  substituteExercise,
+  type Exercise,
+} from '@workspace/api-client-react';
+
+type Props = {
+  visible: boolean;
+  onClose: () => void;
+  sessionId: string | null;
+  currentExerciseId: string | null;
+  currentExerciseName: string | null;
+  onSwapped: (replacement: Exercise) => void;
+};
+
+type LoadState = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
+
+export default function SwapSheet({
+  visible,
+  onClose,
+  sessionId,
+  currentExerciseId,
+  currentExerciseName,
+  onSwapped,
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const [state, setState] = useState<LoadState>('idle');
+  const [alternatives, setAlternatives] = useState<Exercise[]>([]);
+  const [applyingId, setApplyingId] = useState<string | null>(null);
+  const [errorText, setErrorText] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) {
+      setState('idle');
+      setAlternatives([]);
+      setApplyingId(null);
+      setErrorText(null);
+      return;
+    }
+    if (!sessionId || !currentExerciseId) {
+      setState('error');
+      setErrorText('No active session.');
+      return;
+    }
+    let cancelled = false;
+    setState('loading');
+    setErrorText(null);
+    (async () => {
+      try {
+        const res = await getSubstituteOptions(sessionId, currentExerciseId);
+        if (cancelled) return;
+        const list = res.alternatives ?? [];
+        setAlternatives(list);
+        setState(list.length === 0 ? 'empty' : 'ready');
+      } catch (err) {
+        if (cancelled) return;
+        setState('error');
+        setErrorText(err instanceof Error ? err.message : 'Could not load swaps.');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, sessionId, currentExerciseId]);
+
+  const haptic = (style: 'light' | 'medium') => {
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(
+        style === 'medium' ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light,
+      );
+    }
+  };
+
+  const apply = async (alt: Exercise) => {
+    if (!sessionId || !currentExerciseId || applyingId) return;
+    setApplyingId(alt.id);
+    setErrorText(null);
+    try {
+      const res = await substituteExercise(sessionId, {
+        exerciseId: currentExerciseId,
+        replacementId: alt.id,
+      });
+      haptic('medium');
+      onSwapped(res.replacement);
+      onClose();
+    } catch (err) {
+      setErrorText(err instanceof Error ? err.message : 'Swap failed.');
+      setApplyingId(null);
+    }
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.scrim}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom, 16) + 8 },
+          ]}
+        >
+          <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFillObject} />
+          <View style={styles.handle} />
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.title}>SWAP MOVE</Text>
+              {currentExerciseName ? (
+                <Text style={styles.subtitle} numberOfLines={1}>
+                  Replacing {currentExerciseName.toUpperCase()}
+                </Text>
+              ) : null}
+            </View>
+            <Pressable
+              onPress={onClose}
+              style={styles.closeBtn}
+              hitSlop={12}
+              accessibilityLabel="Close"
+            >
+              <Feather name="x" size={20} color={Colors.white} />
+            </Pressable>
+          </View>
+
+          {state === 'loading' && (
+            <View style={styles.statusBlock}>
+              <ActivityIndicator color={Colors.gold} />
+              <Text style={styles.statusText}>Finding alternatives…</Text>
+            </View>
+          )}
+
+          {state === 'empty' && (
+            <View style={styles.statusBlock}>
+              <Feather name="slash" size={28} color={Colors.muted} />
+              <Text style={styles.statusText}>
+                No alternatives available right now.
+              </Text>
+            </View>
+          )}
+
+          {state === 'error' && (
+            <View style={styles.statusBlock}>
+              <Feather name="alert-triangle" size={28} color={Colors.crimson} />
+              <Text style={styles.statusText}>
+                {errorText ?? 'Could not load swaps.'}
+              </Text>
+            </View>
+          )}
+
+          {state === 'ready' && (
+            <ScrollView
+              style={{ maxHeight: 420 }}
+              contentContainerStyle={styles.list}
+              showsVerticalScrollIndicator={false}
+            >
+              {alternatives.map((alt) => {
+                const busy = applyingId === alt.id;
+                return (
+                  <Pressable
+                    key={alt.id}
+                    onPress={() => {
+                      haptic('light');
+                      apply(alt);
+                    }}
+                    disabled={!!applyingId}
+                    style={({ pressed }) => [
+                      styles.card,
+                      pressed && !applyingId && styles.cardPressed,
+                      busy && styles.cardBusy,
+                    ]}
+                  >
+                    <View style={styles.thumbWrap}>
+                      {alt.imageUrl ? (
+                        <ExpoImage
+                          source={{ uri: alt.imageUrl }}
+                          style={styles.thumb}
+                          contentFit="cover"
+                        />
+                      ) : (
+                        <View style={[styles.thumb, styles.thumbFallback]} />
+                      )}
+                    </View>
+                    <View style={styles.info}>
+                      <Text style={styles.cardName} numberOfLines={1}>
+                        {alt.name.toUpperCase()}
+                      </Text>
+                      <Text style={styles.cardMeta} numberOfLines={1}>
+                        {alt.category.toUpperCase()} · {alt.equipment.join(' / ').toUpperCase()}
+                      </Text>
+                      {alt.scaler ? (
+                        <Text style={styles.cardScaler} numberOfLines={2}>
+                          {alt.scaler}
+                        </Text>
+                      ) : null}
+                    </View>
+                    {busy ? (
+                      <ActivityIndicator color={Colors.gold} style={{ marginLeft: 8 }} />
+                    ) : (
+                      <Feather
+                        name="chevron-right"
+                        size={20}
+                        color={Colors.muted}
+                        style={{ marginLeft: 8 }}
+                      />
+                    )}
+                  </Pressable>
+                );
+              })}
+              {errorText ? <Text style={styles.inlineError}>{errorText}</Text> : null}
+            </ScrollView>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrim: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: Colors.glass.baseFill,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: H_PAD,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    overflow: 'hidden',
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: Colors.glass.borderSubtle,
+    marginBottom: 12,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 12,
+  },
+  title: { ...Typography.label, color: Colors.gold, letterSpacing: 1.2 },
+  subtitle: { ...Typography.exerciseCat, color: Colors.muted, marginTop: 2 },
+  closeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.glass.baseFill,
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+  },
+  statusBlock: {
+    paddingVertical: 36,
+    alignItems: 'center',
+    gap: 12,
+  },
+  statusText: {
+    ...Typography.exerciseCat,
+    color: Colors.muted,
+    textAlign: 'center',
+    paddingHorizontal: 16,
+  },
+  list: { gap: 10, paddingBottom: 8 },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: Colors.glass.baseFill,
+    borderRadius: CARD_RADIUS,
+    borderWidth: 1,
+    borderColor: Colors.glass.borderSubtle,
+    paddingRight: 14,
+    overflow: 'hidden',
+    minHeight: 76,
+  },
+  cardPressed: { borderColor: Colors.gold, opacity: 0.92 },
+  cardBusy: { opacity: 0.6 },
+  thumbWrap: { width: 64, height: 76, flexShrink: 0 },
+  thumb: { width: 64, height: 76 },
+  thumbFallback: { backgroundColor: Colors.glass.overlayLight },
+  info: { flex: 1, gap: 3, paddingVertical: 10 },
+  cardName: { ...Typography.exerciseName, color: Colors.white, lineHeight: 18 },
+  cardMeta: { ...Typography.exerciseCat, color: Colors.muted },
+  cardScaler: { ...Typography.exerciseCat, color: Colors.gold, marginTop: 2 },
+  inlineError: { ...Typography.exerciseCat, color: Colors.crimson, marginTop: 8, textAlign: 'center' },
+});

@@ -8,6 +8,16 @@
 
 export interface ExerciseResult {
   exerciseId: string;
+  /**
+   * The round (1-indexed) this result belongs to. When omitted the server applies the result across all rounds containing the exercise (legacy behavior).
+   * @minimum 1
+   * @maximum 50
+   */
+  roundNumber?: number;
   completedReps: number;
   loadKg?: number;
+  /** True if the user explicitly skipped this exercise during the session. */
+  skipped?: boolean;
+  /** Original exercise id that this entry replaced via in-workout swap. */
+  substitutedFor?: string;
 }
