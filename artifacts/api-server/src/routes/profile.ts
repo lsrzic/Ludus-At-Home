@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, profiles } from "@workspace/db";
+import { db, profiles, users } from "@workspace/db";
 import {
   assignTier,
   buildPlanSummary,
@@ -88,6 +88,20 @@ router.post("/onboarding", async (req, res, next) => {
 
     req.log.info({ userId, tier, level }, "onboarding saved");
     res.json(profileToResponse(saved));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/account", async (req, res, next) => {
+  try {
+    const userId = req.user!.id;
+    // Cascade delete via FK constraints handles profiles, sessions,
+    // session_exercises (via session), exercise_performance, feedback_events,
+    // weekly_plans, conversations + messages.
+    await db.delete(users).where(eq(users.id, userId));
+    req.log.info({ userId }, "account deleted");
+    res.status(204).end();
   } catch (err) {
     next(err);
   }

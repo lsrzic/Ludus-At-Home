@@ -9,6 +9,7 @@ import {
   useSessionFeedback,
   useListRecentSessions,
   useImportSessions,
+  useDeleteAccount,
   getGetProfileQueryKey,
   getListRecentSessionsQueryKey,
   type Profile as ApiProfile,
@@ -72,6 +73,8 @@ interface UserContextType {
   history: WorkoutHistoryEntry[];
   isLoading: boolean;
   saveProfile: (profile: UserProfile) => Promise<void>;
+  updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
+  deleteAccount: () => Promise<void>;
   addWorkoutHistory: (entry: Omit<WorkoutHistoryEntry, 'id'> & {
     sessionId?: string;
     results?: SessionExerciseResult[];
@@ -89,17 +92,32 @@ const MIGRATED_KEY = '@ludus_migrated_v1';
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
+function levelToConsistency(level: string): TrainingConsistencyType {
+  if (level === 'beginner') return 'starting';
+  if (level === 'advanced') return 'consistent';
+  return 'some_weeks';
+}
+
+function equipmentToLevel(equipment: string[]): EquipmentLevelType {
+  if (equipment.includes('kettlebell') || equipment.includes('pullupbar')) return 'full_gym';
+  if (equipment.includes('dumbbells')) return 'basic';
+  return 'bodyweight';
+}
+
 function apiProfileToLocal(p: ApiProfile): UserProfile {
+  const equipment = (p.equipment ?? []) as EquipmentType[];
   return {
     name: p.name,
     level: p.level as LevelType,
     goal: p.goal as GoalType,
-    equipment: (p.equipment ?? []) as EquipmentType[],
+    equipment,
     onboardingComplete: p.onboardingComplete,
     tier: p.tier as TierType | undefined,
     trainingDays: p.trainingDays as TrainingDaysType | undefined,
     sessionDuration: p.sessionDuration as SessionDurationType | undefined,
     primaryGoal: p.primaryGoal as PrimaryGoalType | undefined,
+    equipmentLevel: equipmentToLevel(equipment),
+    trainingConsistency: levelToConsistency(p.level),
     planSummary: p.planSummary ?? undefined,
     planFocus: p.planFocus ?? undefined,
     coachSignOff: p.coachSignOff ?? undefined,
@@ -144,6 +162,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   const completeSession = useCompleteSession();
   const sessionFeedback = useSessionFeedback();
   const importSessions = useImportSessions();
+  const deleteAccountMutation = useDeleteAccount();
 
   const profile = useMemo<UserProfile | null>(() => {
     if (profileQuery.data) return apiProfileToLocal(profileQuery.data);
@@ -179,6 +198,18 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     // Cache locally for fast launches.
     try { await AsyncStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(p)); } catch {}
   }, [submitOnboarding, qc]);
+
+  const updateProfile = useCallback(async (patch: Partial<UserProfile>) => {
+    const current = profile;
+    if (!current) throw new Error('No profile to update');
+    const merged: UserProfile = { ...current, ...patch };
+    await saveProfile(merged);
+  }, [profile, saveProfile]);
+
+  const deleteAccount = useCallback(async () => {
+    await deleteAccountMutation.mutateAsync();
+    qc.clear();
+  }, [deleteAccountMutation, qc]);
 
   const addWorkoutHistory = useCallback(async (entry: Omit<WorkoutHistoryEntry, 'id'> & {
     sessionId?: string;
@@ -295,7 +326,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [sessionFeedback, qc]);
 
   return (
-    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, addWorkoutHistory, updateLastFeedback, submitFeedback, streak }}>
+    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, updateProfile, deleteAccount, addWorkoutHistory, updateLastFeedback, submitFeedback, streak }}>
       {children}
     </UserContext.Provider>
   );

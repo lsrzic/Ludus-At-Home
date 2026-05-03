@@ -36,6 +36,8 @@ export default function TabsLayout() {
       <Stack.Screen name="plan-ready" options={{ animation: 'fade' }} />
       <Stack.Screen name="trial" options={{ animation: 'slide_from_bottom' }} />
       <Stack.Screen name="this-week" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
     </Stack>
       </WorkoutProvider>
     </UserProvider>

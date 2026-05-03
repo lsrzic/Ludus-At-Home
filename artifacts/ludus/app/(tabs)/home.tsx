@@ -128,11 +128,17 @@ export default function HomeScreen() {
 
         {/* ── Top Bar ── */}
         <View style={styles.topBar}>
-          <View style={styles.avatarCircle}>
+          <Pressable
+            onPress={() => router.push('/profile')}
+            style={({ pressed }) => [styles.avatarCircle, pressed && { opacity: 0.6 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Open profile"
+            hitSlop={8}
+          >
             <Text style={styles.avatarMonogram}>
               {displayName.charAt(0).toUpperCase()}
             </Text>
-          </View>
+          </Pressable>
           <Pressable
             onPress={() => router.push('/progress')}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}

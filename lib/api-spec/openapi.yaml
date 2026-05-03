@@ -65,6 +65,15 @@ paths:
               schema:
                 $ref: "#/components/schemas/Profile"
 
+  /account:
+    delete:
+      operationId: deleteAccount
+      tags: [profile]
+      summary: Delete the authenticated user's server-side account and all data
+      responses:
+        "204":
+          description: Deleted
+
   /workouts/today:
     get:
       operationId: getTodayWorkout

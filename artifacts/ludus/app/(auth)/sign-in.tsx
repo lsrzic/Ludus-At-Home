@@ -100,6 +100,12 @@ export default function SignInScreen() {
           <Text style={styles.primaryBtnText}>{busy ? 'SIGNING IN…' : 'SIGN IN'}</Text>
         </Pressable>
 
+        <Link href={'/forgot-password' as never} asChild>
+          <Pressable style={({ pressed }) => [styles.forgotLink, pressed && { opacity: 0.6 }]}>
+            <Text style={styles.forgotLinkText}>Forgot password?</Text>
+          </Pressable>
+        </Link>
+
         <View style={styles.footer}>
           <Text style={styles.footerText}>New here? </Text>
           <Link href={'/sign-up' as never} replace>
@@ -140,6 +146,8 @@ const styles = StyleSheet.create({
   },
   primaryBtnDisabled: { opacity: 0.4 },
   primaryBtnText: { ...Typography.buttonLabel, color: Colors.arenaBlack, textTransform: 'uppercase' },
+  forgotLink: { alignSelf: 'center', marginTop: 12 },
+  forgotLinkText: { color: Colors.gold, fontSize: 14 },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
   footerText: { color: Colors.muted, fontSize: 14 },
   footerLink: { color: Colors.gold, fontSize: 14, fontWeight: '600' },
