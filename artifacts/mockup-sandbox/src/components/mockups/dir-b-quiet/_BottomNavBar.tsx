@@ -69,9 +69,9 @@ export default function BottomNavBar({ activeTab, width = 390 }: BottomNavBarPro
       borderTop: '1px solid rgba(255,255,255,0.07)',
       display: 'flex',
       alignItems: 'flex-start',
-      paddingTop: 10,
       fontFamily: T.font,
       boxSizing: 'border-box',
+      position: 'relative',
     }}>
       {TABS.map(({ id, label, Icon }) => {
         const active = id === activeTab;
@@ -82,8 +82,23 @@ export default function BottomNavBar({ activeTab, width = 390 }: BottomNavBarPro
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
+            paddingTop: 10,
             gap: 3,
+            position: 'relative',
           }}>
+            {active && (
+              <div style={{
+                position: 'absolute',
+                top: 0,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 28,
+                height: 2,
+                borderRadius: '0 0 2px 2px',
+                background: T.accent,
+                boxShadow: `0 0 8px rgba(255,192,3,0.6)`,
+              }} />
+            )}
             <Icon color={tint} />
             <span style={{
               fontSize: 10,
@@ -92,15 +107,6 @@ export default function BottomNavBar({ activeTab, width = 390 }: BottomNavBarPro
               letterSpacing: 0.1,
               lineHeight: '12px',
             }}>{label}</span>
-            {active && (
-              <div style={{
-                width: 4,
-                height: 4,
-                borderRadius: 2,
-                background: T.accent,
-                marginTop: 1,
-              }} />
-            )}
           </div>
         );
       })}
