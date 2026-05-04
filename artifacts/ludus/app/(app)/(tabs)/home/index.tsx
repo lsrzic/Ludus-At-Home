@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Animated,
   Pressable,
   ScrollView,
@@ -35,6 +36,7 @@ import { useUser } from '@/context/UserContext';
 import {
   useGetWeekPlan,
   useGetReadiness,
+  useGetReadinessHistory,
   useGetCoachBrief,
   useGetTodayWorkout,
 } from '@workspace/api-client-react';
@@ -80,6 +82,7 @@ export default function HomeScreen() {
     profile,
     history,
     streak,
+    streakError,
     freezesAvailable,
     showFirstFreezeNote,
     dismissFirstFreezeNote,
@@ -89,6 +92,17 @@ export default function HomeScreen() {
   // so what the user sees here matches what their workout is actually tuned to.
   const readinessQuery = useGetReadiness();
   const readiness = readinessQuery.data ?? { score: 0, status: '', statusColor: '', delta: 0 };
+
+  // 7-day readiness history — drives the sparkline trend curve.
+  const historyQuery = useGetReadinessHistory();
+  const sparkData = useMemo(() => {
+    if (historyQuery.isError || historyQuery.isLoading) return null;
+    const scores = historyQuery.data?.scores;
+    if (scores && scores.length >= 2) return scores;
+    // Flat line at the current score if only 1 data point.
+    const score = readiness.score || 0;
+    return Array(7).fill(score) as number[];
+  }, [historyQuery.data, historyQuery.isError, historyQuery.isLoading, readiness.score]);
 
   // Server picks today's planned workout (focus + estimated minutes), so the
   // home tile, the generate screen, and the workout player all agree.
@@ -113,26 +127,6 @@ export default function HomeScreen() {
     () => history.filter(h => h.date > now - 7 * dayMs && h.completed).length,
     [history]
   );
-
-  // Synthesize a 7-day readiness sparkline. The API doesn't surface a
-  // history series yet, so we anchor at today's score and walk backwards
-  // with small deterministic jitter so the line reads as a trend rather
-  // than a flat segment. Once a real history endpoint exists we can swap
-  // this in without touching the layout.
-  const sparkData = useMemo(() => {
-    const score = readiness.score || 0;
-    const delta = readiness.delta || 0;
-    const start = Math.max(40, Math.min(100, score - delta - 8));
-    const wobble = [-4, 6, -2, 4, -3, 5, 0];
-    const series: number[] = [];
-    for (let i = 0; i < 7; i++) {
-      const t = i / 6;
-      const base = start + (score - start) * t;
-      series.push(Math.max(35, Math.min(100, Math.round(base + wobble[i]))));
-    }
-    series[6] = score;
-    return series;
-  }, [readiness.score, readiness.delta]);
 
   const topPad = getTopPad(insets.top);
   const botPad = getBotPad(insets.bottom);
@@ -204,38 +198,72 @@ export default function HomeScreen() {
           <View style={styles.ringWrap}>
             <ReadinessRingSmall value={readiness.score || 0} />
             <View style={styles.ringCenter} pointerEvents="none">
-              <Text style={styles.ringScore}>{readiness.score || 0}</Text>
-              <Text style={styles.ringLabel}>readiness</Text>
-            </View>
-          </View>
-          <View style={styles.readinessMeta}>
-            <Text style={[styles.readinessTier, { color: readiness.statusColor || Colors.accent }]}>
-              {tierLabel}
-            </Text>
-            <Text style={styles.readinessBlurb} numberOfLines={3}>
-              {readiness.status
-                ? `${readiness.status}. Training tuned to today.`
-                : 'Recovery, sleep, and HRV all green. Training intensity unlocked.'}
-            </Text>
-            <View style={styles.sparkRow}>
-              <Text style={styles.sparkLabel}>7-day</Text>
-              <Sparkline data={sparkData} />
-              {readinessDelta !== 0 && (
-                <Text
-                  style={[
-                    styles.sparkDelta,
-                    { color: readinessDelta > 0 ? Colors.accent : Colors.muted },
-                  ]}
-                >
-                  {readinessDelta > 0 ? '+' : ''}
-                  {readinessDelta}
-                </Text>
+              {readinessQuery.isLoading ? (
+                <ActivityIndicator size="small" color={Colors.accent} />
+              ) : (
+                <>
+                  <Text style={styles.ringScore}>{readiness.score || 0}</Text>
+                  <Text style={styles.ringLabel}>readiness</Text>
+                </>
               )}
             </View>
           </View>
+          <View style={styles.readinessMeta}>
+            {readinessQuery.isError ? (
+              <Text style={styles.inlineError}>
+                Could not load readiness. Pull down to retry.
+              </Text>
+            ) : readinessQuery.isLoading ? (
+              <Text style={styles.inlineLoading}>Calculating readiness…</Text>
+            ) : (
+              <>
+                <Text style={[styles.readinessTier, { color: readiness.statusColor || Colors.accent }]}>
+                  {tierLabel}
+                </Text>
+                <Text style={styles.readinessBlurb} numberOfLines={3}>
+                  {readiness.status
+                    ? `${readiness.status}. Training tuned to today.`
+                    : 'Recovery, sleep, and HRV all green. Training intensity unlocked.'}
+                </Text>
+                {sparkData === null ? (
+                  <Text style={styles.inlineLoading}>Trend unavailable</Text>
+                ) : (
+                  <View style={styles.sparkRow}>
+                    <Text style={styles.sparkLabel}>7-day</Text>
+                    <Sparkline data={sparkData} />
+                    {readinessDelta !== 0 && (
+                      <Text
+                        style={[
+                          styles.sparkDelta,
+                          { color: readinessDelta > 0 ? Colors.accent : Colors.muted },
+                        ]}
+                      >
+                        {readinessDelta > 0 ? '+' : ''}
+                        {readinessDelta}
+                      </Text>
+                    )}
+                  </View>
+                )}
+              </>
+            )}
+          </View>
         </GlassPanel>
 
-        {brief && (
+        {briefQuery.isError ? (
+          <GlassPanel style={styles.briefCard} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false}>
+            <View style={styles.briefHeaderRow}>
+              <Text style={styles.briefLabel}>Coach L</Text>
+            </View>
+            <Text style={styles.briefErrorText}>Coach L is offline right now. Pull down to retry.</Text>
+          </GlassPanel>
+        ) : briefQuery.isLoading ? (
+          <GlassPanel style={styles.briefCard} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false}>
+            <View style={styles.briefHeaderRow}>
+              <Text style={styles.briefLabel}>Coach L</Text>
+            </View>
+            <Text style={styles.inlineLoading}>Preparing your brief…</Text>
+          </GlassPanel>
+        ) : brief ? (
           <Pressable
             onPress={() => setChatOpen(true)}
             style={({ pressed }) => [styles.briefCard, pressed && { opacity: 0.85 }]}
@@ -252,13 +280,13 @@ export default function HomeScreen() {
             </View>
             <Text style={styles.briefText} numberOfLines={4}>{brief}</Text>
           </Pressable>
-        )}
+        ) : null}
 
         {/* ── Stats — hairline-divided grid ── */}
         <View style={{ marginBottom: Spacing.xxl }}>
           <StatGrid
             stats={[
-              { value: String(streak), label: 'Day streak' },
+              { value: streakError ? '—' : String(streak), label: streakError ? 'Streak unavailable' : 'Day streak' },
               { value: String(weeklyVolume), label: 'This week' },
               { value: String(freezesAvailable), label: 'Rest passes' },
             ]}
@@ -266,7 +294,22 @@ export default function HomeScreen() {
         </View>
 
         {/* ── This Week ── */}
-        {weekDays.length > 0 && (
+        {weekPlanQuery.isError ? (
+          <View style={styles.weekSection}>
+            <SectionHeader label="THIS WEEK" />
+            <Text style={styles.inlineError}>Could not load this week's plan. Pull down to retry.</Text>
+          </View>
+        ) : weekPlanQuery.isLoading ? (
+          <View style={styles.weekSection}>
+            <SectionHeader label="THIS WEEK" />
+            <Text style={styles.inlineLoading}>Loading weekly plan…</Text>
+          </View>
+        ) : weekDays.length === 0 ? (
+          <View style={styles.weekSection}>
+            <SectionHeader label="THIS WEEK" />
+            <Text style={styles.inlineError}>No plan yet — tap Enter the arena to generate one.</Text>
+          </View>
+        ) : (
           <View style={styles.weekSection}>
             <SectionHeader label="THIS WEEK" />
             <View style={styles.weekRow}>
@@ -322,9 +365,17 @@ export default function HomeScreen() {
                 <Text style={styles.workoutNameLight} numberOfLines={1} ellipsizeMode="tail">{workout.nameLight} </Text>
                 <Text style={styles.workoutNameBold} numberOfLines={1} ellipsizeMode="tail">{workout.nameBold}</Text>
               </View>
-              <Text style={styles.workoutBlurb} numberOfLines={2}>
-                Built around your readiness and recent volume.
-              </Text>
+              {todayWorkoutQuery.isError ? (
+                <Text style={styles.inlineError}>
+                  Could not load today's plan. Tap to try generating.
+                </Text>
+              ) : todayWorkoutQuery.isLoading ? (
+                <Text style={styles.inlineLoading}>Loading today's plan…</Text>
+              ) : (
+                <Text style={styles.workoutBlurb} numberOfLines={2}>
+                  Built around your readiness and recent volume.
+                </Text>
+              )}
             </Animated.View>
           </Pressable>
 
@@ -644,5 +695,22 @@ const styles = StyleSheet.create({
   savedSetText: { ...Typography.label, color: Colors.muted, letterSpacing: 1.6, fontSize: 11 },
   ctaOuter: {
     marginTop: 2,
+  },
+  inlineError: {
+    ...Typography.label,
+    color: Colors.muted,
+    fontStyle: 'italic',
+    marginTop: 2,
+  },
+  inlineLoading: {
+    ...Typography.label,
+    color: Colors.inkDim,
+    fontStyle: 'italic',
+    marginTop: 2,
+  },
+  briefErrorText: {
+    ...Typography.bodySm,
+    color: Colors.muted,
+    fontStyle: 'italic',
   },
 });

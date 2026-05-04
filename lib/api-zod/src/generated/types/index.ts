@@ -62,6 +62,7 @@ export * from "./prescriptionUnit";
 export * from "./profile";
 export * from "./readiness";
 export * from "./readinessComponents";
+export * from "./readinessHistory";
 export * from "./recentSession";
 export * from "./session";
 export * from "./sessionStatus";

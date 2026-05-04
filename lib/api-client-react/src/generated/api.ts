@@ -42,6 +42,7 @@ import type {
   PerformanceArc,
   Profile,
   Readiness,
+  ReadinessHistory,
   Session,
   StreakSummary,
   Subscription,
@@ -1207,6 +1208,81 @@ export function useGetReadiness<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetReadinessQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get 7-day readiness score history (oldest first)
+ */
+export const getGetReadinessHistoryUrl = () => {
+  return `/api/readiness/history`;
+};
+
+export const getReadinessHistory = async (
+  options?: RequestInit,
+): Promise<ReadinessHistory> => {
+  return customFetch<ReadinessHistory>(getGetReadinessHistoryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetReadinessHistoryQueryKey = () => {
+  return [`/api/readiness/history`] as const;
+};
+
+export const getGetReadinessHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReadinessHistory>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReadinessHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetReadinessHistoryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getReadinessHistory>>
+  > = ({ signal }) => getReadinessHistory({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getReadinessHistory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetReadinessHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getReadinessHistory>>
+>;
+export type GetReadinessHistoryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get 7-day readiness score history (oldest first)
+ */
+
+export function useGetReadinessHistory<
+  TData = Awaited<ReturnType<typeof getReadinessHistory>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getReadinessHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetReadinessHistoryQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

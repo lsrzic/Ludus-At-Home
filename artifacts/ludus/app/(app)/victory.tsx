@@ -219,8 +219,13 @@ function SummaryCard({
 export default function VictoryScreen() {
   const insets = useSafeAreaInsets();
   const { submitFeedback } = useUser();
-  const { workout, lastCompleted } = useWorkout();
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const { workout, lastCompleted, submittedFeedback } = useWorkout();
+  // Pre-fill only when the scoped feedback matches the just-completed session,
+  // so a second consecutive workout never inherits the previous session's rating.
+  const prefill = submittedFeedback?.sessionId === lastCompleted?.sessionId
+    ? submittedFeedback?.feedback as Feedback ?? null
+    : null;
+  const [feedback, setFeedback] = useState<Feedback | null>(prefill);
   const [chatOpen, setChatOpen] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -250,6 +255,19 @@ export default function VictoryScreen() {
       Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
     ]).start();
+  }, []);
+
+  // If feedback was pre-filled from the workout interstitial AND it matches
+  // the current session, trigger the debrief immediately on mount.
+  useEffect(() => {
+    if (
+      submittedFeedback?.sessionId === lastCompleted?.sessionId &&
+      submittedFeedback &&
+      lastCompleted?.sessionId
+    ) {
+      debrief.mutate({ data: { sessionId: lastCompleted.sessionId } });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const [feedbackError, setFeedbackError] = useState<string | null>(null);

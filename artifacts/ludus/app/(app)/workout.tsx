@@ -17,6 +17,7 @@ import SwapSheet from '@/components/SwapSheet';
 import { useUser } from '@/context/UserContext';
 import { useWorkout, formatPrescription, type WorkoutExercise } from '@/context/WorkoutContext';
 import type { Exercise as ApiExercise, SwapSkipReason } from '@workspace/api-client-react';
+import type { SessionFeedback } from '@/context/WorkoutContext';
 
 const SKIP_REASON_OPTIONS: { id: SwapSkipReason; label: string }[] = [
   { id: 'hurts', label: 'Hurts' },
@@ -74,12 +75,15 @@ export default function WorkoutScreen() {
   useKeepAwake();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { workout, setWorkout, setLastCompleted } = useWorkout();
-  const { addWorkoutHistory, profile } = useUser();
+  const { workout, setWorkout, setLastCompleted, setSubmittedFeedback } = useWorkout();
+  const { addWorkoutHistory, submitFeedback, profile } = useUser();
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [currentRound, setCurrentRound] = useState(1);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
+  const [doneFeedback, setDoneFeedback] = useState<SessionFeedback | null>(null);
+  const [doneFeedbackSaving, setDoneFeedbackSaving] = useState(false);
+  const [doneFeedbackError, setDoneFeedbackError] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState(workout?.workSeconds ?? 240);
   const [paused, setPaused] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
@@ -211,8 +215,37 @@ export default function WorkoutScreen() {
       completed: completedFlag,
       results,
     });
-    router.replace('/victory');
+    // Stay on the done phase — the feedback overlay will call navigateToVictory().
   }, [currentRound, totalRounds, profile, workout?.sessionId, addWorkoutHistory, haptic, setLastCompleted]);
+
+  const DONE_FEEDBACK_OPTIONS: { value: SessionFeedback; label: string }[] = [
+    { value: 'too_hard', label: 'Too hard' },
+    { value: 'just_right', label: 'Just right' },
+    { value: 'too_easy', label: 'Too easy' },
+  ];
+
+  const navigateToVictory = () => { router.replace('/victory'); };
+
+  const handleDoneFeedback = async (f: SessionFeedback) => {
+    if (doneFeedbackSaving) return;
+    setDoneFeedback(f);
+    setDoneFeedbackError(null);
+    if (workout?.sessionId) {
+      setDoneFeedbackSaving(true);
+      try {
+        await submitFeedback(workout.sessionId, f);
+        // Scope feedback to this session's ID so the victory screen never
+        // inherits a rating from a different session.
+        setSubmittedFeedback({ sessionId: workout.sessionId, feedback: f });
+      } catch {
+        setDoneFeedbackError("Couldn't save your rating. Tap again to retry.");
+        setDoneFeedbackSaving(false);
+        return;
+      }
+      setDoneFeedbackSaving(false);
+    }
+    navigateToVictory();
+  };
 
   const advanceRound = useCallback(() => {
     haptic('heavy');
@@ -678,6 +711,46 @@ export default function WorkoutScreen() {
         </View>
       )}
 
+      {phase === 'done' && (
+        <View style={[styles.doneOverlay, { paddingTop: topPad, paddingBottom: botPad }]}>
+          <Text style={styles.doneTitleLabel}>Session complete</Text>
+          <Text style={styles.donePrompt}>How did that feel?</Text>
+          <View style={styles.doneFeedbackRow}>
+            {DONE_FEEDBACK_OPTIONS.map(opt => {
+              const isSelected = doneFeedback === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => handleDoneFeedback(opt.value)}
+                  disabled={doneFeedbackSaving}
+                  style={({ pressed }) => [
+                    styles.doneFeedbackBtn,
+                    isSelected && styles.doneFeedbackBtnSelected,
+                    pressed && { opacity: 0.75 },
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={opt.label}
+                >
+                  <Text style={[styles.doneFeedbackBtnText, isSelected && styles.doneFeedbackBtnTextSelected]}>
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {doneFeedbackError && (
+            <Text style={styles.doneFeedbackError}>{doneFeedbackError}</Text>
+          )}
+          <Pressable
+            onPress={navigateToVictory}
+            style={({ pressed }) => [styles.doneSkipBtn, pressed && { opacity: 0.6 }]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.doneSkipText}>Skip →</Text>
+          </Pressable>
+        </View>
+      )}
+
       {phase === 'rest' && (
         <View style={[styles.restContent, { paddingTop: topPad, paddingBottom: botPad }]}>
           <View style={styles.progressArea}>
@@ -923,4 +996,63 @@ const styles = StyleSheet.create({
   },
   reasonPromptChipPressed: { borderColor: Colors.accent, opacity: 0.85 },
   reasonPromptChipText: { ...Typography.label, color: Colors.white },
+
+  /* Done-phase feedback overlay */
+  doneOverlay: {
+    flex: 1,
+    paddingHorizontal: H_PAD,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 24,
+  },
+  doneTitleLabel: {
+    ...Typography.label,
+    color: Colors.muted,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+  },
+  donePrompt: {
+    ...Typography.title,
+    color: Colors.white,
+    textAlign: 'center',
+  },
+  doneFeedbackRow: {
+    flexDirection: 'row',
+    gap: 10,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  doneFeedbackBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: BTN_RADIUS_PILL,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+  },
+  doneFeedbackBtnSelected: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accentDim,
+  },
+  doneFeedbackBtnText: {
+    ...Typography.bodySm,
+    color: Colors.muted,
+  },
+  doneFeedbackBtnTextSelected: {
+    color: Colors.accent,
+  },
+  doneFeedbackError: {
+    ...Typography.label,
+    color: Colors.danger,
+    textAlign: 'center',
+  },
+  doneSkipBtn: {
+    marginTop: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
+  doneSkipText: {
+    ...Typography.label,
+    color: Colors.inkDim,
+  },
 });

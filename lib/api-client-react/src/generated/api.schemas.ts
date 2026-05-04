@@ -485,6 +485,11 @@ export interface Readiness {
   components: ReadinessComponents;
 }
 
+export interface ReadinessHistory {
+  /** Readiness scores for the last 7 days, oldest first (index 0 = 6 days ago, index 6 = today) */
+  scores: number[];
+}
+
 export type PerformanceAxisTrend =
   (typeof PerformanceAxisTrend)[keyof typeof PerformanceAxisTrend];
 

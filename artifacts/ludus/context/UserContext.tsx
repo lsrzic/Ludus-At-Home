@@ -105,6 +105,7 @@ interface UserContextType {
   updateLastFeedback: (feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
   submitFeedback: (sessionId: string, feedback: 'too_hard' | 'just_right' | 'too_easy') => Promise<void>;
   streak: number;
+  streakError: boolean;
   freezesAvailable: number;
   frozenDates: string[];
   showFirstFreezeNote: boolean;
@@ -381,7 +382,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
   }, [sessionFeedback, qc]);
 
   return (
-    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, updateProfile, deleteAccount, addWorkoutHistory, updateLastFeedback, submitFeedback, streak, freezesAvailable, frozenDates, showFirstFreezeNote, dismissFirstFreezeNote }}>
+    <UserContext.Provider value={{ profile, history, isLoading, saveProfile, updateProfile, deleteAccount, addWorkoutHistory, updateLastFeedback, submitFeedback, streak, streakError: streakQuery.isError, freezesAvailable, frozenDates, showFirstFreezeNote, dismissFirstFreezeNote }}>
       {children}
     </UserContext.Provider>
   );

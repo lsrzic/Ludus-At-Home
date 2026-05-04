@@ -268,6 +268,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/Readiness"
 
+  /readiness/history:
+    get:
+      operationId: getReadinessHistory
+      tags: [readiness]
+      summary: Get 7-day readiness score history (oldest first)
+      responses:
+        "200":
+          description: Readiness history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadinessHistory"
+
   /performance-arc:
     get:
       operationId: getPerformanceArc
@@ -1209,6 +1222,16 @@ components:
               type: integer
             streak:
               type: integer
+
+    ReadinessHistory:
+      type: object
+      required: [scores]
+      properties:
+        scores:
+          type: array
+          description: Readiness scores for the last 7 days, oldest first (index 0 = 6 days ago, index 6 = today)
+          items:
+            type: integer
 
     PerformanceAxis:
       type: object

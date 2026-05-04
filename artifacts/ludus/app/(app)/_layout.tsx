@@ -45,6 +45,7 @@ export default function AppLayout() {
           <Stack.Screen name="coach-workouts" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="browse-coach-sets" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="workout-creator" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="history" options={{ animation: 'slide_from_right' }} />
         </Stack>
       </WorkoutProvider>
     </UserProvider>

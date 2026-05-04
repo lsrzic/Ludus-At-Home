@@ -197,7 +197,7 @@ function SkeletonLine({ width, height = 14 }: { width: DimensionValue; height?: 
 
 export default function ProgressScreen() {
   const insets = useSafeAreaInsets();
-  const { profile, history, streak, freezesAvailable, frozenDates } = useUser();
+  const { profile, history, streak, streakError, freezesAvailable, frozenDates } = useUser();
 
   // Performance Arc is computed server-side from all historical sessions
   // (including imports), keeping the same coach-engine values that drive
@@ -264,9 +264,9 @@ export default function ProgressScreen() {
 
         {/* Streak hero */}
         <HeroMetric
-          value={String(streak)}
-          label={`DAY STREAK${freezesAvailable > 0 ? ` · ${freezesAvailable} REST PASS${freezesAvailable === 1 ? '' : 'ES'} BANKED` : ''}`}
-          trailing={<Feather name="zap" size={20} color={Colors.accent} />}
+          value={streakError ? '—' : String(streak)}
+          label={streakError ? 'STREAK UNAVAILABLE · PULL DOWN TO RETRY' : `DAY STREAK${freezesAvailable > 0 ? ` · ${freezesAvailable} REST PASS${freezesAvailable === 1 ? '' : 'ES'} BANKED` : ''}`}
+          trailing={<Feather name="zap" size={20} color={streakError ? Colors.muted : Colors.accent} />}
         />
 
         <View style={{ marginBottom: Spacing.xxl }}>
@@ -311,6 +311,10 @@ export default function ProgressScreen() {
                 <SkeletonLine width="85%" />
                 <SkeletonLine width="70%" />
               </View>
+            ) : briefQuery.isError ? (
+              <Text style={[styles.coachInsight, { fontStyle: 'italic', color: Colors.muted }]}>
+                Coach L is offline right now. Pull down to retry.
+              </Text>
             ) : (
               <Text style={styles.coachInsight} numberOfLines={5} ellipsizeMode="tail">
                 {insight || fallbackInsight}
@@ -339,9 +343,30 @@ export default function ProgressScreen() {
         {/* Today's focus */}
         <View style={styles.section}>
           <SectionHeader label="TODAY'S FOCUS" />
+          {arcQuery.isError ? (
+            <Text style={styles.emptyWins}>Could not load performance data. Pull down to retry.</Text>
+          ) : arcQuery.isLoading ? (
+            <Text style={styles.emptyWins}>Loading your performance arc…</Text>
+          ) : (
+            <HairlineGroup>
+              <HairlineRow label="Primary" value={primaryFocus} />
+              <HairlineRow label="Also" value={secondaryFocus} isLast />
+            </HairlineGroup>
+          )}
+        </View>
+
+        {/* Workout history link */}
+        <View style={styles.section}>
+          <SectionHeader label="HISTORY" />
           <HairlineGroup>
-            <HairlineRow label="Primary" value={primaryFocus} />
-            <HairlineRow label="Also" value={secondaryFocus} isLast />
+            <HairlineRow
+              icon="clock"
+              label="Workout history"
+              sublabel="All completed sessions"
+              chevron
+              onPress={() => router.push('/history' as never)}
+              isLast
+            />
           </HairlineGroup>
         </View>
 

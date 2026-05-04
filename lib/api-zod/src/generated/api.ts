@@ -455,6 +455,17 @@ export const GetReadinessResponse = zod.object({
 });
 
 /**
+ * @summary Get 7-day readiness score history (oldest first)
+ */
+export const GetReadinessHistoryResponse = zod.object({
+  scores: zod
+    .array(zod.number())
+    .describe(
+      "Readiness scores for the last 7 days, oldest first (index 0 = 6 days ago, index 6 = today)",
+    ),
+});
+
+/**
  * @summary Get performance arc axes
  */
 export const GetPerformanceArcResponse = zod.object({
