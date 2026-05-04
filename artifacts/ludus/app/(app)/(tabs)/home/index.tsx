@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -10,7 +11,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants/colors';
 import { Typography } from '@/constants/typography';
@@ -19,62 +19,72 @@ import CoachChatSheet from '@/components/CoachChatSheet';
 import FreezeNoteSheet from '@/components/FreezeNoteSheet';
 import GlassPanel from '@/components/GlassPanel';
 import GoldButton from '@/components/GoldButton';
-import { PinnedCTA, SectionHeader, StatGrid } from '@/components/layout/Layout';
-import Sparkline from '@/components/Sparkline';
+import { PinnedCTA } from '@/components/layout/Layout';
 import { workoutCopy } from '@/lib/labels';
-
-// Direction B readiness band labels — quiet, data-led copy that
-// replaces the legacy arena tiers on the home readiness card.
-function readinessBandLabel(score: number): string {
-  if (score >= 85) return 'Elite';
-  if (score >= 70) return 'Optimal';
-  if (score >= 55) return 'Steady';
-  if (score >= 40) return 'Build';
-  return 'Recovery';
-}
 import { useUser } from '@/context/UserContext';
 import {
   useGetWeekPlan,
   useGetReadiness,
-  useGetReadinessHistory,
   useGetCoachBrief,
   useGetTodayWorkout,
 } from '@workspace/api-client-react';
 
-const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-const RING_SIZE = 132;
-const RING_STROKE = 8;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_C = 2 * Math.PI * RING_RADIUS;
-
-function ReadinessRingSmall({ value }: { value: number }) {
-  const dash = (Math.max(0, Math.min(100, value)) / 100) * RING_C;
-  return (
-    <Svg width={RING_SIZE} height={RING_SIZE}>
-      <Circle
-        cx={RING_SIZE / 2}
-        cy={RING_SIZE / 2}
-        r={RING_RADIUS}
-        stroke={Colors.border}
-        strokeWidth={RING_STROKE}
-        fill="none"
-      />
-      <Circle
-        cx={RING_SIZE / 2}
-        cy={RING_SIZE / 2}
-        r={RING_RADIUS}
-        stroke={Colors.accent}
-        strokeWidth={RING_STROKE}
-        fill="none"
-        strokeDasharray={`${dash} ${RING_C}`}
-        strokeLinecap="round"
-        rotation="-90"
-        origin={`${RING_SIZE / 2}, ${RING_SIZE / 2}`}
-      />
-    </Svg>
-  );
+function readinessStatusLabel(score: number): string {
+  if (score >= 85) return 'PEAK';
+  if (score >= 70) return 'SHARP';
+  if (score >= 50) return 'STEADY';
+  if (score >= 30) return 'MEASURED';
+  return 'RECOVERY';
 }
+
+const PROTOCOLS = [
+  {
+    id: 'all-round',
+    type: 'All-Round',
+    tag: 'FULL BODY',
+    duration: '42 MIN',
+    level: 'ADVANCED',
+    gradientColors: ['#3A2A10', '#1A1408', '#111111'] as const,
+    accentColor: Colors.accent,
+    featured: true,
+    focus: 'mixed',
+  },
+  {
+    id: 'strength',
+    type: 'Strength',
+    tag: 'UPPER BODY',
+    duration: '38 MIN',
+    level: 'HARD',
+    gradientColors: ['#1A1F2E', '#0F1318', '#111111'] as const,
+    accentColor: '#5A7FA8',
+    featured: false,
+    focus: 'strength',
+  },
+  {
+    id: 'conditioning',
+    type: 'Conditioning',
+    tag: 'CARDIO',
+    duration: '25 MIN',
+    level: 'INTENSE',
+    gradientColors: ['#2A1515', '#180E0E', '#111111'] as const,
+    accentColor: '#A85A5A',
+    featured: false,
+    focus: 'conditioning',
+  },
+  {
+    id: 'lower',
+    type: 'Lower Body',
+    tag: 'LEGS + CORE',
+    duration: '35 MIN',
+    level: 'MODERATE',
+    gradientColors: ['#181F18', '#0F150F', '#111111'] as const,
+    accentColor: '#5A8A5A',
+    featured: false,
+    focus: 'lower',
+  },
+];
+
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -88,31 +98,10 @@ export default function HomeScreen() {
     dismissFirstFreezeNote,
   } = useUser();
 
-  // Server-driven readiness — same coach engine that powers session generation,
-  // so what the user sees here matches what their workout is actually tuned to.
   const readinessQuery = useGetReadiness();
   const readiness = readinessQuery.data ?? { score: 0, status: '', statusColor: '', delta: 0 };
 
-  // 7-day readiness history — drives the sparkline trend curve.
-  const historyQuery = useGetReadinessHistory();
-  const sparkData = useMemo(() => {
-    if (historyQuery.isError || historyQuery.isLoading) return null;
-    const scores = historyQuery.data?.scores;
-    if (scores && scores.length >= 2) return scores;
-    // Flat line at the current score if only 1 data point.
-    const score = readiness.score || 0;
-    return Array(7).fill(score) as number[];
-  }, [historyQuery.data, historyQuery.isError, historyQuery.isLoading, readiness.score]);
-
-  // Server picks today's planned workout (focus + estimated minutes), so the
-  // home tile, the generate screen, and the workout player all agree.
   const todayWorkoutQuery = useGetTodayWorkout();
-  const workout = workoutCopy(
-    todayWorkoutQuery.data?.focus ?? profile?.goal,
-    todayWorkoutQuery.data?.estimatedMinutes ?? 35,
-  );
-
-  // Daily Coach L brief — AI-generated server-side, cached per user/day.
   const briefQuery = useGetCoachBrief();
   const brief = briefQuery.data?.text ?? null;
 
@@ -122,7 +111,6 @@ export default function HomeScreen() {
 
   const now = Date.now();
   const dayMs = 86400000;
-
   const weeklyVolume = useMemo(
     () => history.filter(h => h.date > now - 7 * dayMs && h.completed).length,
     [history]
@@ -131,261 +119,206 @@ export default function HomeScreen() {
   const topPad = getTopPad(insets.top);
   const botPad = getBotPad(insets.bottom);
 
-  const cardScale = useRef(new Animated.Value(1)).current;
   const [chatOpen, setChatOpen] = useState(false);
-
-  const handleCardPressIn = () => {
-    Animated.spring(cardScale, { toValue: 0.97, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
-  };
-
-  const handleCardPressOut = () => {
-    Animated.spring(cardScale, { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
-  };
+  const protocolScales = useRef(PROTOCOLS.map(() => new Animated.Value(1))).current;
 
   const displayName = profile?.name ?? 'Athlete';
-  const tierLabel = readinessBandLabel(readiness.score || 0);
+  const readinessScore = readiness.score || 0;
   const readinessDelta = readiness.delta ?? 0;
+  const statusLabel = readinessStatusLabel(readinessScore);
+  const isReadinessReady = !readinessQuery.isLoading && !readinessQuery.isError;
+
+  function handleProtocolPressIn(idx: number) {
+    Animated.spring(protocolScales[idx], { toValue: 0.96, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+  }
+  function handleProtocolPressOut(idx: number) {
+    Animated.spring(protocolScales[idx], { toValue: 1, useNativeDriver: true, speed: 30, bounciness: 4 }).start();
+  }
 
   return (
     <View style={styles.root}>
       <ScrollView
-        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: Spacing.xxl }]}
+        contentContainerStyle={[styles.scroll, { paddingTop: topPad, paddingBottom: Spacing.xxl + 120 }]}
         showsVerticalScrollIndicator={false}
       >
 
-        {/* ── Top Bar ── */}
-        <View style={styles.topBar}>
+        {/* ── Header ── */}
+        <View style={styles.header}>
           <Pressable
             onPress={() => router.push('/profile')}
-            style={({ pressed }) => [styles.avatarCircle, pressed && { opacity: 0.6 }]}
+            style={styles.logoMark}
             accessibilityRole="button"
             accessibilityLabel="Open profile"
-            hitSlop={8}
           >
-            <Text style={styles.avatarMonogram}>
-              {displayName.charAt(0)}
-            </Text>
+            <Text style={styles.logoL}>L</Text>
+            <View style={styles.logoWords}>
+              <Text style={styles.logoTop}>LUDUS</Text>
+              <Text style={styles.logoSub}>AT HOME</Text>
+            </View>
           </Pressable>
           <Pressable
             onPress={() => router.navigate('/progress' as never)}
             style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.5 : 1 }]}
             accessibilityRole="button"
-            accessibilityLabel="Open progress"
+            accessibilityLabel="View progress"
           >
-            <Feather name="bar-chart-2" size={22} color={Colors.muted} />
+            <Feather name="bell" size={22} color={Colors.muted} />
           </Pressable>
         </View>
 
         {/* ── Greeting ── */}
         <View style={styles.greeting}>
-          <Text style={styles.greetingHello}>Good morning, {displayName}</Text>
-          <Text
-            style={styles.greetingHeadline}
-            numberOfLines={2}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-          >
-            {readiness.score >= 80
-              ? "You're primed today."
-              : readiness.score >= 60
-                ? 'Steady — let\u2019s build.'
-                : 'Recover smart today.'}
-          </Text>
+          <Text style={styles.greetingSub}>Welcome back, {displayName}</Text>
+          <Text style={styles.greetingMain}>Let's Train</Text>
         </View>
 
-        {/* ── Readiness ring card (replaces the photo-scrim hero) ── */}
-        <GlassPanel style={styles.readinessCard} intensity={28} fill="rgba(19,23,29,0.80)" borderRadius={CARD_RADIUS}>
-          <View style={styles.ringWrap}>
-            <ReadinessRingSmall value={readiness.score || 0} />
-            <View style={styles.ringCenter} pointerEvents="none">
+        {/* ── Stats Row ── */}
+        <View style={styles.statsRow}>
+          {/* Readiness */}
+          <GlassPanel style={styles.statCard} intensity={20} fill="rgba(19,23,29,0.82)" borderRadius={Radius.lg}>
+            <View style={styles.statTop}>
               {readinessQuery.isLoading ? (
                 <ActivityIndicator size="small" color={Colors.accent} />
               ) : (
                 <>
-                  <Text style={styles.ringScore}>{readiness.score || 0}</Text>
-                  <Text style={styles.ringLabel}>readiness</Text>
+                  <Text style={styles.statValue}>{readinessScore}</Text>
+                  {readinessDelta !== 0 && (
+                    <Text style={[styles.statDelta, { color: readinessDelta > 0 ? '#5AAA7A' : Colors.danger }]}>
+                      {readinessDelta > 0 ? '↑' : '↓'}{Math.abs(readinessDelta)}
+                    </Text>
+                  )}
                 </>
               )}
             </View>
-          </View>
-          <View style={styles.readinessMeta}>
-            {readinessQuery.isError ? (
-              <Text style={styles.inlineError}>
-                Could not load readiness. Pull down to retry.
-              </Text>
-            ) : readinessQuery.isLoading ? (
-              <Text style={styles.inlineLoading}>Calculating readiness…</Text>
-            ) : (
-              <>
-                <Text style={[styles.readinessTier, { color: readiness.statusColor || Colors.accent }]}>
-                  {tierLabel}
-                </Text>
-                <Text style={styles.readinessBlurb} numberOfLines={3}>
-                  {readiness.status
-                    ? `${readiness.status}. Training tuned to today.`
-                    : 'Recovery, sleep, and HRV all green. Training intensity unlocked.'}
-                </Text>
-                {sparkData === null ? (
-                  <Text style={styles.inlineLoading}>Trend unavailable</Text>
-                ) : (
-                  <View style={styles.sparkRow}>
-                    <Text style={styles.sparkLabel}>7-day</Text>
-                    <Sparkline data={sparkData} />
-                    {readinessDelta !== 0 && (
-                      <Text
-                        style={[
-                          styles.sparkDelta,
-                          { color: readinessDelta > 0 ? Colors.accent : Colors.muted },
-                        ]}
-                      >
-                        {readinessDelta > 0 ? '+' : ''}
-                        {readinessDelta}
-                      </Text>
-                    )}
-                  </View>
-                )}
-              </>
-            )}
-          </View>
-        </GlassPanel>
+            <Text style={styles.statLabel}>READINESS</Text>
+            <Text style={[styles.statSub, { color: Colors.accent }]}>
+              {isReadinessReady ? statusLabel : '—'}
+            </Text>
+          </GlassPanel>
 
-        {briefQuery.isError ? (
-          <GlassPanel style={styles.briefCard} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false}>
-            <View style={styles.briefHeaderRow}>
-              <Text style={styles.briefLabel}>Coach L</Text>
+          {/* Streak */}
+          <GlassPanel style={styles.statCard} intensity={20} fill="rgba(19,23,29,0.82)" borderRadius={Radius.lg}>
+            <View style={styles.statTop}>
+              <Text style={styles.statValue}>{streakError ? '—' : String(streak)}</Text>
             </View>
-            <Text style={styles.briefErrorText}>Coach L is offline right now. Pull down to retry.</Text>
+            <Text style={styles.statLabel}>STREAK</Text>
+            <Text style={styles.statSub}>DAYS</Text>
           </GlassPanel>
-        ) : briefQuery.isLoading ? (
-          <GlassPanel style={styles.briefCard} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false}>
-            <View style={styles.briefHeaderRow}>
-              <Text style={styles.briefLabel}>Coach L</Text>
+
+          {/* Weekly Volume */}
+          <GlassPanel style={styles.statCard} intensity={20} fill="rgba(19,23,29,0.82)" borderRadius={Radius.lg}>
+            <View style={styles.statTop}>
+              <Text style={styles.statValue}>{weeklyVolume}</Text>
             </View>
-            <Text style={styles.inlineLoading}>Preparing your brief…</Text>
+            <Text style={styles.statLabel}>WEEKLY VOL</Text>
+            <Text style={styles.statSub}>SESSIONS</Text>
           </GlassPanel>
-        ) : brief ? (
+        </View>
+
+        {/* ── Coach L brief (compact) ── */}
+        {brief ? (
           <Pressable
             onPress={() => setChatOpen(true)}
-            style={({ pressed }) => [styles.briefCard, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
             accessibilityRole="button"
             accessibilityLabel="Open chat with Coach L"
           >
-            <GlassPanel style={StyleSheet.absoluteFillObject} intensity={24} fill="rgba(14,14,18,0.80)" showTopHighlight={false} />
-            <View style={styles.briefHeaderRow}>
-              <Text style={styles.briefLabel}>Coach L</Text>
-              <View style={styles.briefAskPill}>
-                <Feather name="message-circle" size={12} color={Colors.accent} />
-                <Text style={styles.briefAskText}>Ask</Text>
+            <GlassPanel style={styles.briefCard} intensity={18} fill="rgba(14,14,18,0.80)" borderRadius={Radius.lg} showTopHighlight={false}>
+              <View style={styles.briefRow}>
+                <Text style={styles.briefLabel}>Coach L</Text>
+                <Text style={styles.briefText} numberOfLines={2}>{brief}</Text>
+                <Feather name="chevron-right" size={14} color={Colors.purple} style={{ marginTop: 1 }} />
               </View>
-            </View>
-            <Text style={styles.briefText} numberOfLines={4}>{brief}</Text>
+            </GlassPanel>
           </Pressable>
         ) : null}
 
-        {/* ── Stats — hairline-divided grid ── */}
-        <View style={{ marginBottom: Spacing.xxl }}>
-          <StatGrid
-            stats={[
-              { value: streakError ? '—' : String(streak), label: streakError ? 'Streak unavailable' : 'Day streak' },
-              { value: String(weeklyVolume), label: 'This week' },
-              { value: String(freezesAvailable), label: 'Rest passes' },
-            ]}
-          />
+        {/* ── Protocols Grid ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>PROTOCOLS</Text>
+          <Pressable onPress={() => router.navigate('/generate' as never)}>
+            <Text style={styles.seeAll}>See all</Text>
+          </Pressable>
         </View>
 
-        {/* ── This Week ── */}
-        {weekPlanQuery.isError ? (
-          <View style={styles.weekSection}>
-            <SectionHeader label="THIS WEEK" />
-            <Text style={styles.inlineError}>Could not load this week's plan. Pull down to retry.</Text>
-          </View>
-        ) : weekPlanQuery.isLoading ? (
-          <View style={styles.weekSection}>
-            <SectionHeader label="THIS WEEK" />
-            <Text style={styles.inlineLoading}>Loading weekly plan…</Text>
-          </View>
-        ) : weekDays.length === 0 ? (
-          <View style={styles.weekSection}>
-            <SectionHeader label="THIS WEEK" />
-            <Text style={styles.inlineError}>No plan yet — tap Enter the arena to generate one.</Text>
-          </View>
-        ) : (
-          <View style={styles.weekSection}>
-            <SectionHeader label="THIS WEEK" />
-            <View style={styles.weekRow}>
-              {weekDays.map((d, i) => {
-                const isToday = d.date === todayIso;
-                const completed = !!d.completed;
-                const rest = d.isRest;
-                return (
-                  <View
-                    key={d.date}
-                    style={[
-                      styles.dayPill,
-                      isToday && styles.dayPillToday,
-                      completed && styles.dayPillDone,
-                      rest && styles.dayPillRest,
-                    ]}
-                  >
-                    <Text style={[styles.dayLetter, isToday && styles.dayLetterToday]}>
-                      {DAY_LETTERS[i]}
-                    </Text>
-                    <View style={styles.dayDot}>
-                      {completed ? (
-                        <Feather name="check" size={10} color={Colors.accent} />
-                      ) : rest ? (
-                        <View style={styles.dayDotRest} />
-                      ) : (
-                        <View style={[styles.dayDotPlanned, isToday && styles.dayDotToday]} />
-                      )}
+        <View style={styles.protocolsGrid}>
+          {PROTOCOLS.map((p, idx) => (
+            <Pressable
+              key={p.id}
+              onPressIn={() => handleProtocolPressIn(idx)}
+              onPressOut={() => handleProtocolPressOut(idx)}
+              onPress={() => router.navigate('/generate' as never)}
+              accessibilityRole="button"
+              accessibilityLabel={`${p.type} workout — ${p.tag}`}
+            >
+              <Animated.View style={[styles.protocolCard, { transform: [{ scale: protocolScales[idx] }] }]}>
+                <LinearGradient
+                  colors={p.gradientColors}
+                  start={{ x: 0.2, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={StyleSheet.absoluteFillObject}
+                />
+                {/* Accent top line */}
+                <View style={[styles.cardAccentLine, { backgroundColor: p.accentColor }]} />
+                {/* READY badge */}
+                {p.featured && (
+                  <View style={styles.cardBadgeWrap}>
+                    <View style={styles.cardBadge}>
+                      <Text style={styles.cardBadgeText}>READY</Text>
                     </View>
                   </View>
-                );
-              })}
-            </View>
+                )}
+                {/* Footer */}
+                <View style={styles.cardFooter}>
+                  <LinearGradient
+                    colors={['transparent', 'rgba(0,0,0,0.72)']}
+                    style={StyleSheet.absoluteFillObject}
+                  />
+                  <Text style={styles.cardTag}>{p.tag}</Text>
+                  <Text style={styles.cardType}>{p.type}</Text>
+                  <View style={styles.cardMeta}>
+                    <Text style={styles.cardMetaText}>{p.duration}</Text>
+                    <Text style={styles.cardMetaDot}>·</Text>
+                    <Text style={styles.cardMetaText}>{p.level}</Text>
+                  </View>
+                </View>
+              </Animated.View>
+            </Pressable>
+          ))}
+        </View>
+
+        {/* ── Week Dots ── */}
+        <View style={styles.dotsSection}>
+          <View style={styles.dotsHeader}>
+            <Text style={styles.dotsLabel}>THIS WEEK</Text>
+            <Text style={styles.dotsStreak}>{streakError ? '' : `${streak} DAY STREAK`}</Text>
           </View>
-        )}
-
-        {/* ── Today's Workout ── */}
-        <View style={styles.workoutSection}>
-          <SectionHeader label="TODAY'S WORKOUT" />
-
-          <Pressable
-            onPress={() => router.navigate('/generate' as never)}
-            onPressIn={handleCardPressIn}
-            onPressOut={handleCardPressOut}
-          >
-            <Animated.View style={[styles.workoutCard, { transform: [{ scale: cardScale }] }]}>
-              <GlassPanel style={StyleSheet.absoluteFillObject} intensity={28} fill="rgba(19,23,29,0.80)" showTopHighlight />
-              <View style={styles.workoutCardHeader}>
-                <Text style={styles.workoutTag}>{workout.tag}</Text>
-                <Text style={styles.workoutDuration}>{workout.duration}</Text>
-              </View>
-              <View style={styles.workoutNameRow}>
-                <Text style={styles.workoutNameLight} numberOfLines={1} ellipsizeMode="tail">{workout.nameLight} </Text>
-                <Text style={styles.workoutNameBold} numberOfLines={1} ellipsizeMode="tail">{workout.nameBold}</Text>
-              </View>
-              {todayWorkoutQuery.isError ? (
-                <Text style={styles.inlineError}>
-                  Could not load today's plan. Tap to try generating.
-                </Text>
-              ) : todayWorkoutQuery.isLoading ? (
-                <Text style={styles.inlineLoading}>Loading today's plan…</Text>
-              ) : (
-                <Text style={styles.workoutBlurb} numberOfLines={2}>
-                  Built around your readiness and recent volume.
-                </Text>
-              )}
-            </Animated.View>
-          </Pressable>
-
+          <View style={styles.dotsRow}>
+            {DAY_LETTERS.map((letter, i) => {
+              const dayData = weekDays[i];
+              const isToday = dayData?.date === todayIso;
+              const done = !!dayData?.completed;
+              const isRest = !!dayData?.isRest;
+              return (
+                <View key={i} style={styles.dotCol}>
+                  <View style={[
+                    styles.dot,
+                    done ? styles.dotFilled : styles.dotEmpty,
+                    isRest && styles.dotRest,
+                    isToday && (done ? styles.dotTodayFilled : styles.dotTodayEmpty),
+                  ]} />
+                  <Text style={[styles.dotLabel, isToday && styles.dotLabelToday]}>{letter}</Text>
+                </View>
+              );
+            })}
+          </View>
         </View>
 
       </ScrollView>
 
       <PinnedCTA bottomInset={botPad}>
         <GoldButton
-          label="Enter the arena"
+          label="ENTER THE ARENA"
           variant="primary"
           onPress={() => router.navigate('/generate' as never)}
         />
@@ -417,32 +350,49 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.arenaBlack,
+    backgroundColor: '#141414',
   },
   scroll: {
     paddingHorizontal: H_PAD,
   },
 
-  /* Top bar */
-  topBar: {
+  /* Header */
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 28,
   },
-  avatarCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.glass.whiteFill,
-    borderWidth: 1,
-    borderColor: Colors.glass.whiteBorder,
+  logoMark: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 9,
   },
-  avatarMonogram: {
-    ...Typography.title,
-    color: Colors.white,
+  logoL: {
+    fontFamily: 'Georgia',
+    fontSize: 30,
+    fontWeight: '600',
+    color: Colors.accent,
+    lineHeight: 32,
+    letterSpacing: -1,
+  },
+  logoWords: {
+    flexDirection: 'column',
+    gap: 1,
+  },
+  logoTop: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: Colors.ink,
+    letterSpacing: 4,
+    lineHeight: 14,
+  },
+  logoSub: {
+    fontSize: 9,
+    fontWeight: '400',
+    color: Colors.muted,
+    letterSpacing: 3,
+    lineHeight: 11,
   },
   iconBtn: {
     padding: 8,
@@ -450,252 +400,277 @@ const styles = StyleSheet.create({
 
   /* Greeting */
   greeting: {
-    marginBottom: 20,
-    gap: 6,
+    marginBottom: 24,
+    gap: 4,
   },
-  greetingHello: {
-    ...Typography.bodySm,
+  greetingSub: {
+    fontSize: 14,
+    fontWeight: '400',
     color: Colors.muted,
+    letterSpacing: 0.1,
   },
-  greetingHeadline: {
-    ...Typography.heading,
-    color: Colors.white,
-  },
-
-  /* Readiness ring card */
-  readinessCard: {
-    borderRadius: CARD_RADIUS,
-    padding: 20,
-    marginBottom: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
-  },
-  ringWrap: {
-    width: RING_SIZE,
-    height: RING_SIZE,
-    position: 'relative',
-  },
-  ringCenter: {
-    position: 'absolute',
-    top: 0, left: 0, right: 0, bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringScore: {
-    ...Typography.heading,
+  greetingMain: {
     fontSize: 36,
-    lineHeight: 38,
-    color: Colors.white,
-  },
-  ringLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-    marginTop: 2,
-  },
-  readinessMeta: {
-    flex: 1,
-    gap: 8,
-  },
-  readinessTier: {
-    ...Typography.label,
-    color: Colors.accent,
-  },
-  readinessBlurb: {
-    ...Typography.bodySm,
+    fontWeight: '700',
     color: Colors.ink,
-    lineHeight: 18,
-  },
-  sparkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 2,
-  },
-  sparkLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-  },
-  sparkDelta: {
-    ...Typography.label,
-    color: Colors.accent,
+    letterSpacing: -0.5,
+    lineHeight: 40,
   },
 
-  /* Stats — bare, no cards */
+  /* Stats Row */
   statsRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 36,
-    marginTop: 16,
-    gap: 24,
-  },
-  statItem: {
-    gap: 4,
-  },
-  statValue: {
-    ...Typography.heading,
-    color: Colors.white,
-  },
-  statLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-  },
-  statDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: Colors.divider,
-  },
-  freezePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-    backgroundColor: Colors.accentFaint,
-  },
-  freezePillText: {
-    ...Typography.label,
-    color: Colors.accent,
-    fontSize: 9,
-    letterSpacing: 1.2,
-  },
-
-  briefCard: {
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-    borderRadius: CARD_RADIUS,
-    padding: 14,
-    marginBottom: 4,
-    gap: 6,
-    overflow: 'hidden',
-  },
-  briefHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  briefLabel: {
-    ...Typography.label,
-    color: Colors.accent,
-  },
-  briefAskPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-  },
-  briefAskText: {
-    ...Typography.label,
-    color: Colors.accent,
-    fontSize: 10,
-  },
-  briefText: {
-    ...Typography.bodySm,
-    color: Colors.glass.whiteStrong,
-    lineHeight: 22,
-  },
-
-  /* This Week */
-  weekSection: { gap: 10, marginBottom: 28 },
-  weekRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },
-  dayPill: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.glass.baseFill,
-    borderWidth: 1,
-    borderColor: Colors.glass.borderSubtle,
-    gap: 8,
-  },
-  dayPillToday: { borderColor: Colors.accent, backgroundColor: Colors.glass.baseFill },
-  dayPillDone: { borderColor: Colors.accent + '60' },
-  dayPillRest: { opacity: 0.55 },
-  dayLetter: { ...Typography.label, color: Colors.muted },
-  dayLetterToday: { color: Colors.accent },
-  dayDot: { height: 12, alignItems: 'center', justifyContent: 'center' },
-  dayDotPlanned: { width: 6, height: 6, borderRadius: 3, backgroundColor: Colors.muted },
-  dayDotToday: { backgroundColor: Colors.accent },
-  dayDotRest: { width: 8, height: 1, backgroundColor: Colors.muted },
-
-  /* Workout section */
-  workoutSection: {
     gap: 10,
+    marginBottom: 16,
   },
-  sectionLabel: {
-    ...Typography.label,
-    color: Colors.muted,
-    marginBottom: 2,
-  },
-
-  /* Workout card — flat surface, no hero photo */
-  workoutCard: {
-    width: '100%',
-    borderRadius: CARD_RADIUS,
+  statCard: {
+    flex: 1,
+    borderRadius: Radius.lg,
+    padding: 14,
+    gap: 4,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.accentDim,
-    padding: 20,
-    gap: 8,
   },
-  workoutCardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  workoutTag: {
-    ...Typography.label,
-    color: Colors.accent,
-  },
-  workoutDuration: {
-    ...Typography.label,
-    color: Colors.muted,
-  },
-  workoutNameRow: {
+  statTop: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    flexWrap: 'wrap',
-    marginTop: 2,
+    gap: 5,
   },
-  workoutNameLight: {
-    ...Typography.heading,
-    fontSize: 22,
-    lineHeight: 26,
-    color: Colors.glass.whiteStrong,
+  statValue: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.ink,
+    lineHeight: 32,
+    letterSpacing: -0.5,
   },
-  workoutNameBold: {
-    ...Typography.heading,
-    fontSize: 22,
-    lineHeight: 26,
-    color: Colors.white,
+  statDelta: {
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.2,
   },
-  workoutBlurb: {
-    ...Typography.bodySm,
+  statLabel: {
+    fontSize: 9,
+    fontWeight: '600',
+    letterSpacing: 2,
     color: Colors.muted,
     marginTop: 4,
   },
+  statSub: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: Colors.accent,
+    letterSpacing: 1,
+  },
 
+  /* Coach L brief — compact single-line */
+  briefCard: {
+    borderRadius: Radius.lg,
+    padding: 14,
+    marginBottom: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: Colors.purpleDim,
+  },
+  briefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  briefLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: Colors.purple,
+    letterSpacing: 0.5,
+    minWidth: 52,
+  },
+  briefText: {
+    flex: 1,
+    fontSize: 12,
+    color: Colors.glass.whiteStrong,
+    lineHeight: 17,
+  },
+
+  /* Protocols */
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 14,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.ink,
+    letterSpacing: 0.5,
+  },
+  seeAll: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: Colors.muted,
+  },
+  protocolsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 28,
+  },
+  protocolCard: {
+    width: (350 - 12) / 2,
+    aspectRatio: 1,
+    borderRadius: 20,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  cardAccentLine: {
+    position: 'absolute',
+    top: 0,
+    left: 20,
+    width: 28,
+    height: 2,
+    borderBottomLeftRadius: 2,
+    borderBottomRightRadius: 2,
+  },
+  cardBadgeWrap: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+  },
+  cardBadge: {
+    backgroundColor: Colors.accent,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 4,
+  },
+  cardBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#0A0A0A',
+    letterSpacing: 1.5,
+  },
+  cardFooter: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 14,
+    paddingBottom: 16,
+    gap: 3,
+    overflow: 'hidden',
+  },
+  cardTag: {
+    fontSize: 9,
+    fontWeight: '600',
+    letterSpacing: 2,
+    color: 'rgba(255,255,255,0.55)',
+  },
+  cardType: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 20,
+    letterSpacing: -0.2,
+  },
+  cardMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  cardMetaText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: 'rgba(255,255,255,0.55)',
+  },
+  cardMetaDot: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.3)',
+  },
+
+  /* Week dots */
+  dotsSection: {
+    gap: 12,
+  },
+  dotsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dotsLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.muted,
+    letterSpacing: 1.5,
+  },
+  dotsStreak: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.accent,
+    letterSpacing: 0.5,
+  },
+  dotsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dotCol: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 6,
+  },
+  dot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  dotFilled: {
+    backgroundColor: Colors.accent,
+  },
+  dotEmpty: {
+    backgroundColor: '#2A2A2A',
+    borderWidth: 1.5,
+    borderColor: '#333333',
+  },
+  dotRest: {
+    width: 10,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: Colors.muted,
+  },
+  dotTodayFilled: {
+    shadowColor: Colors.accent,
+    shadowOpacity: 0.55,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
+  },
+  dotTodayEmpty: {
+    borderColor: Colors.accent,
+  },
+  dotLabel: {
+    fontSize: 10,
+    fontWeight: '500',
+    color: Colors.muted,
+    letterSpacing: 0.5,
+  },
+  dotLabelToday: {
+    color: Colors.accent,
+  },
+
+  /* CTA area */
   savedSetLink: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    marginTop: 12,
-    paddingVertical: 8,
+    marginTop: 10,
   },
-  savedSetText: { ...Typography.label, color: Colors.muted, letterSpacing: 1.6, fontSize: 11 },
-  ctaOuter: {
-    marginTop: 2,
+  savedSetText: {
+    ...Typography.label,
+    color: Colors.muted,
+    letterSpacing: 1.6,
+    fontSize: 11,
   },
+
+  /* Inline states */
   inlineError: {
     ...Typography.label,
     color: Colors.muted,
@@ -707,10 +682,5 @@ const styles = StyleSheet.create({
     color: Colors.inkDim,
     fontStyle: 'italic',
     marginTop: 2,
-  },
-  briefErrorText: {
-    ...Typography.bodySm,
-    color: Colors.muted,
-    fontStyle: 'italic',
   },
 });
