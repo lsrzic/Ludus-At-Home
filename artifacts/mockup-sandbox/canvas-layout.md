@@ -5,21 +5,24 @@ Canvas changes are applied via platform API (`applyCanvasActions`) and persist
 in the workspace canvas state, but are not reflected in the git diff. This file
 serves as the source of truth for the intended canvas layout.
 
-## Main Flow (x = -700 … +1500)
+## Actual Canvas Positions
 
-All main-flow sections start at **x = -700**. Frames are 390 × 844 px with a
-50 px gap between frames (x-step = 440). Sections are separated by 100 px
-vertical gap. Each section label sits 60 px above its first frame row.
+The canvas uses a base offset of **y = 540** for the first row. Each section
+is **984 px** apart vertically. Section labels sit **60 px above** their first
+frame row. Frames are 390 × 844 px with a 50 px gap between frames (x-step = 440).
+All main-flow sections start at **x = −700**.
 
-| Row | Section label        | y (label) | y (frames) | Frames (left → right)                                                                           |
-|-----|----------------------|-----------|------------|-------------------------------------------------------------------------------------------------|
-| 1   | ONBOARDING FLOW      | 540       | 600        | Splash · Login · SignUp · ForgotPassword · ForgotPasswordReset · Onboarding · PlanReady        |
-| 2   | MAIN APP             | 1524      | 1584       | Home · Generate                                                                                 |
-| 3   | WORKOUT SESSION      | 2508      | 2568       | Workout · Victory                                                                               |
-| 4   | PROGRESS             | 3512      | 3572       | Progress                                                                                        |
-| 5   | PROFILE & ACCOUNT    | 4016      | 4076       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                        |
-| 6   | SUBSCRIPTION         | 5020      | 5080       | Trial                                                                                           |
-| 7   | COACH TOOLS          | 6024      | 6084       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                                   |
+### Main Flow (x = −700)
+
+| Row | Section label     | shapeId               | y (label) | y (frames) | Frames (left → right)                                                                           |
+|-----|-------------------|-----------------------|-----------|------------|-------------------------------------------------------------------------------------------------|
+| 1   | ONBOARDING FLOW   | flow-label-onboarding | 540       | 600        | Splash · Login · SignUp · ForgotPassword · ForgotPasswordReset · Onboarding · PlanReady        |
+| 2   | MAIN APP          | flow-label-main       | 1524      | 1584       | Home · Generate                                                                                 |
+| 3   | WORKOUT SESSION   | flow-label-session    | 2508      | 2568       | Workout · Victory                                                                               |
+| 4   | PROGRESS          | flow-label-progress   | 3492      | 3552       | Progress                                                                                        |
+| 5   | PROFILE & ACCOUNT | flow-label-profile    | 4476      | 4536       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                        |
+| 6   | SUBSCRIPTION      | flow-label-sub        | 5460      | 5520       | Trial                                                                                           |
+| 7   | COACH TOOLS       | flow-label-coach      | 6444      | 6504       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                                   |
 
 Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
 - Splash:               x = -700
@@ -30,13 +33,31 @@ Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
 - Onboarding:           x = 1500
 - PlanReady:            x = 1940
 
-## Design Explorations Cluster (x ≈ 1940 … 4580)
+All main-flow labels use `shapeType: "text"`, `color: "white"`, `size: "m"`,
+`font: "sans"`, `w: 800`.
 
-| Label                              | y (label) | y (frames) | Frames                                          |
-|------------------------------------|-----------|------------|-------------------------------------------------|
-| LIVE APP / DESIGN EXPLORATIONS     | -600      | -600       | Ludus At Home ×3 · Enter the Arena — Redesigned |
-| A1 POLISH — SHARPER EDITORIAL      | 1524      | 1584       | A1.1 Tight · A1.2 Magazine · A1 Sharper        |
-| PROGRESS POLISH                    | 2508      | 2568       | P1 Anchored · P2 Composed                      |
+### Design Explorations Cluster (x ≈ 1940–4580)
+
+| Label                                           | shapeId              | x    | y (label) | y (frames) | Frames                                                                  |
+|-------------------------------------------------|----------------------|------|-----------|------------|-------------------------------------------------------------------------|
+| LIVE APP / DESIGN EXPLORATIONS                  | flow-label-live      | 3700 | 540       | 600        | Ludus At Home ×3 · Enter the Arena — Redesigned                        |
+| A1 POLISH — REFINEMENTS OF SHARPER EDITORIAL    | trial-pol-label      | 3700 | 1524      | 1584       | A1.1 Tight & Substantive · A1.2 Magazine Display · A1 Sharper Editorial |
+| PROGRESS POLISH — REFINEMENTS OF LIVE SCREEN    | progress-pol-label   | 1940 | 2508      | 2568       | P1 Anchored & Substantive · P2 Cinematic & Composed                     |
+
+## Pending Section Labels
+
+Five section labels are planned but could not be created because the canvas
+platform API (`applyCanvasActions create`) does not currently support creating
+new shapes. Once the API gains create support, add these as `shapeType: "text"`
+shapes (matching the style of the existing labels above):
+
+| shapeId               | x    | y    | text                            |
+|-----------------------|------|------|---------------------------------|
+| flow-label-progress   | -700 | 3492 | PROGRESS                        |
+| flow-label-profile    | -700 | 4476 | PROFILE & ACCOUNT               |
+| flow-label-sub        | -700 | 5460 | SUBSCRIPTION                    |
+| flow-label-coach      | -700 | 6444 | COACH TOOLS                     |
+| flow-label-live       | 3700 | 540  | LIVE APP / DESIGN EXPLORATIONS  |
 
 ## Shape IDs reference
 
