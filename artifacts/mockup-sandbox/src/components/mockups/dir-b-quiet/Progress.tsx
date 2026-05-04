@@ -38,6 +38,17 @@ const STATS = [
   { value: '9',         label: 'Personal records set', delta: '+3 vs last month',  up: true  },
 ];
 
+// Myzone zone colours
+const ZONES = [
+  { label: 'Gray',   pct: 0,  color: '#6B7280', min: '50–59% HR', meps: 0   },
+  { label: 'Blue',   pct: 12, color: '#3B82F6', min: '60–69% HR', meps: 156 },
+  { label: 'Green',  pct: 38, color: '#22C55E', min: '70–79% HR', meps: 486 },
+  { label: 'Yellow', pct: 34, color: '#FFC003', min: '80–89% HR', meps: 432 },
+  { label: 'Red',    pct: 16, color: '#EF4444', min: '90–100% HR', meps: 198 },
+];
+const TOTAL_MEPS = ZONES.reduce((s, z) => s + z.meps, 0);
+const MEPS_GOAL = 1300;
+
 const WEEK_DAYS = [
   { d: 'Mon', done: true  },
   { d: 'Tue', done: true  },
@@ -152,6 +163,102 @@ export default function Progress() {
                 fontSize: 9, color: w.current ? T.accent : T.inkMute,
                 fontWeight: w.current ? 700 : 400, letterSpacing: 0.3,
               }}>{w.label}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── MEPs card ── */}
+        <div style={{
+          background: T.surface, borderRadius: 16, padding: '18px 18px 16px',
+          marginBottom: 12, border: `1px solid ${T.rule}`,
+        }}>
+          {/* Header row */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: T.inkDim, letterSpacing: 1, marginBottom: 4 }}>
+                MYZONE EFFORT POINTS
+              </div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: -1, color: T.ink }}>{TOTAL_MEPS}</span>
+                <span style={{ fontSize: 13, color: T.inkDim }}>/ {MEPS_GOAL} MEPs goal</span>
+              </div>
+            </div>
+            {/* Device badge */}
+            <div style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5,
+            }}>
+              {/* Myzone */}
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 5,
+                background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)',
+                borderRadius: 20, padding: '3px 9px',
+              }}>
+                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#EF4444' }} />
+                <span style={{ fontSize: 9, fontWeight: 700, color: '#EF4444', letterSpacing: 0.5 }}>MYZONE</span>
+              </div>
+              {/* Apple Watch */}
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 5,
+                background: 'rgba(255,255,255,0.05)', border: `1px solid ${T.rule}`,
+                borderRadius: 20, padding: '3px 9px',
+              }}>
+                <div style={{ width: 6, height: 6, borderRadius: '50%', background: T.inkMute }} />
+                <span style={{ fontSize: 9, fontWeight: 500, color: T.inkDim, letterSpacing: 0.5 }}>APPLE WATCH</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Progress bar toward goal */}
+          <div style={{ marginBottom: 14 }}>
+            <div style={{
+              height: 6, background: T.rule, borderRadius: 3, overflow: 'hidden',
+            }}>
+              {/* Stacked zone segments */}
+              <div style={{ display: 'flex', height: '100%', width: `${Math.min((TOTAL_MEPS / MEPS_GOAL) * 100, 100)}%` }}>
+                {ZONES.filter(z => z.meps > 0).map((z) => (
+                  <div key={z.label} style={{
+                    flex: z.meps,
+                    background: z.color,
+                  }} />
+                ))}
+              </div>
+            </div>
+            <div style={{
+              fontSize: 10, color: T.green, fontWeight: 600, marginTop: 5,
+            }}>
+              {Math.round((TOTAL_MEPS / MEPS_GOAL) * 100)}% of monthly goal · on track
+            </div>
+          </div>
+
+          {/* Zone breakdown rows */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {ZONES.filter(z => z.label !== 'Gray').map((z) => (
+              <div key={z.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {/* Swatch */}
+                <div style={{
+                  width: 10, height: 10, borderRadius: 2,
+                  background: z.color, flexShrink: 0,
+                }} />
+                {/* Zone name + HR range */}
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: z.color }}>{z.label}</span>
+                  <span style={{ fontSize: 10, color: T.inkMute }}>{z.min}</span>
+                </div>
+                {/* Thin bar */}
+                <div style={{
+                  width: 80, height: 4, background: T.rule, borderRadius: 2, overflow: 'hidden',
+                }}>
+                  <div style={{
+                    height: '100%', width: `${z.pct}%`, background: z.color,
+                    borderRadius: 2, opacity: 0.85,
+                  }} />
+                </div>
+                {/* MEPs */}
+                <span style={{
+                  fontSize: 11, fontWeight: 700, color: T.ink,
+                  width: 32, textAlign: 'right', flexShrink: 0,
+                }}>{z.meps}</span>
+              </div>
             ))}
           </div>
         </div>
