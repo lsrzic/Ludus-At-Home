@@ -5,9 +5,11 @@ const INK = '#E8ECEF';
 const INK_DIM = '#7B848D';
 const INK_MUTE = '#4A5159';
 const RULE = '#1E242C';
-const ACCENT = '#7FB8E0';
-const ACCENT_DIM = 'rgba(127,184,224,0.18)';
-const ACCENT_FAINT = 'rgba(127,184,224,0.10)';
+const ACCENT = '#FFC003';
+const ACCENT_DIM = 'rgba(255,192,3,0.18)';
+const ACCENT_FAINT = 'rgba(255,192,3,0.10)';
+const PURPLE = '#9B72E8';
+const PURPLE_DIM = 'rgba(155,114,232,0.18)';
 const DANGER = '#D26B6B';
 
 export const Colors = {
@@ -24,6 +26,8 @@ export const Colors = {
   accent: ACCENT,
   accentDim: ACCENT_DIM,
   accentFaint: ACCENT_FAINT,
+  purple: PURPLE,
+  purpleDim: PURPLE_DIM,
   danger: DANGER,
   placeholder: INK_MUTE,
 

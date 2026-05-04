@@ -14,7 +14,7 @@ export interface GlassConfig {
 export const ACCENT_GLASS: GlassConfig = {
   borderColor: 'transparent',
   solidFill: Colors.accent,
-  blurFill: 'rgba(127,184,224,0.88)',
+  blurFill: 'rgba(255,192,3,0.88)',
   blurIntensity: 24,
 };
 

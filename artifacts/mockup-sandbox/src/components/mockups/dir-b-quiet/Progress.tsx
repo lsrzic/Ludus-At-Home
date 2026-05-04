@@ -7,8 +7,10 @@ const T = {
   inkDim: '#7B848D',
   inkMute: '#4A5159',
   rule: '#1E242C',
-  accent: '#7FB8E0',
-  accentDim: 'rgba(127,184,224,0.18)',
+  accent: '#FFC003',
+  accentDim: 'rgba(255,192,3,0.18)',
+  purple: '#9B72E8',
+  purpleDim: 'rgba(155,114,232,0.18)',
   font: "'Inter', system-ui, sans-serif",
 };
 
@@ -25,8 +27,8 @@ const heat = Array.from({ length: 30 }, (_, i) => {
 
 function HeatCell({ v }: { v: number }) {
   const fill = v === 0 ? T.rule
-    : v === 1 ? 'rgba(127,184,224,0.25)'
-    : v === 2 ? 'rgba(127,184,224,0.55)'
+    : v === 1 ? 'rgba(255,192,3,0.22)'
+    : v === 2 ? 'rgba(255,192,3,0.55)'
     : T.accent;
   return <div style={{ width: 14, height: 14, borderRadius: 3, background: fill }} />;
 }
@@ -46,7 +48,7 @@ export default function Progress() {
       <div style={{ marginBottom: 28 }}>
         <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 1, fontWeight: 500, marginBottom: 6 }}>STREAK</div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <div style={{ fontSize: 48, fontWeight: 600, letterSpacing: -1.5, lineHeight: '48px' }}>12</div>
+          <div style={{ fontSize: 48, fontWeight: 600, letterSpacing: -1.5, lineHeight: '48px', color: T.accent }}>12</div>
           <div style={{ fontSize: 13, color: T.inkDim }}>days</div>
         </div>
         <div style={{ fontSize: 12, color: T.accent, marginTop: 4, fontWeight: 500 }}>+3 vs last cycle</div>
@@ -78,12 +80,12 @@ export default function Progress() {
         ))}
       </div>
 
-      {/* coach card */}
+      {/* coach card — purple accent */}
       <div style={{
         background: T.surface, borderRadius: 14, padding: '16px 18px', marginBottom: 16,
-        borderLeft: `2px solid ${T.accent}`,
+        borderLeft: `2px solid ${T.purple}`,
       }}>
-        <div style={{ fontSize: 11, color: T.accent, letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>COACH L</div>
+        <div style={{ fontSize: 11, color: T.purple, letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>COACH L</div>
         <div style={{ fontSize: 13, color: T.ink, lineHeight: '20px' }}>
           Cleanest cycle yet. Volume's up, sessions are tighter — let's hold this pattern through next week.
         </div>

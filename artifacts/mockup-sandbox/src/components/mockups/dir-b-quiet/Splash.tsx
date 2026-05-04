@@ -5,13 +5,16 @@ const T = {
   ink: '#E8ECEF',
   inkDim: '#7B848D',
   rule: '#1E242C',
-  accent: '#7FB8E0',
+  accent: '#FFC003',
+  purple: '#9B72E8',
   font: "'Inter', system-ui, sans-serif",
 };
 
 const W = 390, H = 844;
 
 export default function Splash() {
+  const r = 62;
+  const c = 2 * Math.PI * r;
   return (
     <div style={{
       width: W, minHeight: H, background: T.bg, color: T.ink,
@@ -21,9 +24,15 @@ export default function Splash() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ position: 'relative', width: 132, height: 132, marginBottom: 28 }}>
           <svg width={132} height={132}>
-            <circle cx={66} cy={66} r={62} fill="none" stroke={T.rule} strokeWidth={1} />
-            <circle cx={66} cy={66} r={62} fill="none" stroke={T.accent} strokeWidth={1.5}
-              strokeDasharray={`${0.18 * 2 * Math.PI * 62} ${2 * Math.PI * 62}`}
+            {/* outer ring — purple */}
+            <circle cx={66} cy={66} r={r} fill="none" stroke={T.rule} strokeWidth={1} />
+            <circle cx={66} cy={66} r={r} fill="none" stroke={T.purple} strokeWidth={1}
+              strokeDasharray={`${0.3 * c} ${c}`} strokeLinecap="round"
+              transform="rotate(-90 66 66)" opacity={0.6} />
+            {/* inner ring — yellow */}
+            <circle cx={66} cy={66} r={42} fill="none" stroke={T.rule} strokeWidth={1} />
+            <circle cx={66} cy={66} r={42} fill="none" stroke={T.accent} strokeWidth={2}
+              strokeDasharray={`${0.18 * 2 * Math.PI * 42} ${2 * Math.PI * 42}`}
               strokeLinecap="round" transform="rotate(-90 66 66)" />
             <circle cx={66} cy={66} r={3} fill={T.accent} />
           </svg>
@@ -34,8 +43,8 @@ export default function Splash() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 24 }}>
         <button style={{
-          width: '100%', background: T.ink, color: T.bg, border: 'none',
-          padding: '14px 0', fontSize: 14, fontWeight: 600, borderRadius: 12, cursor: 'pointer',
+          width: '100%', background: T.accent, color: T.bg, border: 'none',
+          padding: '14px 0', fontSize: 14, fontWeight: 700, borderRadius: 12, cursor: 'pointer',
           fontFamily: T.font,
         }}>Get started</button>
         <button style={{

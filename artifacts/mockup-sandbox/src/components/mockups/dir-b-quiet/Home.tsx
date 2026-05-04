@@ -8,8 +8,10 @@ const T = {
   inkDim: '#7B848D',
   inkMute: '#4A5159',
   rule: '#1E242C',
-  accent: '#7FB8E0',
-  accentDim: 'rgba(127,184,224,0.18)',
+  accent: '#FFC003',
+  accentDim: 'rgba(255,192,3,0.18)',
+  purple: '#9B72E8',
+  purpleDim: 'rgba(155,114,232,0.18)',
   font: "'Inter', system-ui, sans-serif",
 };
 
@@ -52,13 +54,13 @@ export default function Home() {
       fontFamily: T.font, padding: '60px 24px 100px', overflow: 'hidden',
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 36 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.3 }}>Ludus</div>
+        <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.3, color: T.accent }}>LUDUS</div>
         <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 0.3 }}>Wed, May 3</div>
       </div>
 
       <div style={{ fontSize: 13, color: T.inkDim, marginBottom: 4 }}>Good morning, Athlete</div>
       <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: -0.5, marginBottom: 32 }}>
-        You’re primed today.
+        You're primed today.
       </div>
 
       {/* Readiness ring */}
@@ -77,7 +79,7 @@ export default function Home() {
           </div>
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 11, color: T.accent, marginBottom: 4, fontWeight: 500 }}>Elite</div>
+          <div style={{ fontSize: 11, color: T.purple, marginBottom: 4, fontWeight: 500 }}>Elite · Coach L</div>
           <div style={{ fontSize: 13, color: T.ink, lineHeight: '18px', marginBottom: 12 }}>
             Recovery, sleep, and HRV all green. Training intensity unlocked.
           </div>
@@ -117,8 +119,8 @@ export default function Home() {
           Posterior chain focus — built around your readiness and recent volume.
         </div>
         <button style={{
-          width: '100%', background: T.ink, color: T.bg, border: 'none',
-          padding: '13px 0', fontSize: 13, fontWeight: 600, borderRadius: 12, cursor: 'pointer',
+          width: '100%', background: T.accent, color: T.bg, border: 'none',
+          padding: '13px 0', fontSize: 13, fontWeight: 700, borderRadius: 12, cursor: 'pointer',
           fontFamily: T.font,
         }}>
           Start session

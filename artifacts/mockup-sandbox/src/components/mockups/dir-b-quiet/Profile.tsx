@@ -7,8 +7,10 @@ const T = {
   inkDim: '#7B848D',
   inkMute: '#4A5159',
   rule: '#1E242C',
-  accent: '#7FB8E0',
-  accentDim: 'rgba(127,184,224,0.18)',
+  accent: '#FFC003',
+  accentDim: 'rgba(255,192,3,0.18)',
+  purple: '#9B72E8',
+  purpleDim: 'rgba(155,114,232,0.18)',
   font: "'Inter', system-ui, sans-serif",
 };
 
@@ -50,7 +52,9 @@ export default function Profile() {
           fontSize: 22, fontWeight: 600, marginBottom: 14, border: `1px solid ${T.rule}`,
         }}>A</div>
         <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: -0.5 }}>Athlete Solis</div>
-        <div style={{ fontSize: 12, color: T.inkDim, marginTop: 4 }}>athlete@ludus.fit · Pro member</div>
+        <div style={{ fontSize: 12, color: T.inkDim, marginTop: 4 }}>
+          athlete@ludus.fit · <span style={{ color: T.purple }}>Pro member</span>
+        </div>
       </div>
 
       {/* Stats with bars */}
@@ -75,10 +79,10 @@ export default function Profile() {
       {/* Plan */}
       <div style={{
         background: T.surface, borderRadius: 16, padding: 18, marginBottom: 24,
-        border: `1px solid ${T.accentDim}`,
+        border: `1px solid ${T.purpleDim}`,
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-          <span style={{ fontSize: 11, color: T.accent, fontWeight: 500 }}>Pro · Active</span>
+          <span style={{ fontSize: 11, color: T.purple, fontWeight: 500 }}>Pro · Active</span>
           <span style={{ fontSize: 11, color: T.inkDim }}>$14 / mo</span>
         </div>
         <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 4 }}>Renews April 12</div>

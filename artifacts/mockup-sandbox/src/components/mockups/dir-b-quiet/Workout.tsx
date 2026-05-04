@@ -7,8 +7,10 @@ const T = {
   inkDim: '#7B848D',
   inkMute: '#4A5159',
   rule: '#1E242C',
-  accent: '#7FB8E0',
-  accentDim: 'rgba(127,184,224,0.18)',
+  accent: '#FFC003',
+  accentDim: 'rgba(255,192,3,0.18)',
+  purple: '#9B72E8',
+  purpleDim: 'rgba(155,114,232,0.18)',
   font: "'Inter', system-ui, sans-serif",
 };
 
@@ -49,7 +51,7 @@ export default function Workout() {
           position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
           alignItems: 'center', justifyContent: 'center',
         }}>
-          <div style={{ fontSize: 11, color: T.accent, letterSpacing: 1.2, fontWeight: 500, marginBottom: 4 }}>WORK</div>
+          <div style={{ fontSize: 11, color: T.purple, letterSpacing: 1.2, fontWeight: 600, marginBottom: 4 }}>WORK</div>
           <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: -3, lineHeight: '76px', fontVariantNumeric: 'tabular-nums' }}>
             0:42
           </div>
@@ -110,7 +112,7 @@ export default function Workout() {
         }}>II</button>
         <button style={{
           flex: 1, background: T.accent, color: T.bg, border: 'none',
-          padding: '17px 0', fontSize: 14, fontWeight: 600, borderRadius: 12, cursor: 'pointer',
+          padding: '17px 0', fontSize: 14, fontWeight: 700, borderRadius: 12, cursor: 'pointer',
           fontFamily: T.font,
         }}>
           Done — next move

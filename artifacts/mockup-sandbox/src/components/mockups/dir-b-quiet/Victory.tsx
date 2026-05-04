@@ -7,8 +7,10 @@ const T = {
   inkDim: '#7B848D',
   inkMute: '#4A5159',
   rule: '#1E242C',
-  accent: '#7FB8E0',
-  accentDim: 'rgba(127,184,224,0.18)',
+  accent: '#FFC003',
+  accentDim: 'rgba(255,192,3,0.18)',
+  purple: '#9B72E8',
+  purpleDim: 'rgba(155,114,232,0.18)',
   font: "'Inter', system-ui, sans-serif",
 };
 
@@ -50,12 +52,12 @@ export default function Victory() {
             position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center',
           }}>
-            <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: -1, lineHeight: '38px' }}>92</div>
+            <div style={{ fontSize: 38, fontWeight: 600, letterSpacing: -1, lineHeight: '38px', color: T.accent }}>92</div>
             <div style={{ fontSize: 10, color: T.inkDim, letterSpacing: 0.5 }}>effort</div>
           </div>
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 11, color: T.accent, marginBottom: 4, fontWeight: 500 }}>Strong</div>
+          <div style={{ fontSize: 11, color: T.accent, marginBottom: 4, fontWeight: 600 }}>Strong</div>
           <div style={{ fontSize: 12, color: T.ink, lineHeight: '17px' }}>
             You held intensity through round 7 and pushed past your last RDL volume. Recovery tonight.
           </div>
@@ -75,23 +77,23 @@ export default function Victory() {
         ))}
       </div>
 
-      {/* coach debrief */}
+      {/* coach debrief — purple accent */}
       <div style={{
         background: T.surface, borderRadius: 14, padding: '16px 18px', marginBottom: 18,
-        borderLeft: `2px solid ${T.accent}`,
+        borderLeft: `2px solid ${T.purple}`,
       }}>
-        <div style={{ fontSize: 11, color: T.accent, letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>COACH L</div>
+        <div style={{ fontSize: 11, color: T.purple, letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>COACH L</div>
         <div style={{ fontSize: 13, color: T.ink, lineHeight: '20px', marginBottom: 14 }}>
-          Clean session. Your tempo held on the goblet squats and the RDL bar speed stayed honest. 
+          Clean session. Your tempo held on the goblet squats and the RDL bar speed stayed honest.
           Next time we'll add load on the hinge.
         </div>
-        <div style={{ fontSize: 12, color: T.accent, fontWeight: 500 }}>Talk to Coach L  →</div>
+        <div style={{ fontSize: 12, color: T.purple, fontWeight: 500 }}>Talk to Coach L  →</div>
       </div>
 
       <div style={{ marginTop: 'auto' }}>
         <button style={{
-          width: '100%', background: T.ink, color: T.bg, border: 'none',
-          padding: '15px 0', fontSize: 14, fontWeight: 600, borderRadius: 12, cursor: 'pointer',
+          width: '100%', background: T.accent, color: T.bg, border: 'none',
+          padding: '15px 0', fontSize: 14, fontWeight: 700, borderRadius: 12, cursor: 'pointer',
           fontFamily: T.font,
         }}>Done</button>
       </div>
