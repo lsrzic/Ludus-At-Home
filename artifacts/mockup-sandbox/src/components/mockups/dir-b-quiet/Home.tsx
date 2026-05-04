@@ -1,4 +1,5 @@
 import React from 'react';
+import BottomNavBar from './_BottomNavBar';
 
 const T = {
   bg: '#0B0E12',
@@ -50,9 +51,10 @@ function Sparkline({ data }: { data: number[] }) {
 export default function Home() {
   return (
     <div style={{
-      width: W, minHeight: H, background: T.bg, color: T.ink,
-      fontFamily: T.font, padding: '60px 24px 100px', overflow: 'hidden',
+      width: W, height: H, background: T.bg, color: T.ink,
+      fontFamily: T.font, display: 'flex', flexDirection: 'column', overflow: 'hidden',
     }}>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '60px 24px 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 36 }}>
         <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0.3, color: T.accent }}>LUDUS</div>
         <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 0.3 }}>Wed, May 3</div>
@@ -151,6 +153,8 @@ export default function Home() {
           );
         })}
       </div>
+    </div>
+    <BottomNavBar activeTab="home" />
     </div>
   );
 }

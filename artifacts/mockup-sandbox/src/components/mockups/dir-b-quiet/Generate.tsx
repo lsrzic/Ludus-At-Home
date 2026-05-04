@@ -1,4 +1,5 @@
 import React from 'react';
+import BottomNavBar from './_BottomNavBar';
 
 const T = {
   bg: '#0B0E12',
@@ -49,10 +50,10 @@ function Chips({ items, selected, usePurple = false }: { items: string[]; select
 export default function Generate() {
   return (
     <div style={{
-      width: W, minHeight: H, background: T.bg, color: T.ink,
-      fontFamily: T.font, padding: '60px 24px 32px', overflow: 'hidden',
-      display: 'flex', flexDirection: 'column',
+      width: W, height: H, background: T.bg, color: T.ink,
+      fontFamily: T.font, display: 'flex', flexDirection: 'column', overflow: 'hidden',
     }}>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '60px 24px 24px', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <span style={{ fontSize: 12, color: T.inkDim }}>Cancel</span>
         <span style={{ fontSize: 13, fontWeight: 600 }}>New session</span>
@@ -99,6 +100,8 @@ export default function Generate() {
           Free plan · 2 generations left this week
         </div>
       </div>
+    </div>
+    <BottomNavBar activeTab="train" />
     </div>
   );
 }

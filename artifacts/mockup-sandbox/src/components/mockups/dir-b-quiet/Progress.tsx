@@ -1,4 +1,5 @@
 import React from 'react';
+import BottomNavBar from './_BottomNavBar';
 
 const T = {
   bg: '#0B0E12',
@@ -36,9 +37,10 @@ function HeatCell({ v }: { v: number }) {
 export default function Progress() {
   return (
     <div style={{
-      width: W, minHeight: H, background: T.bg, color: T.ink,
-      fontFamily: T.font, padding: '60px 24px 100px', overflow: 'hidden',
+      width: W, height: H, background: T.bg, color: T.ink,
+      fontFamily: T.font, display: 'flex', flexDirection: 'column', overflow: 'hidden',
     }}>
+    <div style={{ flex: 1, overflowY: 'auto', padding: '60px 24px 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <span style={{ fontSize: 13, fontWeight: 600 }}>Progress</span>
         <span style={{ fontSize: 11, color: T.inkDim }}>30 days</span>
@@ -109,6 +111,8 @@ export default function Progress() {
           </div>
         ))}
       </div>
+    </div>
+    <BottomNavBar activeTab="progress" />
     </div>
   );
 }
