@@ -23,6 +23,7 @@ All main-flow sections start at **x = −700**.
 | 5   | PROFILE & ACCOUNT | flow-label-profile    | 4476      | 4536       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                        |
 | 6   | SUBSCRIPTION      | flow-label-sub        | 5460      | 5520       | Trial                                                                                           |
 | 7   | COACH TOOLS       | flow-label-coach      | 6444      | 6504       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                                   |
+| 8   | NAVIGATION        | flow-label-navigation | 7428      | 7488       | BottomNavAllStates · NavHome · NavTrain · NavProgress · NavProfile                             |
 
 Frame x-positions for MAIN APP row (x-step = 440, starting at x = -700):
 - Home:      x = -700
@@ -38,6 +39,13 @@ Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
 - Onboarding:           x = 1500
 - PlanReady:            x = 1940
 
+Frame x-positions for NAVIGATION row (x-step = 440, starting at x = -700):
+- BottomNavAllStates: x = -700  (shapeId: nklszdT2jjywNLEKctBgo; h=630; reference card showing all 4 active states)
+- NavHome:            x = -260  (shapeId: H0oBAcn5fSw4A11B3qlqT; h=844)
+- NavTrain:           x =  180  (shapeId: ipFx5M90-O0q8EofNCvFi; h=844)
+- NavProgress:        x =  620  (shapeId: NZU29ghJrnpffcBon9oR2; h=844)
+- NavProfile:         x = 1060  (shapeId: Xrm0PLYOGrpRC88GL5V34; h=844)
+
 All main-flow labels use `shapeType: "text"`, `color: "white"`, `size: "m"`,
 `font: "sans"`, `w: 800`.
 
@@ -51,9 +59,10 @@ All main-flow labels use `shapeType: "text"`, `color: "white"`, `size: "m"`,
 
 ## Pending Section Labels
 
-Five section labels are planned but could not be created because the canvas
+Six section labels are planned but could not be created because the canvas
 platform API (`applyCanvasActions create`) does not currently support creating
-new shapes. Once the API gains create support, add these as `shapeType: "text"`
+new `text` type shapes (iframe shapes work; text shapes fail validation).
+Once the API gains text-shape create support, add these as `shapeType: "text"`
 shapes (matching the style of the existing labels above):
 
 | shapeId               | x    | y    | text                            |
@@ -63,6 +72,7 @@ shapes (matching the style of the existing labels above):
 | flow-label-sub        | -700 | 5460 | SUBSCRIPTION                    |
 | flow-label-coach      | -700 | 6444 | COACH TOOLS                     |
 | flow-label-live       | 3700 | 540  | LIVE APP / DESIGN EXPLORATIONS  |
+| flow-label-navigation | -700 | 7428 | NAVIGATION                      |
 
 ## Shape IDs reference
 
@@ -81,6 +91,11 @@ shapes (matching the style of the existing labels above):
 | flow-workout         | Workout          | Session row                     |
 | flow-victory         | Victory          | Session row                     |
 | flow-progress        | Progress         | Progress row                    |
+| nklszdT2jjywNLEKctBgo | BottomNavAllStates | Navigation row, x=-700; h=630; added in task 95 |
+| H0oBAcn5fSw4A11B3qlqT | NavHome           | Navigation row, x=-260; added in task 95        |
+| ipFx5M90-O0q8EofNCvFi | NavTrain          | Navigation row, x=180; added in task 95         |
+| NZU29ghJrnpffcBon9oR2 | NavProgress       | Navigation row, x=620; added in task 95         |
+| Xrm0PLYOGrpRC88GL5V34 | NavProfile        | Navigation row, x=1060; added in task 95        |
 
 ## Component file locations
 
@@ -88,3 +103,18 @@ All main-flow mockup components live in:
 `artifacts/mockup-sandbox/src/components/mockups/dir-b-quiet/`
 
 Shared design tokens are exported from `_theme.ts` in that same directory.
+
+### Navigation components (added in task 95)
+
+- `_BottomNavBar.tsx` — shared nav bar component (underscore prefix = ignored by auto-discovery plugin). Props: `activeTab: TabId`, `width?: number`.
+- `BottomNavAllStates.tsx` — reference card showing all 4 tab active states stacked vertically.
+- `NavHome.tsx` — Home screen with nav bar, Home tab active.
+- `NavTrain.tsx` — Train screen (Generate) with nav bar, Train tab active.
+- `NavProgress.tsx` — Progress screen with nav bar, Progress tab active.
+- `NavProfile.tsx` — Profile screen with nav bar, Profile tab active.
+
+Tab design mirrors `artifacts/ludus/components/BottomNav.tsx`:
+- Icons: home (house), train (lightning bolt), progress (bar chart), profile (person)
+- Active: `#FFC003` accent colour + dot indicator below label
+- Inactive: `#7B848D` muted
+- Background: `rgba(11,14,18,0.92)` translucent dark + hairline `rgba(255,255,255,0.07)` top border
