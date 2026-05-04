@@ -17,12 +17,17 @@ All main-flow sections start at **x = −700**.
 | Row | Section label     | shapeId               | y (label) | y (frames) | Frames (left → right)                                                                           |
 |-----|-------------------|-----------------------|-----------|------------|-------------------------------------------------------------------------------------------------|
 | 1   | ONBOARDING FLOW   | flow-label-onboarding | 540       | 600        | Splash · Login · SignUp · ForgotPassword · ForgotPasswordReset · Onboarding · PlanReady        |
-| 2   | MAIN APP          | flow-label-main       | 1524      | 1584       | Home · Generate                                                                                 |
+| 2   | MAIN APP          | flow-label-main       | 1524      | 1584       | Home · Generate · ThisWeek                                                                      |
 | 3   | WORKOUT SESSION   | flow-label-session    | 2508      | 2568       | Workout · Victory                                                                               |
 | 4   | PROGRESS          | flow-label-progress   | 3492      | 3552       | Progress                                                                                        |
 | 5   | PROFILE & ACCOUNT | flow-label-profile    | 4476      | 4536       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                        |
 | 6   | SUBSCRIPTION      | flow-label-sub        | 5460      | 5520       | Trial                                                                                           |
 | 7   | COACH TOOLS       | flow-label-coach      | 6444      | 6504       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                                   |
+
+Frame x-positions for MAIN APP row (x-step = 440, starting at x = -700):
+- Home:      x = -700
+- Generate:  x = -260
+- ThisWeek:  x =  180  (shapeId: iPx7PshpumzpTqJsVO9Gd; added in task 93)
 
 Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
 - Splash:               x = -700
@@ -70,8 +75,9 @@ shapes (matching the style of the existing labels above):
 | niOqFhrQXy2GeihabTfRt      | Forgot Password Reset  | Onboarding row, x=1060; added in task 90           |
 | flow-onboarding            | Onboarding             | Onboarding row, x=1500                             |
 | flow-plan-ready            | PlanReady              | Onboarding row, x=1940                             |
-| flow-home            | Home             | Main App row                    |
-| flow-generate        | Generate         | Main App row                    |
+| flow-home                  | Home             | Main App row, x=-700                            |
+| flow-generate              | Generate         | Main App row, x=-260                            |
+| iPx7PshpumzpTqJsVO9Gd      | ThisWeek         | Main App row, x=180; added in task 93           |
 | flow-workout         | Workout          | Session row                     |
 | flow-victory         | Victory          | Session row                     |
 | flow-progress        | Progress         | Progress row                    |
