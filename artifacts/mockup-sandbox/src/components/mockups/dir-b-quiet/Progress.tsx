@@ -2,37 +2,51 @@ import React from 'react';
 import BottomNavBar from './_BottomNavBar';
 
 const T = {
-  bg: '#0B0E12',
-  surface: '#13171D',
-  ink: '#E8ECEF',
-  inkDim: '#7B848D',
-  inkMute: '#4A5159',
-  rule: '#1E242C',
-  accent: '#FFC003',
+  bg:        '#0B0E12',
+  surface:   '#13171D',
+  ink:       '#E8ECEF',
+  inkDim:    '#7B848D',
+  inkMute:   '#4A5159',
+  rule:      '#1E242C',
+  accent:    '#FFC003',
   accentDim: 'rgba(255,192,3,0.18)',
-  purple: '#9B72E8',
+  purple:    '#9B72E8',
   purpleDim: 'rgba(155,114,232,0.18)',
-  font: "'Inter', system-ui, sans-serif",
+  green:     '#5AAA7A',
+  font:      "'Inter', system-ui, sans-serif",
 };
 
 const W = 390, H = 844;
 
-const heat = Array.from({ length: 30 }, (_, i) => {
-  const seed = (i * 73) % 100;
-  if (i % 7 === 3 || i % 7 === 6) return 0;
-  if (seed > 75) return 3;
-  if (seed > 45) return 2;
-  if (seed > 20) return 1;
-  return 0;
-});
+// Last 7 weeks of session counts (for the bar chart)
+const WEEKS = [
+  { label: 'W1', sessions: 2 },
+  { label: 'W2', sessions: 3 },
+  { label: 'W3', sessions: 4 },
+  { label: 'W4', sessions: 3 },
+  { label: 'W5', sessions: 5 },
+  { label: 'W6', sessions: 4 },
+  { label: 'W7', sessions: 5, current: true },
+];
 
-function HeatCell({ v }: { v: number }) {
-  const fill = v === 0 ? T.rule
-    : v === 1 ? 'rgba(255,192,3,0.22)'
-    : v === 2 ? 'rgba(255,192,3,0.55)'
-    : T.accent;
-  return <div style={{ width: 14, height: 14, borderRadius: 3, background: fill }} />;
-}
+const MAX_SESSIONS = 5;
+
+const STATS = [
+  { value: '22',        label: 'Sessions this month',  delta: '+4 vs last month',  up: true  },
+  { value: '38 min',    label: 'Average session length', delta: '−2 min vs last month', up: false },
+  { value: '4,200 kg',  label: 'Total volume lifted',  delta: '+12% vs last month', up: true  },
+  { value: '9',         label: 'Personal records set', delta: '+3 vs last month',  up: true  },
+];
+
+const WEEK_DAYS = [
+  { d: 'Mon', done: true  },
+  { d: 'Tue', done: true  },
+  { d: 'Wed', done: false, today: true },
+  { d: 'Thu', done: false },
+  { d: 'Fri', done: false },
+  { d: 'Sat', done: false },
+  { d: 'Sun', done: false },
+];
 
 export default function Progress() {
   return (
@@ -40,79 +54,157 @@ export default function Progress() {
       width: W, height: H, background: T.bg, color: T.ink,
       fontFamily: T.font, display: 'flex', flexDirection: 'column', overflow: 'hidden',
     }}>
-    <div style={{ flex: 1, overflowY: 'auto', padding: '60px 24px 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600 }}>Progress</span>
-        <span style={{ fontSize: 11, color: T.inkDim }}>30 days</span>
-      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '56px 22px 24px' }}>
 
-      {/* hero metric */}
-      <div style={{ marginBottom: 28 }}>
-        <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 1, fontWeight: 500, marginBottom: 6 }}>STREAK</div>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-          <div style={{ fontSize: 48, fontWeight: 600, letterSpacing: -1.5, lineHeight: '48px', color: T.accent }}>12</div>
-          <div style={{ fontSize: 13, color: T.inkDim }}>days</div>
-        </div>
-        <div style={{ fontSize: 12, color: T.accent, marginTop: 4, fontWeight: 500 }}>+3 vs last cycle</div>
-      </div>
-
-      {/* heatmap */}
-      <div style={{ background: T.surface, borderRadius: 14, padding: 18, marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
-          <span style={{ fontSize: 11, color: T.inkDim, letterSpacing: 1, fontWeight: 500 }}>30-DAY ACTIVITY</span>
-          <span style={{ fontSize: 11, color: T.inkDim }}>22 sessions</span>
-        </div>
+        {/* ── Header ── */}
         <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(10, 1fr)', gap: 6,
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28,
         }}>
-          {heat.map((v, i) => <HeatCell key={i} v={v} />)}
+          <span style={{ fontSize: 18, fontWeight: 700, letterSpacing: -0.4 }}>Progress</span>
+          <span style={{
+            fontSize: 11, color: T.inkDim,
+            background: T.surface, borderRadius: 20,
+            padding: '4px 12px', border: `1px solid ${T.rule}`,
+          }}>Last 30 days</span>
         </div>
-      </div>
 
-      {/* split metrics */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        {[['18.4t','total volume','+12%'],['142','PRs / cycle','+3'],['38m','avg session','-2m']].map(([n,l,d],i)=>(
-          <div key={i} style={{
-            flex: 1, background: T.surface, borderRadius: 12, padding: '14px 12px',
-          }}>
-            <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: -0.3 }}>{n}</div>
-            <div style={{ fontSize: 10, color: T.inkDim, marginTop: 2 }}>{l}</div>
-            <div style={{ fontSize: 10, color: T.accent, marginTop: 6, fontWeight: 500 }}>{d}</div>
+        {/* ── Hero: Streak ── */}
+        <div style={{
+          background: T.surface, borderRadius: 18, padding: '20px 20px 20px',
+          marginBottom: 12, border: `1px solid ${T.rule}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        }}>
+          <div>
+            <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 1.5, fontWeight: 600, marginBottom: 8 }}>
+              CURRENT STREAK
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <span style={{ fontSize: 52, fontWeight: 800, letterSpacing: -2, lineHeight: 1, color: T.accent }}>12</span>
+              <span style={{ fontSize: 16, color: T.inkDim, fontWeight: 400 }}>days</span>
+            </div>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 8,
+              fontSize: 11, color: T.green, fontWeight: 600,
+            }}>
+              ↑ 3 days longer than last month
+            </div>
           </div>
-        ))}
-      </div>
 
-      {/* coach card — purple accent */}
-      <div style={{
-        background: T.surface, borderRadius: 14, padding: '16px 18px', marginBottom: 16,
-        borderLeft: `2px solid ${T.purple}`,
-      }}>
-        <div style={{ fontSize: 11, color: T.purple, letterSpacing: 1, fontWeight: 500, marginBottom: 8 }}>COACH L</div>
-        <div style={{ fontSize: 13, color: T.ink, lineHeight: '20px' }}>
-          Cleanest cycle yet. Volume's up, sessions are tighter — let's hold this pattern through next week.
+          {/* This-week dots */}
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: 10, color: T.inkDim, letterSpacing: 1, marginBottom: 8 }}>THIS WEEK</div>
+            <div style={{ display: 'flex', gap: 5 }}>
+              {WEEK_DAYS.map((d, i) => (
+                <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                  <div style={{
+                    width: 8, height: 8, borderRadius: '50%',
+                    background: d.done ? T.accent : d.today ? 'transparent' : T.rule,
+                    border: d.today ? `1.5px solid ${T.accent}` : 'none',
+                    boxShadow: d.done ? `0 0 6px rgba(255,192,3,0.4)` : 'none',
+                  }} />
+                  <span style={{
+                    fontSize: 8, color: d.today ? T.accent : T.inkMute, fontWeight: d.today ? 600 : 400,
+                  }}>{d.d[0]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* focus */}
-      <div style={{ fontSize: 11, color: T.inkDim, letterSpacing: 1, fontWeight: 500, marginBottom: 10 }}>TODAY'S FOCUS</div>
-      <div style={{ background: T.surface, borderRadius: 14, overflow: 'hidden' }}>
-        {[
-          ['Primary', 'Strength · lower body'],
-          ['Also',    'Mobility flow · 8 min'],
-          ['Avoid',   'Heavy hinge load'],
-        ].map(([k, v], i) => (
-          <div key={i} style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '14px 18px',
-            borderTop: i === 0 ? 'none' : `1px solid ${T.rule}`,
-          }}>
-            <div style={{ fontSize: 11, color: T.inkDim, fontWeight: 500, letterSpacing: 0.3 }}>{k}</div>
-            <div style={{ fontSize: 13, fontWeight: 500 }}>{v}</div>
+        {/* ── Sessions bar chart ── */}
+        <div style={{
+          background: T.surface, borderRadius: 16, padding: '18px 18px 16px',
+          marginBottom: 12, border: `1px solid ${T.rule}`,
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: T.inkDim, letterSpacing: 1 }}>
+              SESSIONS PER WEEK
+            </span>
+            <span style={{ fontSize: 11, color: T.accent, fontWeight: 600 }}>↑ Best week yet</span>
           </div>
-        ))}
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 64 }}>
+            {WEEKS.map((w) => {
+              const pct = w.sessions / MAX_SESSIONS;
+              return (
+                <div key={w.label} style={{
+                  flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                }}>
+                  <div style={{ width: '100%', height: 64, display: 'flex', alignItems: 'flex-end' }}>
+                    <div style={{
+                      width: '100%',
+                      height: `${pct * 100}%`,
+                      background: w.current
+                        ? T.accent
+                        : 'rgba(255,192,3,0.25)',
+                      borderRadius: '4px 4px 2px 2px',
+                      minHeight: 6,
+                      boxShadow: w.current ? `0 0 10px rgba(255,192,3,0.35)` : 'none',
+                    }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+            {WEEKS.map((w) => (
+              <div key={w.label} style={{
+                flex: 1, textAlign: 'center',
+                fontSize: 9, color: w.current ? T.accent : T.inkMute,
+                fontWeight: w.current ? 700 : 400, letterSpacing: 0.3,
+              }}>{w.label}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Key stats — 2 × 2 grid ── */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>
+          {STATS.map((s, i) => (
+            <div key={i} style={{
+              background: T.surface, borderRadius: 14, padding: '16px 14px',
+              border: `1px solid ${T.rule}`,
+            }}>
+              <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: -0.5, lineHeight: 1 }}>
+                {s.value}
+              </div>
+              <div style={{ fontSize: 11, color: T.inkDim, marginTop: 5, lineHeight: '15px' }}>
+                {s.label}
+              </div>
+              <div style={{
+                fontSize: 10, fontWeight: 600, marginTop: 6,
+                color: s.up ? T.green : T.inkDim,
+              }}>
+                {s.delta}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Coach L insight ── */}
+        <div style={{
+          background: T.surface, borderRadius: 14, padding: '14px 16px',
+          border: `1px solid ${T.purpleDim}`,
+          borderLeft: `3px solid ${T.purple}`,
+        }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8,
+          }}>
+            <div style={{
+              width: 18, height: 18, borderRadius: '50%',
+              background: T.purpleDim, border: `1px solid ${T.purple}`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <div style={{ width: 6, height: 6, borderRadius: '50%', background: T.purple }} />
+            </div>
+            <span style={{ fontSize: 11, color: T.purple, fontWeight: 600, letterSpacing: 1 }}>COACH L</span>
+          </div>
+          <div style={{ fontSize: 13, color: T.ink, lineHeight: '20px' }}>
+            Cleanest month yet — volume is up 12% and your sessions are running tighter.
+            Keep this pattern through next week.
+          </div>
+        </div>
+
       </div>
-    </div>
-    <BottomNavBar activeTab="progress" />
+      <BottomNavBar activeTab="progress" />
     </div>
   );
 }
