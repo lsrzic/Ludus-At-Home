@@ -11,23 +11,24 @@ All main-flow sections start at **x = -700**. Frames are 390 × 844 px with a
 50 px gap between frames (x-step = 440). Sections are separated by 100 px
 vertical gap. Each section label sits 60 px above its first frame row.
 
-| Row | Section label        | y (label) | y (frames) | Frames (left → right)                                                                   |
-|-----|----------------------|-----------|------------|------------------------------------------------------------------------------------------|
-| 1   | ONBOARDING FLOW      | 540       | 600        | Splash · Login · SignUp · ForgotPassword · Onboarding · PlanReady                       |
-| 2   | MAIN APP             | 1524      | 1584       | Home · Generate                                                                          |
-| 3   | WORKOUT SESSION      | 2508      | 2568       | Workout · Victory                                                                        |
-| 4   | PROGRESS             | 3512      | 3572       | Progress                                                                                 |
-| 5   | PROFILE & ACCOUNT    | 4016      | 4076       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                 |
-| 6   | SUBSCRIPTION         | 5020      | 5080       | Trial                                                                                    |
-| 7   | COACH TOOLS          | 6024      | 6084       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                            |
+| Row | Section label        | y (label) | y (frames) | Frames (left → right)                                                                           |
+|-----|----------------------|-----------|------------|-------------------------------------------------------------------------------------------------|
+| 1   | ONBOARDING FLOW      | 540       | 600        | Splash · Login · SignUp · ForgotPassword · ForgotPasswordReset · Onboarding · PlanReady        |
+| 2   | MAIN APP             | 1524      | 1584       | Home · Generate                                                                                 |
+| 3   | WORKOUT SESSION      | 2508      | 2568       | Workout · Victory                                                                               |
+| 4   | PROGRESS             | 3512      | 3572       | Progress                                                                                        |
+| 5   | PROFILE & ACCOUNT    | 4016      | 4076       | Profile · EditProfile · EditInjuries · WorkoutHistory · ExerciseManager                        |
+| 6   | SUBSCRIPTION         | 5020      | 5080       | Trial                                                                                           |
+| 7   | COACH TOOLS          | 6024      | 6084       | MyWorkouts · BrowseCoachSets · CoachsCorner · WorkoutCreator                                   |
 
 Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
-- Splash:         x = -700
-- Login:          x = -260
-- SignUp:         x =  180
-- ForgotPassword: x =  620
-- Onboarding:     x = 1060
-- PlanReady:      x = 1500
+- Splash:               x = -700
+- Login:                x = -260  (component exists; canvas frame pending)
+- SignUp:               x =  180  (component exists; canvas frame pending)
+- ForgotPassword:       x =  620  (component exists; canvas frame pending)
+- ForgotPasswordReset:  x = 1060  (step 2 of forgot-password flow; added in task 90)
+- Onboarding:           x = 1500
+- PlanReady:            x = 1940
 
 ## Design Explorations Cluster (x ≈ 1940 … 4580)
 
@@ -39,14 +40,15 @@ Frame x-positions for ONBOARDING FLOW (x-step = 440, starting at x = -700):
 
 ## Shape IDs reference
 
-| Shape ID             | Label            | Notes                           |
-|----------------------|------------------|---------------------------------|
-| flow-splash          | Splash           | Onboarding row                  |
-| (auto)               | Login            | Onboarding row, added in task 87|
-| (auto)               | Sign Up          | Onboarding row, added in task 87|
-| (auto)               | Forgot Password  | Onboarding row, added in task 87|
-| flow-onboarding      | Onboarding       | Onboarding row, moved in task 87|
-| flow-plan-ready      | PlanReady        | Onboarding row, moved in task 87|
+| Shape ID                   | Label                  | Notes                                              |
+|----------------------------|------------------------|----------------------------------------------------|
+| flow-splash                | Splash                 | Onboarding row, x=-700                             |
+| (auto)                     | Login                  | Onboarding row, x=-260; component exists, task 87  |
+| (auto)                     | Sign Up                | Onboarding row, x=180; component exists, task 87   |
+| (auto)                     | Forgot Password        | Onboarding row, x=620; component exists, task 87   |
+| niOqFhrQXy2GeihabTfRt      | Forgot Password Reset  | Onboarding row, x=1060; added in task 90           |
+| flow-onboarding            | Onboarding             | Onboarding row, x=1500                             |
+| flow-plan-ready            | PlanReady              | Onboarding row, x=1940                             |
 | flow-home            | Home             | Main App row                    |
 | flow-generate        | Generate         | Main App row                    |
 | flow-workout         | Workout          | Session row                     |
